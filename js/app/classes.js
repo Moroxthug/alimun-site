@@ -14,6 +14,9 @@
   var DAY = 86400000, MIN = 60000;
   var OPEN_BEFORE = 15, CLOSE_AFTER = 90, LESSON = 60;
   var DAILY_JS = 'https://unpkg.com/@daily-co/daily-js@0.79.0/dist/daily-iframe.js';
+  // Subresource Integrity: the exact file for 0.79.0 (checked against unpkg, jsdelivr and the npm tarball, 28 Nov 2026).
+  // Change both together when upgrading Daily.
+  var DAILY_JS_SRI = 'sha384-i1y5JwLRTVN6GijS5VLsee149Gd+n8GOv/ex8iiD6LoTDa5O+9ghd5XxIjiGoxjV';
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function t(k, v) { return A.t(k, v); }
   function esc(s) { return A.esc(s); }
@@ -426,7 +429,7 @@
     if (window.DailyIframe) return Promise.resolve(window.DailyIframe);
     return new Promise(function (ok, no) {
       var s = document.createElement('script');
-      s.src = DAILY_JS; s.async = true; s.crossOrigin = 'anonymous';
+      s.src = DAILY_JS; s.integrity = DAILY_JS_SRI; s.async = true; s.crossOrigin = 'anonymous';
       s.onload = function () { window.DailyIframe ? ok(window.DailyIframe) : no(new Error('Daily did not load')); };
       s.onerror = function () { no(new Error('Daily did not load')); };
       document.head.appendChild(s);

@@ -22,6 +22,9 @@ dist/
 .claude/
 nul
 
+# Local server and tool logs (serve.log was committed once and served on alimun.com; audit P1, Nov 2026)
+*.log
+
 # CI scratch
 .inline-js/
 test-results/

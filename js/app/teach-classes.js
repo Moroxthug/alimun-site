@@ -13,6 +13,9 @@
   'use strict';
   var A = null, root = null, C = null, call = null, saveTimer = null, tick = null, board = null, liveId = null, cls = null;
   var DAILY_JS = 'https://unpkg.com/@daily-co/daily-js@0.79.0/dist/daily-iframe.js';
+  // Subresource Integrity: the exact file for 0.79.0 (checked against unpkg, jsdelivr and the npm tarball, 28 Nov 2026).
+  // Change both together when upgrading Daily.
+  var DAILY_JS_SRI = 'sha384-i1y5JwLRTVN6GijS5VLsee149Gd+n8GOv/ex8iiD6LoTDa5O+9ghd5XxIjiGoxjV';
   var MIN = 60000, HOUR = 3600000, DAY = 86400000;
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var GOALS = { foundations: 'app_st_goal_foundations', relocation: 'app_st_goal_relocation', professional: 'app_st_goal_professional', academic: 'app_st_goal_academic', pleasure: 'app_st_goal_pleasure' };
@@ -385,7 +388,7 @@
     if (window.DailyIframe) return Promise.resolve(window.DailyIframe);
     return new Promise(function (ok, no) {
       var s = document.createElement('script');
-      s.src = DAILY_JS; s.async = true; s.crossOrigin = 'anonymous';
+      s.src = DAILY_JS; s.integrity = DAILY_JS_SRI; s.async = true; s.crossOrigin = 'anonymous';
       s.onload = function () { window.DailyIframe ? ok(window.DailyIframe) : no(new Error('Daily did not load')); };
       s.onerror = function () { no(new Error('Daily did not load')); };
       document.head.appendChild(s);

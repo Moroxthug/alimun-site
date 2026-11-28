@@ -26,7 +26,7 @@ The previous audit (14 Oct 2026, `docs/audit/FINDINGS.md`, 123 findings) covered
 | # | Name | Status |
 |---|---|---|
 | 0 | Plan and inventory | Done 28 Nov 2026 (this file) |
-| 1 | Secrets, supply chain, CI and hosting config | Not started |
+| 1 | Secrets, supply chain, CI and hosting config | Done 28 Nov 2026: no secret ever committed; 12 findings (7 Low, 5 Info), 5 fixed and pushed, 4 need the owner (P1-02, P1-06 Astro, P1-07, P1-09) |
 | 2 | Database: row security, grants, functions, storage, auth settings | Not started |
 | 3 | API authorisation: accounts, classes, teachers, admin, ops, campaigns, crons | Not started |
 | 4 | Money: Stripe, pricing engine, entitlements, webhooks, RevenueCat | Not started |
@@ -76,4 +76,7 @@ Against https://alimun.com, non-destructive: anonymous calls to every `/api` act
 
 Migrations, key rotations and settings that need the owner's yes. Each entry: finding ID, what to run or change, why, risk if left.
 
-(none yet)
+- **P1-02 (Vercel setting).** Vercel → alimun-site → Settings → Environment Variables: untick **Preview** for `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_SECRET`, `CRON_SECRET`, `PRICING_HMAC_SECRET`, `APPROVAL_LINK_SECRET`, `WAITLIST_WEBHOOK_SECRET`, `VAPID_PRIVATE_KEY`, `GROQ_API_KEY`, `DAILY_CO_API_KEY` (or give Preview a separate Supabase project). Why: any pushed branch other than `claude/*`, `ccr-*` and `rebuild-astro` builds a preview that runs unreviewed code with full production database rights. Risk if left: low (previews need a Vercel login), but one bad branch or package update gets everything.
+- **P1-06 (upgrade).** Astro 5.18.2 → 7 for the public pages (`site/`) clears one critical and three high advisories that are build-time only today. Every locked block is rebuilt, so it needs a visual check page by page. Risk if left: low while the site stays `output: 'static'` without `define:vars` or server islands.
+- **P1-07 (locked blocks).** Add `integrity` and `crossorigin="anonymous"` to the Web Font Loader tag (`ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js`) in the locked `head*.html` blocks, or remove the loader. Risk if left: low (fixed version on Google's CDN).
+- **P1-09 (before any key rotation).** Set `UNSUBSCRIBE_SECRET` in Vercel to the current derived value (hex HMAC-SHA256 of the service-role key over `alimun-unsubscribe-v1`) before rotating `SUPABASE_SERVICE_ROLE_KEY`, so links in emails already sent keep working. No rotation is needed from this phase: no secret was ever committed.

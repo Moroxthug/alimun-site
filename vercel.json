@@ -49,17 +49,17 @@
       "continue": true
     },
     {
-      "src": "/(site|supabase|private|mobile|native|\\.agents|\\.github|\\.semgrep|scripts|docs|mockups|node_modules|sandbox)(/.*)?",
+      "src": "/(site|supabase|private|mobile|native|\\.agents|\\.github|\\.semgrep|scripts|docs|mockups|node_modules|sandbox|tests|test-results|playwright-report|media)(/.*)?",
       "status": 404,
       "dest": "/404.html"
     },
     {
-      "src": "/(build|verify)\\.js",
+      "src": "/(build|verify|playwright\\.config)\\.js",
       "status": 404,
       "dest": "/404.html"
     },
     {
-      "src": "/(.*)\\.(md|sql|zip|lock)",
+      "src": "/(.*)\\.(md|sql|zip|lock|log|bak|orig|map|toml|yml|yaml)",
       "status": 404,
       "dest": "/404.html"
     },

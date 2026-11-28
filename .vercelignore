@@ -15,6 +15,12 @@
 /mockups/
 /sandbox/
 *.md
+*.log
+# Test code and its output (never needed by the build; audit P1, Nov 2026)
+/tests/
+/test-results/
+/playwright-report/
+playwright.config.js
 verify.js
 verification-results.json
 alimun-site.zip
