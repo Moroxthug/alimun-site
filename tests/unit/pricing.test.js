@@ -537,3 +537,40 @@ test('open class: bought for a chosen room, the learner is enrolled at once; a f
   const again = await call(handler, 'quote', { setupIntentId: 'seti_12345678', productKey: 'open_en', cadence: 'month', cohortId: room.id });
   assert.strictEqual(again.body.error, 'room_full');
 });
+
+// ---------- Security audit, Phase 4 (docs/audit/2026-11/FINDINGS.md) ----------
+test('P4-03: one card cannot reserve a second seat of the same room under another account', async () => {
+  const { tables, rpcs } = world();
+  const room = { id: '66666666-6666-4666-8666-666666666666', product_key: 'level_en', room_state: 'published', max_students: 8, level: 'A1' };
+  tables.cohorts = [room];
+  rpcs.room_seats = () => ({ data: tables.entitlements.filter((e) => e.cohort_id === room.id).length, error: null });
+  tables.entitlements.push({ id: 'other', user_id: 'u2', product_key: 'level_en', cohort_id: room.id, session_id: null, status: 'pending_room', stripe_payment_method_id: 'pm_other' });
+  const { handler } = load(tables, rpcs);
+  const quote = await call(handler, 'quote', { setupIntentId: 'seti_12345678', productKey: 'level_en', cadence: 'upfront', cohortId: room.id });
+  assert.strictEqual(quote.body.error, 'card_in_room');
+  assert.strictEqual(tables.abuse_log[0].kind, 'card_in_room');
+  tables.entitlements[0].user_id = 'u1';   // the same learner's own reservation is not a match (already_have decides)
+  tables.entitlements[0].product_key = 'level_de';
+  const own = await call(handler, 'quote', { setupIntentId: 'seti_12345678', productKey: 'level_en', cadence: 'upfront', cohortId: room.id });
+  assert.strictEqual(own.code, 200, JSON.stringify(own.body));
+});
+
+test('P4-05: a second trial quote made before the first trial was granted is refused at purchase', async () => {
+  const { tables, rpcs } = world();
+  tables.app_settings.find((r) => r.key === 'pricing_on_sale').value = 'trial';
+  tables.price_book.push({ product_key: 'trial', band: 'B', variant: 'list', cadence: 'once', currency: 'mad', unit_amount: 2900, stripe_price_id: 'price_trial', active: true });
+  const room = { id: '77777777-7777-4777-8777-777777777777', product_key: 'level_en', room_state: 'running', max_students: 8 };
+  const SESSION = '88888888-8888-4888-8888-888888888888';
+  tables.cohorts = [room]; tables.enrollments = [];
+  tables.sessions = [{ id: SESSION, cohort_id: room.id, scheduled_at: new Date(Date.now() + 5 * 86400000).toISOString(), status: 'scheduled' }];
+  rpcs.session_seats = () => ({ data: 0, error: null });
+  const { handler } = load(tables, rpcs);
+  const a = await call(handler, 'quote', { setupIntentId: 'seti_12345678', productKey: 'trial', cadence: 'once', sessionId: SESSION });
+  const b = await call(handler, 'quote', { setupIntentId: 'seti_12345678', productKey: 'trial', cadence: 'once', sessionId: SESSION });
+  assert.strictEqual(a.code, 200, JSON.stringify(a.body));
+  assert.strictEqual(b.code, 200, JSON.stringify(b.body));
+  assert.strictEqual((await call(handler, 'purchase', { quoteId: a.body.quoteId })).code, 200);
+  const second = await call(handler, 'purchase', { quoteId: b.body.quoteId });
+  assert.strictEqual(second.body.error, 'trial_used');
+  assert.strictEqual(tables.entitlements.filter((e) => e.product_key === 'trial').length, 1);
+});

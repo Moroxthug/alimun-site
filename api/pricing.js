@@ -225,6 +225,10 @@ async function handleQuote(req, res, sb, user) {
     if (discount > 0) offer = LAUNCH.dealFor(lo, cohortId, productKey, Date.now()) ? lo.deal.name : lo.code;
   }
   const reserveRoom = await reservesFirst(sb, productKey, cohortId);
+  if ((P.PRODUCTS[productKey].charge === 'reserve' || reserveRoom) && cohortId && await cardInRoom(sb, user.id, cohortId, pm.card && pm.card.fingerprint)) {
+    await sb.from('abuse_log').insert({ kind: 'card_in_room', user_id: user.id, detail: { cohort: cohortId, product: productKey, card_country: cardCountry } });
+    return fail(res, 409, 'card_in_room');
+  }
 
   const expires = new Date(Date.now() + P.QUOTE_MINUTES * 60000).toISOString();
   const { data: q, error: qErr } = await sb.from('quotes').insert({
@@ -250,6 +254,33 @@ async function reservesFirst(sb, productKey, cohortId) {
   if (!cohortId || !/^open_/.test(productKey || '')) return false;
   const { data } = await sb.from('cohorts').select('decide_at, room_state').eq('id', cohortId).maybeSingle();
   return !!(data && data.decide_at && data.room_state === 'published');
+}
+
+/**
+ * A reservation costs nothing until the room's first day, so one card must not hold several seats of one room under
+ * different accounts (security audit P4-03): true when another learner's reservation or place in cohortId was made with
+ * a card of the same fingerprint.
+ */
+const ROOM_CARD_CHECK_MAX = 40;
+async function cardInRoom(sb, userId, cohortId, fingerprint) {
+  if (!cohortId || !fingerprint) return false;
+  const { data: others } = await sb.from('entitlements').select('user_id, stripe_payment_method_id').eq('cohort_id', cohortId)
+    .is('session_id', null).in('status', ['pending_room', 'active', 'paused']).neq('user_id', userId).limit(ROOM_CARD_CHECK_MAX);
+  for (const o of others || []) {
+    if (!o.stripe_payment_method_id) continue;
+    const pm = await stripe.paymentMethods.retrieve(o.stripe_payment_method_id).catch(() => null);
+    if (pm && pm.card && pm.card.fingerprint === fingerprint) return true;
+  }
+  return false;
+}
+
+/** Whether the trial was already taken with this email or card (section 7). */
+async function trialSeen(sb, email, fingerprint) {
+  const secret = P.markerSecret(process.env);
+  const marks = [P.markerHash('email', P.normaliseEmail(email), secret)];
+  if (fingerprint) marks.push(P.markerHash('card', fingerprint, secret));
+  const { data: seen } = await sb.from('trial_markers').select('kind').in('hash', marks).limit(1);
+  return seen && seen.length ? seen[0].kind : null;
 }
 
 /** Locks the band (logged) and, for a founding quote, claims the seat. Returns an error code or null. */
@@ -312,6 +343,16 @@ async function handlePurchase(req, res, sb, user) {
   const customer = await customerOf(sb, user, profile);
   const pm = await stripe.paymentMethods.retrieve(q.payment_method_id);
   if (pm.customer !== customer) return fail(res, 409, 'card_not_ready');
+  // The trial once per person, checked again now: a second quote made before the first trial was granted (security audit P4-05)
+  if (q.product_key === 'trial') {
+    const seen = await trialSeen(sb, user.email, pm.card && pm.card.fingerprint);
+    const { data: had } = await sb.from('entitlements').select('id').eq('user_id', user.id).eq('product_key', 'trial').eq('source', 'stripe').limit(1);
+    if (seen || (had && had.length)) {
+      await sb.from('quotes').update({ used_at: new Date().toISOString() }).eq('id', q.id);
+      await sb.from('abuse_log').insert({ kind: 'trial_refused', user_id: user.id, detail: { marker: seen || 'second_quote', card_country: q.card_country } });
+      return fail(res, 409, 'trial_used');
+    }
+  }
   const prod = P.PRODUCTS[q.product_key];
   const meta = metaOf(user, q);
   // The band on the customer, for Stripe Radar rules (docs/STRIPE_RADAR_RULES.md): ::customer:band::
@@ -950,7 +991,7 @@ module.exports = async function handler(req, res) {
   }
 };
 
-module.exports._test = { lockPricing };
+module.exports._test = { lockPricing, cardInRoom };
 
 /* Error alerts (25 Nov 2026): a request that ends in a 5xx or crashes is kept as a problem and the owner is told (api/_lib/alerts.js) */
 module.exports = require('./_lib/alerts.js').watch('pricing', module.exports);

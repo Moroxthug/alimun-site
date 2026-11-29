@@ -19,7 +19,7 @@
  */
 
 const { createClient } = require('@supabase/supabase-js');
-const { planActive } = require('./_lib/plan.js');
+const { planActive, roomAccess } = require('./_lib/plan.js');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OPEN_BEFORE_MIN = 15;
@@ -133,7 +133,7 @@ module.exports = async function handler(req, res) {
     // 2. Load session + cohort + teacher
     const { data: session, error: sessionError } = await supabase
       .from('sessions')
-      .select('id, scheduled_at, status, daily_room_url, cohort_id, room_session_id, cohorts ( id, teacher_id, language, level, teacher_profiles ( id, user_id, full_name, status ) )')
+      .select('id, scheduled_at, status, daily_room_url, cohort_id, room_session_id, cohorts ( id, teacher_id, language, level, product_key, teacher_profiles ( id, user_id, full_name, status ) )')
       .eq('id', sessionId)
       .maybeSingle();
 
@@ -180,7 +180,15 @@ module.exports = async function handler(req, res) {
       if (!studentProfile) {
         return res.status(403).json({ error: 'You are not enrolled in this class' });
       }
-      if (!pass && !planActive(studentProfile)) {
+      // A room (packs, open classes) is joined on that room's own entitlement, not on any plan the learner pays for
+      // (security audit P4-09: an app subscription kept a refunded, disputed or unpaid pack's classes open)
+      if (!pass && session.cohorts?.product_key) {
+        const { data: roomEnts } = await supabase.from('entitlements').select('status, ends_at').eq('user_id', user.id)
+          .eq('cohort_id', session.cohort_id).is('session_id', null);
+        if (!roomAccess(roomEnts, studentProfile)) {
+          return res.status(402).json({ error: 'payment_required', message: 'Your place in this class is not paid. Update your billing to rejoin your class.' });
+        }
+      } else if (!pass && !planActive(studentProfile)) {
         return res.status(402).json({ error: 'payment_required', message: 'Your subscription is not active. Update your billing to rejoin your class.' });
       }
     }

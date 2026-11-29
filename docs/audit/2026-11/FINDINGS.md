@@ -37,12 +37,17 @@ Running list, one section per phase. Format and rules: `docs/audit/2026-11/PLAN.
 | P3-12 | Info | Every API action reviewed (table below); no IDOR, mass assignment, open redirect or role from `user_metadata` | `api/*` | Not an issue |
 | P4-01 | Low | A dispute's pause was undone by the next subscription update or renewal | `api/_lib/entitlements.js:262,297` | Fixed |
 | P4-02 | Low | Disputed voice minutes (Stripe) and store-refunded minutes (RevenueCat) were kept | `api/_lib/entitlements.js:352`, `api/webhooks/revenuecat.js:74` | Fixed |
-| P4-03 | Low | A pack reservation holds a seat with nothing charged; one card can fill a room from many accounts | `api/pricing.js:325`, `api/_lib/rooms.js:388` | Needs owner |
+| P4-03 | Low | A pack reservation holds a seat with nothing charged; one card can fill a room from many accounts | `api/pricing.js:325`, `api/_lib/rooms.js:388` | Fixed per room (second pass); Needs owner |
 | P4-04 | Low | A founding seat is claimed before the charge and kept after a decline | `api/pricing.js:266` | Accepted |
-| P4-05 | Low | Seat and trial checks are not atomic: parallel purchases can overbook a room by one or pass two trials | `api/pricing.js:165,193,300` | Accepted |
+| P4-05 | Low | Seat and trial checks are not atomic: parallel purchases can overbook a room by one or pass two trials | `api/pricing.js:165,193,300` | Trial: fixed for quotes bought one after the other (second pass); parallel case Accepted |
 | P4-06 | Info | The old checkout (`/api/stripe?action=create-checkout`) and its webhook path are still live; every old price is inactive in Stripe | `api/stripe.js:200`, `api/webhooks/stripe.js:338` | Needs owner |
-| P4-07 | Info | Minutes refunded in several partial steps are over-deducted (cumulative refund amount) | `api/_lib/entitlements.js:330` | Accepted |
+| P4-07 | Info | Minutes refunded in several partial steps are over-deducted (cumulative refund amount) | `api/_lib/entitlements.js:330` | Fixed (second pass) |
 | P4-08 | Info | Price, band, currency, coupons, webhooks, idempotency, RevenueCat, credits and payouts checked | `api/*`, database | Not an issue |
+| P4-09 | High | Any paid plan (even the app at €4.99) opened the classes of a pack that was never paid, refunded or disputed | `api/join-session.js:183` | Fixed |
+| P4-10 | Medium | A reserved pack whose first payment failed kept its seat and the learner's place for good | `api/_lib/entitlements.js` `onInvoiceFailed`, `startPack` | Fixed |
+| P4-11 | Low | The free first class of the launch had no place limit | `api/_lib/launch.js` `register` | Fixed |
+| P4-12 | Info | A second Stripe webhook endpoint outside alimun.com receives every payment event | Stripe → Webhooks: `ops-hub-blue.vercel.app` | Needs owner (confirm) |
+| P4-13 | Info | `REVENUECAT_WEBHOOK_SECRET` is not set, so store purchases would be refused | Vercel env | Needs owner (before store sales) |
 | P5-01 | Low | A learner could hold several live tutor calls at once for the price of one (pass after pass to Google) | `api/tutor.js` handleLiveStart | Fixed |
 | P5-02 | Low | Visitors on the public Help page used up the first admin's own daily AI calls | `api/help.js:258`, `api/ai.js` reserveQuota | Fixed |
 | P5-03 | Low | Free tutor minutes per new account and no per-learner tutor budget: many accounts can spend the shared daily tutor budget | `api/_lib/tutor-brain.js` reserve | Needs owner |
@@ -284,7 +289,37 @@ Read path by path: `api/stripe.js`, `api/pricing.js` (setup, quote, purchase, co
 - **Teacher pay.** No payout amounts or bank details are stored or sent by the code; payouts are entered by the admin, and `teacher_profiles.hourly_rate` is guarded (Phase 2). Admin money actions (`admin-spend`, `admin-room` cancel, `admin-launch-email`) need `app_metadata.role = admin`; they are not written to an audit log (only `band_changes` is). Listed for Phase 9's report.
 
 ### Handed to later phases
-- Phase 7: `launch-register` (free first class) has no seat limit and no captcha; any number of accounts can take a place.
+- Phase 7: `launch-register` (free first class) has no captcha; any number of accounts can take a place (the seat limit was added in the second pass, P4-11).
+
+### Phase 4, second pass (29 Nov 2026)
+
+Two sessions ran Phase 4 at the same time; this second one pushed after the first and adds what the first did not find. Read again with the room job's charging and the class join (`api/_lib/rooms.js` start day and release, `api/join-session.js`), and in production (read only) `sync_access`, `pause_unpaid_entitlements`, `room_seats`, `session_seats`, the money tables' unique indexes and Stripe's live webhook endpoints. No room has an active place yet, so neither hole below was used.
+
+#### P4-09 High: any paid plan opened the classes of an unpaid, refunded or disputed pack (Fixed)
+- **Where.** `api/join-session.js` let a learner in when they had an active place in the class and `planActive()` was true. `planActive()` reads `student_profiles.stripe_subscription_status`, which `public.sync_access` sets to `active` when the learner has **any** active entitlement. A place in a room is not taken away when that room's entitlement ends, pauses or is refunded.
+- **How it is exploited.** Buy the app (€4.99 a month in Band B) and reserve a level pack (nothing charged). On the room's first day the room job enrols every reservation (`rooms.js:355`) and charges it; let the charge fail, or pay the first month and dispute it, or have it refunded. The pack's entitlement is now pending, paused or refunded, but the app keeps the status `active`, so the learner joins all 12 weeks for €4.99 a month. The same for an open class whose renewals stopped.
+- **Fix.** A class of a room (a cohort with a `product_key`) is joined on that room's own entitlement: `active` and not past `ends_at`, or `pending_room` (the start-day charge in flight or within its 3 days), or a plan the admin gave (`plan_given_until`), or a one-date pass. Paused, ended and refunded entitlements no longer open it (`roomAccess()` in `api/_lib/plan.js`). Classes without a `product_key` keep the old rule. An admin who puts a learner into a room by hand must also give them a plan date or an entitlement; nobody is in that case today.
+- **Guard.** `tests/unit/money-audit.test.js` "P4-09".
+
+#### P4-10 Medium: a failed first payment of a reserved pack kept its seat for good (Fixed)
+- **Where.** `onInvoiceFailed` skipped entitlements that were not `active`, so a failed first invoice of a monthly pack's schedule (the entitlement is still `pending_room`) never set `payment_failed_at`; `startPack` set it only when Stripe threw, not when an upfront payment came back unpaid without an error. The room job releases a reservation only once `payment_failed_at` is 3 days old.
+- **What it gave.** The seat stayed taken and the learner kept their place with nothing paid; with P4-09 it was a free course.
+- **Fix.** Both cases now set `payment_failed_at` and tell the learner, so the seat is released after 3 days as the spec says.
+- **Guard.** `tests/unit/money-audit.test.js` "P4-10" (both paths).
+
+#### P4-03, P4-05 and P4-07: partly or fully fixed
+- **P4-03.** A quote for a reservation in a room is refused (`card_in_room`, logged in `abuse_log`) when another learner's reservation or place in that room was made with a card of the same fingerprint (read from Stripe, at most 40 per room; no migration needed). The learner sees the existing generic payment message. Many cheap virtual cards still get around it, and unpaid reservations still claim founding places (P4-04): the owner decision below stands. Guard: `tests/unit/pricing.test.js` "P4-03".
+- **P4-05 (trial).** The purchase checks the trial markers again and refuses when the learner already has a paid trial, so two quotes opened first and bought one after the other no longer give two trials. Two purchases sent in the same instant still can (accepted, each is paid). Guard: `tests/unit/pricing.test.js` "P4-05".
+- **P4-07.** Each `charge.refunded` event now takes back only its own share of the minutes (`previous_attributes.amount_refunded`). Guard: `tests/unit/money-audit.test.js` "P4-07".
+
+#### P4-11 Low: the free first class had no place limit (Fixed)
+- `?action=launch-register` gave a free place to every signed-in account. It now stops at the class's `max_students` (40 today, 3 taken); a learner who has a place keeps it. Guard: `tests/unit/launch.test.js` "P4-11".
+
+#### P4-12 Info: a second Stripe webhook endpoint (Needs owner)
+- Stripe → Developers → Webhooks has, besides `https://alimun.com/api/webhooks/stripe`, an enabled endpoint `https://ops-hub-blue.vercel.app/api/stripe?app=alimun` receiving checkout, invoice, refund, dispute and subscription events (customer emails, names, amounts). If it is your own operations hub, nothing to do; if not, delete it in Stripe. Not changed here: the plan forbids changing Stripe settings.
+
+#### P4-13 Info: RevenueCat secret not set (Needs owner)
+- `REVENUECAT_WEBHOOK_SECRET` is not in Vercel, so the store webhook answers 401 to everything (fails closed, checked live). Set it in Vercel and in RevenueCat → Integrations → Webhooks before the apps sell anything, or store purchases are not recorded.
 
 ## Phase 5: AI, voice and help assistant (29 Nov 2026)
 

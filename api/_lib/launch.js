@@ -136,6 +136,13 @@ async function register(sb, user) {
   if (!s || s.status !== 'scheduled' || Date.parse(s.scheduled_at) < Date.now() - 30 * 60000) return { status: 409, error: 'free_class_over' };
   const sp = await profileOf(sb, user.id);
   if (!sp) return { status: 409, error: 'profile_required' };
+  // The free class has as many places as its room (security audit P4-11): new accounts cannot fill it past that
+  const { data: mine } = await sb.from('entitlements').select('id').eq('user_id', user.id).eq('session_id', s.id).eq('status', 'active').limit(1);
+  if (!mine || !mine.length) {
+    const { data: room } = await sb.from('cohorts').select('max_students').eq('id', s.cohort_id).maybeSingle();
+    const { data: taken } = await sb.rpc('session_seats', { p_session: s.id });
+    if (room && room.max_students && (taken || 0) >= room.max_students) return { status: 409, error: 'room_full' };
+  }
   // The place first: a place in the one-session class, so it shows under Classes with the join button
   // (enrolled_cohort_id is left alone). A place in an earlier free class that is over is marked completed; a learner
   // in a real class keeps it and gets no free place (one active place per learner).

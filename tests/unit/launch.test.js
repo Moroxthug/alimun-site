@@ -140,7 +140,7 @@ function describe_free_class() {
     const rpcs = { recount_enrollment: ({ p_cohort }) => {
       const n = t.enrollments.filter((e) => e.cohort_id === p_cohort && ['active', 'completed'].includes(e.status)).length;
       t.cohorts.find((c) => c.id === p_cohort).enrolled_count = n; return { data: n, error: null };
-    } };
+    }, session_seats: ({ p_session }) => ({ data: t.entitlements.filter((e) => e.session_id === p_session && e.status === 'active').length, error: null }) };
     const sb = fakeDb(t, rpcs, Object.assign({ uniqueWhere: { enrollments: [{ key: 'student_id', where: (r) => r.status === 'active' }] } }, extra && extra.opts));
     return { t, sb, count: (id) => t.cohorts.find((c) => c.id === id).enrolled_count, active: (sp) => t.enrollments.filter((e) => e.student_id === sp && e.status === 'active').map((e) => e.cohort_id) };
   }
@@ -153,6 +153,14 @@ function describe_free_class() {
     assert.strictEqual(w.count(FREE), 2);
     assert.deepStrictEqual(w.active('sp1'), [FREE]);
     assert.strictEqual(w.t.entitlements.filter((e) => e.user_id === 'u1' && e.session_id === S_FREE && e.status === 'active').length, 1);
+  });
+
+  test('free class: no free place once the class is full, but a learner who has one keeps it (security audit P4-11)', async () => {
+    const w = world();
+    w.t.cohorts.find((c) => c.id === FREE).max_students = 1;
+    assert.strictEqual((await L.register(w.sb, { id: 'u1' })).registered, true);
+    assert.strictEqual((await L.register(w.sb, { id: 'u2' })).error, 'room_full');
+    assert.strictEqual((await L.register(w.sb, { id: 'u1' })).registered, true);
   });
 
   test('free class: a cancelled place comes back once and is counted once', async () => {

@@ -306,7 +306,9 @@ async function onInvoiceFailed(ctx, inv, needsAction) {
   if (!subId) return; // a one-time invoice the learner is paying on the page: the page shows the error
   const sub = await ctx.stripe.subscriptions.retrieve(subId);
   const ent = await entOfSubscription(ctx, sub);
-  if (!ent || ent.status !== 'active') return;
+  // The first payment of a reserved pack (pending_room) counts too: the room job releases its seat after 3 days
+  // (security audit P4-10)
+  if (!ent || (ent.status !== 'active' && ent.status !== 'pending_room')) return;
   if (!ent.payment_failed_at) await update(ctx, ent, { payment_failed_at: new Date().toISOString() });
   await ctx.notify.paymentFailed(ent.user_id, { link: inv.hosted_invoice_url || null, needsAction: !!needsAction, invoice: inv });
 }
@@ -325,13 +327,20 @@ async function onPaymentIntent(ctx, pi, ok) {
   }
 }
 
-async function onRefund(ctx, charge) {
+/** The share of a charge this refund event gave back: Stripe's amount_refunded is the running total (audit P4-07). */
+function refundShare(charge, previous) {
+  if (!charge || !(charge.amount > 0)) return 0;
+  const before = previous && Number.isFinite(previous.amount_refunded) ? previous.amount_refunded : 0;
+  return Math.max(0, Math.min(1, ((charge.amount_refunded || 0) - before) / charge.amount));
+}
+
+async function onRefund(ctx, charge, previous) {
   const target = await chargeTarget(ctx, charge);
   if (!target) return;
   const full = charge.refunded === true || charge.amount_refunded >= charge.amount;
   if (target.quote && !target.quote.entitlement_id) {
     // Voice minutes: take back what is left of the refunded minutes (tutor_add_credit never goes below zero)
-    await takeBackMinutes(ctx, target.quote, full ? 1 : charge.amount_refunded / charge.amount, 'refund');
+    await takeBackMinutes(ctx, target.quote, refundShare(charge, previous), 'refund');
     return;
   }
   const ent = target.ent || await entBy(ctx.sb, 'id', target.quote.entitlement_id);
@@ -405,7 +414,7 @@ async function processEvent(ctx, event) {
     case 'invoice.payment_action_required': return onInvoiceFailed(ctx, o, true);
     case 'payment_intent.succeeded': return onPaymentIntent(ctx, o, true);
     case 'payment_intent.payment_failed': return onPaymentIntent(ctx, o, false);
-    case 'charge.refunded': return onRefund(ctx, o);
+    case 'charge.refunded': return onRefund(ctx, o, event.data.previous_attributes);
     case 'charge.dispute.created': return onDispute(ctx, o);
     default: return undefined;
   }
@@ -500,6 +509,11 @@ async function startPack(ctx, ent, startAt) {
     }, { idempotencyKey: 'pack-pi-' + ent.id });
     await sb.from('entitlements').update({ stripe_payment_intent_id: pi.id, starts_at: at.toISOString(), updated_at: new Date().toISOString() }).eq('id', ent.id);
     if (pi.status === 'succeeded') { await onPaymentIntent(ctx, pi, true); return { status: 'paid', paymentIntent: pi.id }; }
+    // Not paid and not in progress: the seat is released after 3 days like any failed payment (security audit P4-10)
+    if (pi.status !== 'processing') {
+      await sb.from('entitlements').update({ payment_failed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', ent.id).is('payment_failed_at', null);
+      await ctx.notify.paymentFailed(ent.user_id, { link: null, needsAction: pi.status === 'requires_action', paymentIntent: pi });
+    }
     return { status: pi.status === 'requires_action' ? 'needs_action' : 'failed', paymentIntent: pi.id };
   } catch (e) {
     const pi = e && e.raw && e.raw.payment_intent;
@@ -521,4 +535,4 @@ async function releasePack(ctx, ent) {
   return true;
 }
 
-module.exports = { TYPE, creditShare, fulfil, enrol, unenrol, savePlace, releaseFinishedFreePlaces, finishedFreeClasses, completeFinishedFreePlaces, recount, isPricingEvent, processEvent, startPack, releasePack, PACK_DAYS };
+module.exports = { TYPE, creditShare, refundShare, fulfil, enrol, unenrol, savePlace, releaseFinishedFreePlaces, finishedFreeClasses, completeFinishedFreePlaces, recount, isPricingEvent, processEvent, startPack, releasePack, PACK_DAYS };
