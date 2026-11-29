@@ -505,7 +505,11 @@
       gaLoaded = true;
       window.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: ads, ad_user_data: ads, ad_personalization: ads });
       window.gtag('js', new Date());
-      window.gtag('config', GA_ID);
+      /* Security audit P6-02: one-time tokens and codes in the address are never sent to Google (page_location) */
+      var loc = new URL(location.href);
+      ['token_hash', 'token', 'code', 'access_token', 'refresh_token', 'sig', 'u', 's', 'as'].forEach(function (k) { loc.searchParams.delete(k); });
+      loc.hash = '';
+      window.gtag('config', GA_ID, { page_location: loc.href });
       var s = document.createElement('script');
       s.async = true;
       s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;

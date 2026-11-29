@@ -28,7 +28,7 @@ async function sendToAdmins(supabase, note, only) {
   if (error || !data || !data.length) return { sent: 0, failed: 0 };
   const payload = JSON.stringify({
     title: cut(note.title, 80), body: cut(note.body, 180),
-    url: /^\/[^/]/.test(note.url || '') ? note.url : '/app/admin#/help', tag: cut(note.tag || 'support', 60),
+    url: /^\/[^/\\]/.test(note.url || '') ? note.url : '/app/admin#/help', tag: cut(note.tag || 'support', 60),
   });
   let sent = 0, failed = 0;
   await Promise.all(data.map(async (s) => {

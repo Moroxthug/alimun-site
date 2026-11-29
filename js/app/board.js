@@ -79,7 +79,7 @@
       if (x && x.s === 'words' && Array.isArray(x.w)) return { title: t('app_bd_words_page'), added: true, blocks: [{ t: 'table', head: [t('app_bd_word'), t('app_bd_meaning')], rows: x.w.slice(0, 20).map(function (w) { return [String(w[0] || '').slice(0, 200), String(w[1] || '').slice(0, 300)]; }) }] };
       return { title: t('app_bd_blank'), blocks: [], added: true };
     }
-    function pg(i) { return S.pages[i] || (S.pages[i] = { it: [], rv: false }); }
+    function pg(i) { i = Math.max(0, Math.min(199, Math.floor(+i) || 0)); return S.pages[i] || (S.pages[i] = { it: [], rv: false }); } // a page number only, never '__proto__' (P6-04)
     function save() { if (!teacher) return; try { localStorage.setItem(key, JSON.stringify(S)); } catch (e) { /* storage blocked */ } persist(false); }
     /* The database copy (step L5): a few seconds after the last change, or at once when the class page closes */
     function persist(now) {
@@ -211,10 +211,12 @@
     /* ---------- The board ---------- */
     function itemSvg(it) {
       if (it.t !== 's' || !it.p || it.p.length < 2) return '';
-      var d = 'M' + it.p[0] + ' ' + it.p[1];
-      for (var i = 2; i < it.p.length; i += 2) d += 'L' + it.p[i] + ' ' + it.p[i + 1];
+      /* Points are numbers only, whoever saved the board (security audit P6-04) */
+      var n = function (v) { return Math.round(+v) || 0; };
+      var d = 'M' + n(it.p[0]) + ' ' + n(it.p[1]);
+      for (var i = 2; i < it.p.length; i += 2) d += 'L' + n(it.p[i]) + ' ' + n(it.p[i + 1]);
       var hl = it.c === 'lime';
-      return '<path data-id="' + esc(it.id) + '" d="' + d + '" stroke="' + COLORS[it.c] + '" stroke-width="' + (hl ? 22 : 4) + '" stroke-opacity="' + (hl ? 0.55 : 1) + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+      return '<path data-id="' + esc(it.id) + '" d="' + d + '" stroke="' + (Object.prototype.hasOwnProperty.call(COLORS, it.c) ? COLORS[it.c] : COLORS.ink || '#080808') + '" stroke-width="' + (hl ? 22 : 4) + '" stroke-opacity="' + (hl ? 0.55 : 1) + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
     }
     function itemText(it) {
       return it.t === 't' ? '<div class="bd-note" data-id="' + esc(it.id) + '" style="left:' + (+it.x) + 'px;top:' + (+it.y) + 'px;color:' + COLORS[it.c === 'lime' ? 'forest' : it.c] + '">' + esc(it.s) + '</div>' : '';

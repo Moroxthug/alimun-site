@@ -47,7 +47,7 @@
     if (link.charAt(0) === '#') return link;
     var m = link.match(/^(\/app(?:\/teach)?)(#.*)?$/);
     if (m && (m[1] === here || (m[1] === '/app' && here === '/app/index.html'))) return m[2] || '#/';
-    return /^\/[^/]/.test(link) || /^https:\/\/alimun\.com\//.test(link) ? link : '';
+    return /^\/[^/\\]/.test(link) || /^https:\/\/alimun\.com\//.test(link) ? link : '';
   }
   function draw() {
     var unread = items.filter(function (n) { return !n.read_at; }).length;

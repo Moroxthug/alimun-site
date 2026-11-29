@@ -375,7 +375,7 @@
     var html = '<div class="view__head"><div><h1 class="t-h1">Overview</h1><p class="t-lead">' + esc(cap(fmt(Date.now(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))) +
       '. Figures cover the last 30 days unless they say otherwise' + (C.testCount ? '; your ' + C.testCount + ' test accounts are left out' : '') + '.</p></div></div>';
     if (mode !== 'real') html += '<div class="sample-bar" role="note"><b>Sample data.</b><span>' + esc(mode === 'forced' ? 'You asked for the sample.' : mode === 'error' ? 'The real data did not load.' : 'Sign in with an admin account to see Alimun’s real data.') + '</span>' +
-      (mode === 'forced' ? '<a class="btn btn--primary btn--sm" href="' + location.pathname + location.hash + '">Show the real data</a>' : mode === 'error' ? '<button class="btn btn--primary btn--sm" type="button" data-retry>Try again</button>' : '<a class="btn btn--primary btn--sm" href="/signin.html?next=/app/admin">Sign in</a>') + '</div>';
+      (mode === 'forced' ? '<a class="btn btn--primary btn--sm" href="' + esc(location.pathname + location.hash) + '">Show the real data</a>' : mode === 'error' ? '<button class="btn btn--primary btn--sm" type="button" data-retry>Try again</button>' : '<a class="btn btn--primary btn--sm" href="/signin.html?next=/app/admin">Sign in</a>') + '</div>';
 
     /* Figures */
     var students = C.students || [], myStudent = students.filter(function (s) { return s.user_id === me; }).map(function (s) { return s.id; });

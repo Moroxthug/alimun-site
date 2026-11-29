@@ -353,6 +353,9 @@
 
   /* ---------- Notes and words ---------- */
   function safeUrl(u) { try { var x = new URL(String(u)); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; } }
+  /* The notes PDF is always a link into Alimun's own storage (api/generate-notes-pdf.js). A teacher can write pdf_url
+     directly, so any other address is not shown (security audit P6-01). */
+  function notesPdfUrl(u) { var h = safeUrl(u); return h.indexOf('https://dgaiasmefcbrtzqwdyri.supabase.co/storage/v1/object/') === 0 ? h : ''; }
   function notesHtml() {
     var ta = ' lang="' + (window.AlimunData.langCode((C.cohorts[0] || {}).language) || 'en') + '" dir="ltr"';
     var list = C.notes.slice(0, 12);
@@ -362,7 +365,7 @@
     /* AI tutor, part 5b: the latest notes can be gone over with the tutor until the class's next lesson */
     var review = list.filter(function (n) { return window.AlimunData.lessonOpen(n, C.sessions); })[0];
     return html + list.map(function (n, i) {
-      var at = n.sessions && n.sessions.scheduled_at || n.published_at, pdf = n.pdf_url && safeUrl(n.pdf_url);
+      var at = n.sessions && n.sessions.scheduled_at || n.published_at, pdf = n.pdf_url && notesPdfUrl(n.pdf_url);
       var words = Array.isArray(n.vocabulary) ? n.vocabulary.filter(function (v) { return v && v.word; }) : [];
       return '<details class="cl-note"' + (i === 0 ? ' open' : '') + '><summary><b>' + esc(fmt(at, { weekday: 'long', day: 'numeric', month: 'long' })) + '</b>' + (n.grammar_focus ? '<span' + ta + '>' + esc(n.grammar_focus) + '</span>' : '') + '</summary><div class="cl-note__body">' +
         (review === n ? '<div class="cl-note__tutor"><p class="t-body">' + esc(t('app_cl_lesson_p')) + '</p><a class="btn btn--primary btn--sm" href="#/tutor/lesson/' + esc(n.id) + '">' + esc(t('app_lesson_go')) + '</a></div>' : '') +

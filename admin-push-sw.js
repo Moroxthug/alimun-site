@@ -16,7 +16,7 @@ function adminClients() {
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'New message in Support' }; }
-  var url = typeof d.url === 'string' && /^\/[^/]/.test(d.url) ? d.url : '/app/admin#/help';
+  var url = typeof d.url === 'string' && /^\/[^/\\]/.test(d.url) ? d.url : '/app/admin#/help';
   e.waitUntil(adminClients().then(function (list) {
     var inFront = list.some(function (c) { return c.focused && c.visibilityState === 'visible'; });
     if (inFront && d.tag !== 'support-test') return null;
