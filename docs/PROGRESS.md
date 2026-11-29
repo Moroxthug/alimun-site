@@ -2442,3 +2442,11 @@ The launch banner sat under the fixed header with its top cut off: its script ra
 - CSP: still report-only. Violations are now logged by `/api/csp-report` (an action of `api/ops.js`) (Vercel log lines starting `[csp]`), and Stripe's `*.js.stripe.com` frames are allowed; Phase 9 switches to enforcing if the log is clean (P6-06).
 - Accepted: "view as" uses the admin's own session (P6-05).
 - Checked: `npm run build`, unit tests 286/286 (new `tests/unit/browser-audit.test.js`), `node --check` on changed files, layout test 88/88. The screens look the same (only link checks and escaping changed), so no new screenshots. The reset page was opened locally with a token: the address is cleaned and the form keeps the token.
+
+## 29 Nov 2026: Security audit, Phase 7 (integrations and abuse)
+- Reviewed Daily rooms and passes, recordings, every email sender, the captcha, rate limits, every server fetch, storage buckets and policies, admin pop-ups and account deletion. Read-only in production: buckets and policies, user-linked columns and their foreign keys, and two Supabase Auth calls without a captcha token (refused). Findings in `docs/audit/2026-11/FINDINGS.md` (P7-01 to P7-06).
+- Fixed and pushed: deleting an account now also removes the address from the footer newsletter list, which otherwise put the deleted learner into the newsletter audience (P7-01); the admin audio generator uses the site's own address instead of a request header (P7-02). Tests in `tests/unit/integrations-audit.test.js`.
+- For Phase 9: test live whether a learner's or teacher's Daily pass can start a recording from the browser (P7-03; the docs do not say).
+- Accepted: the free first class relies on Supabase's sign-up captcha (P7-04); contact messages, visitor help requests and two id-only tables outlive a deleted account (P7-05).
+- Checked: `npm run build`, unit tests 290/290, `node --check` on changed files. No screen changed, so no layout test or screenshots.
+

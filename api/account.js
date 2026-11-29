@@ -158,6 +158,12 @@ async function handleDelete(req, res, supabase, user) {
     console.error('[account] deleteUser', delErr.message);
     return res.status(500).json({ error: 'not_deleted', billingCancelled: hadSub });
   }
+  /* Footer newsletter sign-ups are kept by address, not by account, so the cascade misses them: without this, the
+     deleted learner would join the newsletter audience as "no account" (security audit P7-01). */
+  try {
+    const { error: nlErr } = await supabase.from('email_signups').delete().ilike('email', email.replace(/[\\%_]/g, '\\$&'));
+    if (nlErr) console.error('[account] newsletter', nlErr.message);
+  } catch (e) { console.error('[account] newsletter', e.message); }
 
   /* 4. Confirmation and the owner's notice */
   try {

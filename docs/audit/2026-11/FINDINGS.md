@@ -62,6 +62,12 @@ Running list, one section per phase. Format and rules: `docs/audit/2026-11/PLAN.
 | P6-05 | Info | "View as" draws a person's dashboard with the admin's own token, so any dashboard XSS would be admin XSS | `js/app/data.js:28-84` | Accepted |
 | P6-06 | Info | CSP is still report-only; reports are now collected, enforcing waits for them | `vercel.json`, `api/_lib/csp-report.js` | Needs Phase 9 / owner |
 | P6-07 | Info | Escaping, URLs, redirects, service workers, storage, postMessage, `target=_blank`, translations checked | `js/`, `js/app/*`, root HTML, `site/` | Not an issue |
+| P7-01 | Low | Deleting an account left its footer newsletter sign-up, so the deleted learner joined the newsletter audience | `api/account.js` handleDelete | Fixed |
+| P7-02 | Info | The admin audio generator fetched its plan from the request's `x-forwarded-host` | `api/speech.js` generate | Fixed |
+| P7-03 | Info | Rooms allow cloud recording for the server; Daily's docs do not say whether a non-owner can start one from the browser | `api/join-session.js`, `create-cohort.js`, `cron-create-rooms.js` | Needs Phase 9 (live test) |
+| P7-04 | Info | The launch's free first class has no captcha of its own | `api/pricing.js` launch-register | Accepted |
+| P7-05 | Info | A few rows outlive a deleted account: contact messages and visitor help requests by address, `class_presence` and `message_reads` by id | database | Accepted |
+| P7-06 | Info | Daily, recordings, email, captcha, rate limits, SSRF, uploads and push checked | `api/*`, storage, Supabase Auth | Not an issue |
 
 ## Phase 1: Secrets, supply chain, CI and hosting config (28 Nov 2026)
 
@@ -406,3 +412,38 @@ Read sink by sink (every `innerHTML`, `insertAdjacentHTML`, `outerHTML`, `docume
 ### Handed to later phases
 - Phase 8: the native app's WebViews and the CSP (P6-06).
 - Phase 9: read `[csp]` lines in the Vercel log and enforce the policy if clean; list P6-05 in the report.
+
+## Phase 7: Integrations and abuse (29 Nov 2026)
+
+Read path by path: the Daily helpers and every place that makes a room or a meeting token (`join-session`, `create-cohort`, `cron-create-rooms`, interviews and trials in `ops.js`), recordings (`_lib/recordings.js`, the `record-*` and `recording-*` actions), every `sendEmail` caller and the Resend calls in `contact.js` and `campaigns.js`, the captcha (`_lib/captcha.js`, `js/captcha.js`, the sign-in and sign-up calls), every server `fetch`, the storage buckets and their policies, admin pop-ups (`_lib/admin-push.js`), and account deletion (`api/account.js`) against `/gdpr`. Read-only in production: buckets and storage policies, every user-linked column and its foreign key, and two Supabase Auth calls with an invalid address and no captcha token (both refused `captcha_failed`; no account made, no email sent).
+
+### P7-01 Low: newsletter sign-up kept after account deletion (Fixed)
+- Deleting an account removes everything linked to the user by cascade, but footer sign-ups (`email_signups`) are kept by address. Newsletter campaigns add footer sign-ups who agreed to offers and "have no account", so after deleting their account a learner who had also used the footer form would start getting newsletters, against what they asked for (GDPR art. 17). Production today: 8 sign-ups.
+- **Fix.** After `deleteUser`, the account's address is removed from `email_signups` (exact match, case-insensitive). Guard: `tests/unit/integrations-audit.test.js`.
+
+### P7-02 Info: audio plan from a request header (Fixed)
+- `POST /api/speech?action=generate` (admin only) fetched `https://<x-forwarded-host>/data/audio/<book>.json`. On Vercel the header is the real host, so this was not reachable; it now uses the site's own address (`APP_URL`). Handed over from Phase 5. Guard: no `api/` file reads `x-forwarded-host` or fetches an address taken from the request.
+
+### P7-03 Info: who can start a recording (Needs Phase 9)
+- Class rooms have `enable_recording: 'cloud'` so the server can take proof clips and the admin can record. Only admins' passes are room owners; teachers get `canAdmin: ['participants']`; nobody's pass shows the record button (`enable_recording_ui: false`). Daily's docs say only that `startRecording()` "requires recording to be enabled for the room" and name no permission, and that participant admins "can change participants' permissions on the fly". So it is not proven that a learner or teacher cannot call `startRecording()` from the browser console. Phase 9: in a test room with a test learner's pass, call `startRecording()` and see whether Daily refuses. If it does not, the fix is a token property that removes recording for non-admins (Daily's token `enable_recording` takes recording types only, not `false`, so this needs that test first).
+
+### P7-04 Info: free first class without its own captcha (Accepted)
+- Handed over from Phase 4. `launch-register` needs a signed-in account with a profile, and Supabase Auth refuses sign-up and sign-in without a Turnstile token (checked live), so filling the free class takes a confirmed address and a solved captcha per place, and the class stops at its room size (P4-11).
+
+### P7-05 Info: rows that outlive an account (Accepted)
+- Kept after deletion: `contact_messages` (what the person wrote through the contact form, by address), visitor help requests (by address; a signed-in person's requests are deleted), `class_presence` and `message_reads` (a user id and times, no foreign key, nothing else about the person). These are the owner's own correspondence or bare ids. The public policy (`/gdpr`) offers erasure and a copy of one's data on request, which the owner does by hand; no self-service export is promised.
+
+### P7-06 Info: what was checked and holds (Not an issue)
+- **Daily.** Every room is private, named after a database uuid (`alimun-<session>`, `alimun-iv-<id>`), and expires at the end of its join window; passes are issued only by the server after the role and window checks (Phase 3), expire with the room, and make only admins owners. 1:1 rooms have no recording at all and at most 4 people.
+- **Recordings.** Started and stopped only by the server (cron proof clips) or an admin; links to watch are 15-minute Daily links, admin only, every viewing logged; deletion after 30 days (proof) or 90 (full) unless an admin keeps one; recordings Alimun did not start are flagged.
+- **Email.** No endpoint emails an address typed by an anonymous caller except a password reset (captcha, limits, same answer either way) and the help reply an admin writes by hand. The contact and support forms go only to Alimun's own inbox with the sender as reply-to; withdrawal receipts go to the account's own address (P3-03). Subjects lose CR/LF and `<>`; `renderEmail` escapes the heading, preheader and facts, `L.html` escapes every value. Unsubscribe and click links are HMAC-signed (P3-06); campaigns reach only people whose latest choice is yes, at most the confirmed count. The open newsletter sign-up is P3-02.
+- **Captcha.** Turnstile is verified on the server for contact, newsletter sign-up, password reset and the public Help page; Supabase Auth enforces it for sign-up and sign-in. Turnstile tokens are single use (siteverify refuses a reused one). The fail-open when Cloudflare is unreachable is P3-10.
+- **Rate limits.** Reset, contact and sign-up (per address and IP), help (per account and per hashed address), withdrawal (5 a day), teacher notify (cooldown), AI and tutor (Phase 5), CSP reports (300 a minute).
+- **SSRF.** Every server `fetch` goes to a fixed host (Daily, Resend, Cloudflare, Groq, Google, Anthropic, Azure in a configured region, Alimun's own `/data`); the only address a browser supplies is a push endpoint, accepted only for admins and only on the four browsers' push services.
+- **Uploads.** Buckets that take uploads are private (`session-notes-pdfs`: 10 MB, PDF, images without SVG, Office, plain text and audio; paths `shared/<session>/...` checked by `can_use_session_files`); public buckets (`course-audio`, `teacher-tutorial`) are written only by the server or an admin. Files are served from `dgaiasmefcbrtzqwdyri.supabase.co`, never as alimun.com, and no HTML or SVG type is allowed.
+- **Push.** Only admins can save a device; pop-ups carry a title, a short text and an alimun.com path (P6-03).
+- **Account deletion.** Stripe subscriptions are cancelled first (nothing is deleted if that fails), tutor audio is removed, and every other table linked to the user or learner profile cascades (checked column by column in production), plus the newsletter fix above.
+
+### Handed to later phases
+- Phase 9: P7-03 (try `startRecording()` with a learner's and a teacher's pass in a test room).
+

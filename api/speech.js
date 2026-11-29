@@ -41,6 +41,7 @@ const VOICES = ['Zephyr', 'Puck', 'Charon', 'Kore', 'Fenrir', 'Leda', 'Orus', 'A
   'Pulcherrima', 'Achird', 'Zubenelgenubi', 'Vindemiatrix', 'Sadachbia', 'Sadaltager', 'Sulafat'];
 const MAX_TEXT = 400;
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const SITE_URL = (process.env.APP_URL || 'https://alimun.com').replace(/\/+$/, '');
 
 /* A small per-instance limit, on top of the admin check */
 const recent = [];
@@ -281,8 +282,8 @@ async function generate(req, res, supabase, body) {
   if (!BOOK_RE.test(book)) return res.status(400).json({ error: 'Unknown book' });
   const t0 = Date.now();
   try {
-    const host = req.headers['x-forwarded-host'] || req.headers.host || 'alimun.com';
-    const pr = await fetch('https://' + host + '/data/audio/' + encodeURIComponent(book) + '.json');
+    /* The site's own address, never a request header (security audit P7-02) */
+    const pr = await fetch(SITE_URL + '/data/audio/' + encodeURIComponent(book) + '.json');
     if (!pr.ok) return res.status(404).json({ error: 'No audio plan for ' + book });
     const plan = await pr.json();
     await ensureBucket(supabase);
