@@ -67,6 +67,29 @@ jobs:
           tar -xzf gitleaks.tar.gz gitleaks
           ./gitleaks git . --config .gitleaks.toml --redact --no-banner -v
 
+  rls:
+    name: Database row security tests
+    # Rebuilds a throwaway database from every migration (each run twice for idempotency) and runs
+    # supabase/tests/rls.sql. Not run in CI before the Nov 2026 audit, which is how P2-01 slipped in.
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only-throwaway
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Migrations and RLS tests
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: ci-only-throwaway
+        run: bash supabase/tests/run-local.sh
+
   dependencies:
     name: npm audit
     runs-on: ubuntu-24.04
@@ -119,7 +142,7 @@ jobs:
   gate:
     name: Deploy gate
     if: always()
-    needs: [checks, app-speed, secrets, dependencies, semgrep, smoke]
+    needs: [checks, app-speed, secrets, rls, dependencies, semgrep, smoke]
     runs-on: ubuntu-24.04
     steps:
       - name: Every required job passed
