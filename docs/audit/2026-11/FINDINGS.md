@@ -55,6 +55,13 @@ Running list, one section per phase. Format and rules: `docs/audit/2026-11/PLAN.
 | P5-05 | Info | A learner's homework text can try to steer the teacher's drafted grade | `api/ai.js` handleGradeSubmission | Accepted |
 | P5-06 | Info | Visitors' Help answers draw on teacher articles too | `api/help.js:216` | Not an issue |
 | P5-07 | Info | Keys, prompts, output checks, escaping, caps, audio, retention and AI disclosures checked | `api/ai.js`, `tutor.js`, `help.js`, `speech.js`, `_lib/tutor-*.js` | Not an issue |
+| P6-01 | Low | A teacher could point the learners' "class notes PDF" button at any https site | `js/app/classes.js` notes list | Fixed |
+| P6-02 | Low | Password-reset and teacher-invite tokens were sent to Google Analytics and kept in the browser history | `reset-password.html`, `js/cookies-banner.js` | Fixed |
+| P6-03 | Low | Pop-up and notification links accepted `/\host`, which browsers open as another site | `admin-push-sw.js:19`, `api/_lib/admin-push.js:31`, `js/app/bell.js:50` | Fixed |
+| P6-04 | High | A teacher could run script in learners' (and an admin's) browsers through the class board's stroke points | `js/app/board.js` `itemSvg`, `pg` | Fixed |
+| P6-05 | Info | "View as" draws a person's dashboard with the admin's own token, so any dashboard XSS would be admin XSS | `js/app/data.js:28-84` | Accepted |
+| P6-06 | Info | CSP is still report-only; reports are now collected, enforcing waits for them | `vercel.json`, `api/csp-report.js` | Needs Phase 9 / owner |
+| P6-07 | Info | Escaping, URLs, redirects, service workers, storage, postMessage, `target=_blank`, translations checked | `js/`, `js/app/*`, root HTML, `site/` | Not an issue |
 
 ## Phase 1: Secrets, supply chain, CI and hosting config (28 Nov 2026)
 
@@ -362,3 +369,40 @@ Read path by path: `api/ai.js` (every action and the quota code), `api/tutor.js`
 ### Handed to later phases
 - Phase 6: admin screens that show learner-written tutor text (`tutor_feedback.improve`, live transcripts the browser sent) must escape it.
 - Phase 7: `api/speech.js` `generate` (admin only) fetches the audio plan from the request's `x-forwarded-host`; use the site's own address.
+
+## Phase 6: Browser side (29 Nov 2026)
+
+Read sink by sink (every `innerHTML`, `insertAdjacentHTML`, `outerHTML`, `document.write`, `set:html`, every data-driven `href`, `src`, `window.open` and `location` write) across the learner app, the teacher and admin dashboards, the public pages and their scripts, the Astro blocks and blog, and both service workers. The helpers `esc`/`A.esc`/`H.esc` escape `& < > " '`; `md()` escapes before adding bold and italics.
+
+### P6-01 Low: notes PDF link to any site (Fixed)
+- `session_notes.pdf_url` is written by `api/generate-notes-pdf.js` (a signed link into Alimun's storage), but row security also lets the class's teacher update it directly. The learner screen only checked `https:`, so a teacher could make "Class notes (PDF)" open a phishing page. Now only `https://dgaiasmefcbrtzqwdyri.supabase.co/storage/v1/object/...` is shown (`notesPdfUrl`). Handed over from Phase 3.
+
+### P6-02 Low: reset and invite tokens to Google Analytics (Fixed)
+- The emailed links are `reset-password.html?token_hash=...&type=recovery|invite`. For a visitor who had accepted analytics earlier, GA4's page view sent the full address, unused token included, to Google on page load; the token also stayed in the history. Anyone reading the GA property (or the history of a shared computer) could set the account's password before the person did. Now the page's first script saves the token and removes it from the address with `history.replaceState` before anything else loads, and GA's `page_location` drops `token_hash`, `token`, `code`, `access_token`, `refresh_token`, `sig`, `u`, `s`, `as` on every page. Other third parties never got it (`Referrer-Policy: strict-origin-when-cross-origin`). Vercel Web Analytics loads after the strip.
+
+### P6-03 Low: `/\host` links (Fixed)
+- The admin pop-up worker, the server that builds pop-ups and the notification bell accepted any link matching `^/[^/]`, which lets `/\evil.com` through (browsers read it as `//evil.com`). Every such link is written by the server today, so nothing was exploitable; the checks are now `^/[^/\\]`.
+
+### P6-04 High: script through the class board (Fixed)
+- `board.js` `itemSvg` joined stroke points into an SVG `d="..."` attribute and drew it with `innerHTML`. Learners' strokes were cleaned to integers by the teacher's browser, but strokes from a "lead" (any teacher of the class or an admin, live over Daily app messages, or saved in `session_boards.pages`, which the cohort's teachers can write) were not cleaned on the receiving side. A teacher could send `p: ['"/><img src=x onerror=...>', 0]` and run script in every learner's dashboard during the class, and again for everyone opening the saved board later, including a co-teacher or the admin viewing it; from there, read the Supabase session and act as that person.
+- Fixed where it is drawn: every point is `Math.round(+v) || 0`, the colour is taken from the fixed list only, and the page number is an integer 0 to 199 (a lead could also write onto `Object.prototype` with page `__proto__`). Test in `tests/unit/browser-audit.test.js` (the old code fails it).
+
+### P6-05 Info: "view as" (Accepted)
+- `?as=<id>` draws a learner's or teacher's dashboard on alimun.com with the admin's own session; "read-only" is enforced in the browser only. So any XSS in a dashboard is admin XSS, and the admin's token sits in `localStorage` for the whole origin. The reviews found no such sink after the fixes; the design is noted for Phase 9's report. A stronger design (a server-issued read-only view for the person viewed) is a larger change for the owner to decide on later.
+
+### P6-06 Info: Content Security Policy (Needs Phase 9 / owner)
+- Not switched to enforcing in this phase: the paths Phase 1 could not test (a live Daily call, a Stripe payment with 3-D Secure, Turnstile, GA, the native app's WebViews) still have no evidence. Done instead: `report-uri /api/csp-report` and `report-to csp` (`Reporting-Endpoints`), a new small handler that writes one line per violation to the Vercel log (`[csp] <directive> <blocked> on <page>`, no query strings, extensions dropped, at most 20 per request and 300 a minute), and `https://*.js.stripe.com` added to `script-src` and `frame-src` (Stripe's documented hosts for the Payment Element, which would otherwise break once enforced). Phase 9 reads the log (Vercel → Logs, filter `[csp]`) and switches the header to `Content-Security-Policy` if nothing real is reported. `script-src 'unsafe-inline'` stays (Webflow pages and inline handlers), so enforcing would not stop an injected inline handler; it stops loading script from or sending data to other hosts, `<object>`, `<base>` and framing.
+
+### P6-07 Info: what was checked and holds (Not an issue)
+- **Escaping.** Every value written by another person (learner names, homework, messages, board notes, teacher bios and notes, contact messages, teacher applications, support threads, help questions, tutor feedback and transcripts, activity and UTM data from visitors, matching and poll text) and all AI output reaches HTML through `esc` or `md`. The email-signups CSV export neutralises formulas. `t(key, vars)` does not escape its vars; every call with a person's name is wrapped in `esc` or goes to `textContent` (a trap for new code, noted here).
+- **URLs.** Daily room links require https (and `*.daily.co` for interviews and trials) and open with `opener = null`; Stripe portal links must be https on `*.stripe.com`; banner links and images must start with `https://alimun.com/`; blog sources must be https; images and audio come from static `/data` or constants. Every `target=_blank` has `rel="noopener"`. No `javascript:` URL is built from data.
+- **Redirects.** Sign-in `next` must match `^/app(#/[A-Za-z0-9/_-]*)?$`; welcome, sign-up, reset and the old dashboard addresses go to fixed paths; language redirects start with `location.origin`; Supabase `redirectTo` is built from `location.origin`; Stripe return URLs are checked on the server (`safeReturnUrl`).
+- **Tokens.** The Supabase JWT travels only in `Authorization` headers; the Daily meeting token is the room URL's `?t=` (Daily's own method); the Google Live token in the WebSocket URL is the short-lived one the server issues (Phase 5). No token is logged.
+- **Service workers.** `app-sw.js` only controls `/app`, caches the app's own files, static course data and public course audio, and never touches `/api`, Supabase database or auth, Stripe or Daily; teacher and admin pages stay network-only. `admin-push-sw.js` controls no page and only shows server pushes.
+- **postMessage.** No window `message` listener; the admin console takes only `/app/admin#/...` from its own service worker; Daily app messages are filtered by the sender's role.
+- **Public site.** No `innerHTML` with outside data; `set:html` only inserts repo files at build time; GA loads only after consent and is removed when consent is withdrawn.
+- Hardening on the way: `esc()` around `location.pathname + location.hash` in the three "show the real data" links (browsers already percent-encode quotes there).
+
+### Handed to later phases
+- Phase 8: the native app's WebViews and the CSP (P6-06).
+- Phase 9: read `[csp]` lines in the Vercel log and enforce the policy if clean; list P6-05 in the report.
