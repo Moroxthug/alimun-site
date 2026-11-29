@@ -10,7 +10,8 @@
  *   app subscription  one entitlement per original transaction (source 'store', cadence 'store'): active to the
  *                     expiry the store gives; renewals move it; EXPIRATION ends it; a refund (CANCELLATION by customer
  *                     support) marks it refunded; a turned-off renewal changes nothing until it expires.
- *   minutes           added to the tutor time once per store transaction (tutor_add_credit keyed 'rc:<transaction>').
+ *   minutes           added to the tutor time once per store transaction (tutor_add_credit keyed 'rc:<transaction>');
+ *                     a store refund (CANCELLATION by customer support) takes back what is left of them.
  *
  * Each event is handled once (webhook_logs, event id 'rc_<id>'). Sandbox events are ignored unless
  * REVENUECAT_SANDBOX=on. After every change public.sync_access writes the learner's tier and paying status.
@@ -72,9 +73,18 @@ async function processEvent(sb, ev, settings) {
   const prod = P.PRODUCTS[productKey];
 
   if (prod.kind === 'minutes') {
-    if (!(ev.type === 'NON_RENEWING_PURCHASE' || ev.type === 'INITIAL_PURCHASE')) return 'ignored';
+    // A store refund of minutes (CANCELLATION by customer support): what is left of them is taken back (audit P4-02);
+    // tutor_add_credit never goes below zero, and webhook_logs stops a resent event taking them twice.
+    const refund = ev.type === 'CANCELLATION' && ev.cancel_reason === 'CUSTOMER_SUPPORT';
+    if (!(ev.type === 'NON_RENEWING_PURCHASE' || ev.type === 'INITIAL_PURCHASE' || refund)) return 'ignored';
     const { data: sp } = await sb.from('student_profiles').select('id').eq('user_id', userId).maybeSingle();
     if (!sp) return 'no_student';
+    if (refund) {
+      const { error } = await sb.rpc('tutor_add_credit', { p_student: sp.id, p_seconds: -prod.minutes * 60, p_reason: 'admin',
+        p_stripe_session: null, p_note: `store refund of rc:${ev.transaction_id || ev.id}`, p_by: null });
+      if (error) throw new Error('tutor_add_credit (refund): ' + error.message);
+      return 'minutes_taken_back';
+    }
     const { error } = await sb.rpc('tutor_add_credit', { p_student: sp.id, p_seconds: prod.minutes * 60, p_reason: 'purchase',
       p_stripe_session: 'rc:' + (ev.transaction_id || ev.id), p_note: `${prod.minutes} minutes bought in the ${ev.store === 'PLAY_STORE' ? 'Play Store' : 'App Store'}`, p_by: null });
     if (error) throw new Error('tutor_add_credit: ' + error.message);

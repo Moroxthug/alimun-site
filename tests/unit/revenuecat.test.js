@@ -93,3 +93,13 @@ test('minutes bought in the store go to the tutor time once; sandbox and unknown
   assert.strictEqual((await post(base('INITIAL_PURCHASE', { product_id: 'something_else' }))).body.done, 'unknown_product');
   assert.strictEqual(t.entitlements.length, 0);
 });
+
+test('audit P4-02: a store refund of minutes takes them back once', async () => {
+  const t = world();
+  await post(base('NON_RENEWING_PURCHASE', { product_id: 'alimun_minutes_30', transaction_id: 'm5' }));
+  const refund = base('CANCELLATION', { product_id: 'alimun_minutes_30', transaction_id: 'm5', cancel_reason: 'CUSTOMER_SUPPORT' });
+  assert.strictEqual((await post(refund)).body.done, 'minutes_taken_back');
+  assert.strictEqual((await post(refund)).body.duplicate, true);
+  assert.deepStrictEqual(t.ledger.map((x) => x.p_seconds), [1800, -1800]);
+  assert.strictEqual((await post(base('CANCELLATION', { product_id: 'alimun_minutes_30', transaction_id: 'm6', cancel_reason: 'UNSUBSCRIBE' }))).body.done, 'ignored');
+});

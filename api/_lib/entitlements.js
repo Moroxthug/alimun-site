@@ -255,11 +255,12 @@ async function onSubscription(ctx, object, deleted) {
     return;
   }
   const f = { stripe_subscription_id: sub.id };
+  const held = await disputeHolds(ctx, ent);
   if (deleted || sub.status === 'canceled' || sub.status === 'incomplete_expired') {
     f.status = ent.status === 'refunded' ? 'refunded' : 'ended';
     f.ends_at = iso(sub.ended_at) || iso(sub.current_period_end) || new Date().toISOString();
   } else if (sub.status === 'active' || sub.status === 'trialing') {
-    f.status = ent.status === 'paused' || ent.status === 'pending_room' || ent.status === 'active' ? 'active' : ent.status;
+    f.status = held ? 'paused' : ent.status === 'paused' || ent.status === 'pending_room' || ent.status === 'active' ? 'active' : ent.status;
     f.ends_at = iso(sub.current_period_end);
     if (!ent.starts_at) f.starts_at = iso(sub.current_period_start) || new Date().toISOString();
     f.payment_failed_at = null;
@@ -294,7 +295,7 @@ async function onInvoicePaid(ctx, inv) {
   }
   const line = inv.lines && inv.lines.data && inv.lines.data[0];
   const end = (line && line.period && iso(line.period.end)) || iso(sub.current_period_end);
-  const f = { status: ent.status === 'refunded' ? 'refunded' : 'active', ends_at: end, payment_failed_at: null, stripe_subscription_id: sub.id };
+  const f = { status: ent.status === 'refunded' ? 'refunded' : (await disputeHolds(ctx, ent)) ? 'paused' : 'active', ends_at: end, payment_failed_at: null, stripe_subscription_id: sub.id };
   if (!ent.starts_at) f.starts_at = (line && line.period && iso(line.period.start)) || new Date().toISOString();
   if (ent.last_invoice_id !== inv.id) { f.amount_paid = (ent.amount_paid || 0) + (inv.amount_paid || 0); f.last_invoice_id = inv.id; }
   await update(ctx, ent, f);
@@ -330,16 +331,7 @@ async function onRefund(ctx, charge) {
   const full = charge.refunded === true || charge.amount_refunded >= charge.amount;
   if (target.quote && !target.quote.entitlement_id) {
     // Voice minutes: take back what is left of the refunded minutes (tutor_add_credit never goes below zero)
-    const q = target.quote, prod = P.PRODUCTS[q.product_key];
-    if (!prod || prod.kind !== 'minutes') return;
-    const share = full ? 1 : charge.amount_refunded / charge.amount;
-    const seconds = Math.round(prod.minutes * 60 * share);
-    const sp = await profileId(ctx.sb, q.user_id);
-    if (sp && seconds > 0) {
-      const { error } = await ctx.sb.rpc('tutor_add_credit', { p_student: sp, p_seconds: -seconds, p_reason: 'admin',
-        p_stripe_session: null, p_note: `refund of ${q.stripe_invoice_id}`, p_by: null });
-      if (error) throw new Error('tutor_add_credit (refund): ' + error.message);
-    }
+    await takeBackMinutes(ctx, target.quote, full ? 1 : charge.amount_refunded / charge.amount, 'refund');
     return;
   }
   const ent = target.ent || await entBy(ctx.sb, 'id', target.quote.entitlement_id);
@@ -349,21 +341,54 @@ async function onRefund(ctx, charge) {
   await update(ctx, ent, { status: 'refunded', ends_at: new Date().toISOString() });
 }
 
+/** Takes back share (0..1) of a minutes quote's minutes; tutor_add_credit never goes below zero. */
+async function takeBackMinutes(ctx, q, share, why) {
+  const prod = P.PRODUCTS[q.product_key];
+  if (!prod || prod.kind !== 'minutes') return;
+  const seconds = Math.round(prod.minutes * 60 * Math.max(0, Math.min(1, share)));
+  const sp = await profileId(ctx.sb, q.user_id);
+  if (!sp || seconds <= 0) return;
+  const { error } = await ctx.sb.rpc('tutor_add_credit', { p_student: sp, p_seconds: -seconds, p_reason: 'admin',
+    p_stripe_session: null, p_note: `${why} of ${q.stripe_invoice_id}`, p_by: null });
+  if (error) throw new Error(`tutor_add_credit (${why}): ` + error.message);
+}
+
+/**
+ * Whether a dispute keeps this entitlement paused (audit P4-01): a dispute logged for it that Stripe has not closed in
+ * Alimun's favour. Without it, the next subscription update (the learner can cause one from the billing portal) or
+ * renewal would give access back for the month whose money the dispute took. A won dispute lets access return.
+ */
+async function disputeHolds(ctx, ent) {
+  if (!ent || ent.status !== 'paused') return false;
+  const { data } = await ctx.sb.from('abuse_log').select('detail').eq('kind', 'dispute').eq('user_id', ent.user_id).limit(50);
+  const mine = (data || []).filter((r) => r.detail && r.detail.entitlement === ent.id);
+  for (const r of mine) {
+    if (!r.detail.dispute) return true;
+    let d = null;
+    try { d = await ctx.stripe.disputes.retrieve(r.detail.dispute); } catch (e) { return true; }
+    if (!d || !['won', 'warning_closed'].includes(d.status)) return true;
+  }
+  return false;
+}
+
 async function onDispute(ctx, dispute) {
   const charge = await ctx.stripe.charges.retrieve(idOf(dispute.charge));
   const target = await chargeTarget(ctx, charge);
   const ent = target && (target.ent || (target.quote.entitlement_id ? await entBy(ctx.sb, 'id', target.quote.entitlement_id) : null));
   if (ent && ent.status === 'active') await update(ctx, ent, { status: 'paused' });
+  // Disputed voice minutes: what is left of them is taken back, as for a full refund (audit P4-02)
+  if (target && target.quote && !target.quote.entitlement_id) await takeBackMinutes(ctx, target.quote, 1, 'dispute');
   const fp = charge.payment_method_details && charge.payment_method_details.card && charge.payment_method_details.card.fingerprint;
   if (fp) {
     await ctx.sb.from('trial_markers').upsert({ kind: 'card', hash: P.markerHash('card', fp, ctx.markerSecret),
       first_user_id: ent ? ent.user_id : null }, { onConflict: 'kind,hash', ignoreDuplicates: true });
   }
-  await ctx.sb.from('abuse_log').insert({ kind: 'dispute', user_id: ent ? ent.user_id : null,
-    detail: { dispute: dispute.id, charge: charge.id, amount: dispute.amount, currency: dispute.currency, reason: dispute.reason, product: ent ? ent.product_key : null } });
+  await ctx.sb.from('abuse_log').insert({ kind: 'dispute', user_id: ent ? ent.user_id : (target && target.quote ? target.quote.user_id : null),
+    detail: { dispute: dispute.id, charge: charge.id, amount: dispute.amount, currency: dispute.currency, reason: dispute.reason,
+      product: ent ? ent.product_key : (target && target.quote ? target.quote.product_key : null), entitlement: ent ? ent.id : null } });
   await ctx.notify.owner('Alimun: payment dispute opened',
     `A payment was disputed: dispute ${dispute.id}, charge ${charge.id}, ${(dispute.amount / 100).toFixed(2)} ${String(dispute.currency).toUpperCase()}, reason ${dispute.reason}. ` +
-    (ent ? `Entitlement ${ent.id} (${ent.product_key}) is paused.` : 'No entitlement found.') + ' Answer it in the Stripe dashboard before the due date.');
+    (ent ? `Entitlement ${ent.id} (${ent.product_key}) is paused until the dispute is won.` : target && target.quote ? 'The voice minutes left from it were taken back.' : 'No entitlement found.') + ' Answer it in the Stripe dashboard before the due date.');
 }
 
 async function processEvent(ctx, event) {

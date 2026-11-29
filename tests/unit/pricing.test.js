@@ -373,6 +373,40 @@ test('refunded voice minutes are taken back from the tutor time', async () => {
   assert.deepStrictEqual(tables.ledger.map((x) => x.p_seconds), [1800, -1800]);
 });
 
+test('audit P4-01: a disputed subscription stays paused through later updates and renewals until the dispute is won', async () => {
+  const w = await boughtApp();
+  const dispute = { id: 'dp_7', status: 'needs_response' };
+  const sub = SUB('active');
+  const d = ctxOf(w.tables, w.rpcs, { subs: { sub_1: sub }, charge: { id: 'ch_7', invoice: 'in_s', payment_method_details: { card: { fingerprint: 'fp7' } } },
+    stripe: { disputes: { retrieve: async () => dispute } } });
+  await E.processEvent(d.ctx, ev('charge.dispute.created', { id: 'dp_7', charge: 'ch_7', amount: 499, currency: 'mad', reason: 'fraudulent' }));
+  const ent = w.tables.entitlements[0];
+  assert.strictEqual(ent.status, 'paused');
+  assert.strictEqual(w.tables.abuse_log[0].detail.entitlement, ent.id);
+  // The learner turns renewal off and on in the billing portal: Stripe sends an update with the subscription still active
+  await E.processEvent(d.ctx, ev('customer.subscription.updated', sub));
+  assert.strictEqual(ent.status, 'paused', 'an update does not undo the dispute');
+  await E.processEvent(d.ctx, ev('invoice.paid', { id: 'in_8', subscription: 'sub_1', amount_paid: 499, subscription_details: { metadata: { type: 'pricing_v2' } },
+    lines: { data: [{ period: { start: 1796600000, end: 1799200000 } }] } }));
+  assert.strictEqual(ent.status, 'paused', 'a renewal does not undo the dispute');
+  assert.strictEqual(w.tables.student_profiles[0].stripe_subscription_status, 'past_due');
+  dispute.status = 'won';
+  await E.processEvent(d.ctx, ev('customer.subscription.updated', sub));
+  assert.strictEqual(ent.status, 'active', 'a won dispute gives access back');
+});
+
+test('audit P4-02: disputed voice minutes are taken back', async () => {
+  const { tables, rpcs } = world();
+  const { handler } = load(tables, rpcs);
+  const quote = await call(handler, 'quote', { setupIntentId: 'seti_12345678', productKey: 'minutes_30', cadence: 'once' });
+  await call(handler, 'purchase', { quoteId: quote.body.quoteId });
+  const { ctx, told } = ctxOf(tables, rpcs, { charge: { id: 'ch_9', invoice: 'in_1', payment_method_details: { card: { fingerprint: 'fp9' } } } });
+  await E.processEvent(ctx, ev('charge.dispute.created', { id: 'dp_9', charge: 'ch_9', amount: 3290, currency: 'eur', reason: 'fraudulent' }));
+  assert.deepStrictEqual(tables.ledger.map((x) => x.p_seconds), [1800, -1800]);
+  assert.strictEqual(tables.abuse_log[0].user_id, 'u1');
+  assert.strictEqual(told[0][0], 'owner');
+});
+
 test('a learner who closed the page before the bank\'s check still gets what they paid for', async () => {
   const { tables, rpcs } = world();
   tables.app_settings.find((r) => r.key === 'pricing_on_sale').value = 'app';

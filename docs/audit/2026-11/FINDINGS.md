@@ -35,6 +35,14 @@ Running list, one section per phase. Format and rules: `docs/audit/2026-11/PLAN.
 | P3-10 | Info | Rate limits on reset and contact are per server instance; captcha passes when Cloudflare is unreachable | `api/auth.js:249`, `api/_lib/contact.js:150`, `api/_lib/captcha.js:36` | Accepted |
 | P3-11 | Info | Waitlist offer webhook falls back to `ADMIN_SECRET` and can resend an open offer | `api/waitlist/send-offer.js:28` | Accepted |
 | P3-12 | Info | Every API action reviewed (table below); no IDOR, mass assignment, open redirect or role from `user_metadata` | `api/*` | Not an issue |
+| P4-01 | Low | A dispute's pause was undone by the next subscription update or renewal | `api/_lib/entitlements.js:262,297` | Fixed |
+| P4-02 | Low | Disputed voice minutes (Stripe) and store-refunded minutes (RevenueCat) were kept | `api/_lib/entitlements.js:352`, `api/webhooks/revenuecat.js:74` | Fixed |
+| P4-03 | Low | A pack reservation holds a seat with nothing charged; one card can fill a room from many accounts | `api/pricing.js:325`, `api/_lib/rooms.js:388` | Needs owner |
+| P4-04 | Low | A founding seat is claimed before the charge and kept after a decline | `api/pricing.js:266` | Accepted |
+| P4-05 | Low | Seat and trial checks are not atomic: parallel purchases can overbook a room by one or pass two trials | `api/pricing.js:165,193,300` | Accepted |
+| P4-06 | Info | The old checkout (`/api/stripe?action=create-checkout`) and its webhook path are still live; every old price is inactive in Stripe | `api/stripe.js:200`, `api/webhooks/stripe.js:338` | Needs owner |
+| P4-07 | Info | Minutes refunded in several partial steps are over-deducted (cumulative refund amount) | `api/_lib/entitlements.js:330` | Accepted |
+| P4-08 | Info | Price, band, currency, coupons, webhooks, idempotency, RevenueCat, credits and payouts checked | `api/*`, database | Not an issue |
 
 ## Phase 1: Secrets, supply chain, CI and hosting config (28 Nov 2026)
 
@@ -225,3 +233,48 @@ No action takes a row id from the body without checking it against the caller, n
 ### Handed to later phases
 - Phase 6: the class's teacher can update `session_notes.pdf_url` directly (row security allows it); check that the learner dashboard accepts only an https Supabase storage URL there before it becomes a link.
 - Not security, seen in passing: the notes email shows the due date as "5 December 2026T12:00:00Z" (`api/generate-notes-pdf.js:332` appends a time to an already formatted date). Listed in `docs/PROGRESS.md`.
+
+## Phase 4: Money (29 Nov 2026)
+
+Read path by path: `api/stripe.js`, `api/pricing.js` (setup, quote, purchase, confirm, rooms, contracts, admin money actions, crons), `api/_lib/pricing.js`, `entitlements.js`, `launch.js`, `rooms.js` (seat and level checks), `seat.js`, `one-on-one.js`, `finance.js`, `tutor-packs.js`, `plan.js`, `api/webhooks/stripe.js`, `api/webhooks/revenuecat.js`. Read-only against production: the price ids `/api/stripe?action=config` publishes (looked up in Stripe), `app_settings` pricing keys, the definer functions `claim_founding_seat`, `set_band`, `sync_access`, `pause_unpaid_entitlements`, `room_seats`, `session_seats`, `book_one_on_one`, `cancel_one_on_one`, `tutor_add_credit`, the unique indexes on entitlements, ledger and webhook logs, and the write policies on the money tables (none for learners). Production today: 6 entitlements, 1 spent quote, 0 disputes, founding seats 2 of 500.
+
+### P4-01 Low: a dispute's pause was undone (Fixed)
+- **Where.** `charge.dispute.created` pauses the entitlement, but `onSubscription` turned `paused` back into `active` whenever Stripe still called the subscription active, and `onInvoicePaid` set `active` on every paid invoice. The subscription stays active in Stripe during a dispute.
+- **How it is exploited.** A learner disputes the month's charge with their bank (the money goes back to them), then opens the billing portal and turns renewal off and on: Stripe sends `customer.subscription.updated` with status active and access comes straight back for the month they clawed back. Alimun also pays the dispute fee.
+- **Fix.** `disputeHolds()`: a paused entitlement stays paused while a dispute logged for it (`abuse_log.detail.entitlement`, now recorded) is not closed in Alimun's favour (Stripe `won` or `warning_closed`, read live). A won dispute lets the next event give access back. The owner email says so.
+- **Guard.** `tests/unit/pricing.test.js` "audit P4-01" (update and renewal keep it paused; a won dispute restores it). Fails without the fix.
+
+### P4-02 Low: disputed or store-refunded minutes were kept (Fixed)
+- **Where.** A Stripe refund of voice minutes took them back, a dispute did not; RevenueCat's `CANCELLATION` by customer support (a store refund) was ignored for minutes.
+- **How it is exploited.** Buy 120 minutes, use them (or not), dispute the card payment or ask Apple or Google for a refund: the money comes back and the minutes stay. Each repeat costs Alimun AI time and, for Stripe, a dispute fee. The card is flagged for trials only.
+- **Fix.** A dispute on a minutes purchase takes back what is left of them (`takeBackMinutes`, as for a full refund); the RevenueCat webhook takes them back on a store refund. `tutor_add_credit` never goes below zero; `webhook_logs` stops a resent event taking them twice.
+- **Guard.** `tests/unit/pricing.test.js` "audit P4-02", `tests/unit/revenuecat.test.js` "audit P4-02". Fail without the fix.
+
+### P4-03 Low: reservations hold seats for free (Needs owner)
+- **Where.** Level and exam packs (and open classes waiting for `decide_at`) are reserved: the card is saved by a SetupIntent and nothing is charged until the room's first day. `room_seats` counts `pending_room` as taken. `already_have` is per account.
+- **How it is exploited.** One person with one card that passes a SetupIntent (a prepaid card with no money on it does) and a few free accounts reserves every seat of a room (8 or fewer). Real learners see "room full" until the first day, when the charges fail and the seats come back 3 days later. No money is taken, but a room's sales can be blocked, or a room pushed over `min_learners` so it opens and then fails to collect.
+- **Suggested fix (needs a migration and your yes).** Store the card fingerprint on `quotes` and refuse a reservation when the same fingerprint already holds an open reservation in that room (or more than 2 in all). Alternatively take a small deposit at reservation. The weekly payment report already shows country mismatches but not this.
+
+### P4-04 Low: founding seat before the charge (Accepted)
+- `lockPricing` claims the founding seat before the subscription or invoice is charged, and a reservation claims it with nothing charged; a declined card keeps it. Gain: the founding price held for 12 months without having paid, or (with many accounts) using up the 500 seats. The founding price is open to everyone until 1 Jan 2027 and 2 of 500 are used, so the gain is small today. If seats become scarce, release the seat in `declined()` or claim it after payment.
+
+### P4-05 Low: non-atomic seat and trial checks (Accepted)
+- The free seat is checked at quote and purchase, but nothing holds it between the check and the entitlement insert, so two learners buying the last seat at the same moment both get in (one over `max_students`). The trial markers are written at fulfilment, so two trial quotes opened in parallel with the same email and card can both be bought. Gain: one extra place or one extra trial class, paid for. Fix if it matters: a `claim_room_seat` function with a row lock, as `increment_enrollment` does for old classes.
+
+### P4-06 Info: the old checkout is still callable (Needs owner)
+- `/api/stripe?action=create-checkout` (unused by the dashboard since the card-first checkout) still accepts a signed-in learner's request, lets them pick any of the price's currency options and promotion codes, and the old webhook path grants the tier; refunds and disputes there are only logged. All 9 old prices (`communityMonthly` … `oneOnOneSession`) are **inactive** in Stripe (checked), so Stripe refuses every such checkout today and nothing can be bought. The welcome gift (10 EUR off) lives only in this path, so it is effectively off. Suggested: remove `create-checkout` (keep `billing-portal`, `config`, `prices`, `retrieve-session`), or keep the old prices inactive. Say which; the gift needs a home in the new checkout if you still want it.
+
+### P4-07 Info: stepwise partial refunds of minutes (Accepted)
+- `charge.refunded` carries the cumulative refunded amount, so two partial refunds of a minutes purchase take back more than was refunded (never below zero). Only the owner starts refunds.
+
+### P4-08 Info: what was checked and holds (Not an issue)
+- **Never from the browser.** The new checkout takes only `productKey`, `cadence`, `setupIntentId`, a room or class date and an offer code. Band and currency come from the card's issuing country (`pm.card.country`) and the price book; amount and Stripe price id from `price_book`; only products in `pricing_on_sale`. The visitor's IP country changes only the display and is logged next to the card's for the weekly report. The SetupIntent must belong to the caller's customer and have succeeded; the card at purchase must still be on that customer. Quotes belong to the caller, expire after 15 minutes and are spent once (`purchase_started_at` claim).
+- **Band down only after 90 days** (`set_band` refuses `band_change_too_soon`); a Band B card on a Band A account stays Band A.
+- **Offers.** The launch code is public by design; the discount is only for the launch rooms (or the deal rooms), only until its end date, at most the price minus 0.50, once per entitlement (Stripe idempotency key per entitlement). One running pack or subscription per product per account.
+- **Webhooks.** Stripe: signature on the raw body, fails closed without the secret, idempotent on event id with a stale-claim rule, subscriptions re-read from Stripe (order does not matter), `checkout.session.completed` with `payment_status` unpaid grants nothing. RevenueCat: Bearer secret compared in constant time, sandbox ignored, each event once, minutes once per store transaction. Card-first purchases are granted once: `entitlements` unique on quote, invoice, subscription and payment intent; `tutor_time_ledger` and `tutor_credit_lots` unique on the payment id, so parallel `confirm` calls cannot add minutes twice (checked in production).
+- **Refunds.** A full refund ends access and cancels the subscription or schedule; a partial refund leaves access as the admin decided. Failed renewals hold the seat 3 days, then `pause_unpaid_entitlements` pauses.
+- **1 on 1 credits.** `book_one_on_one` locks the teacher and the credit row; `cancel_one_on_one` returns a credit once, only 24 hours ahead; neither is callable by signed-in users directly.
+- **Teacher pay.** No payout amounts or bank details are stored or sent by the code; payouts are entered by the admin, and `teacher_profiles.hourly_rate` is guarded (Phase 2). Admin money actions (`admin-spend`, `admin-room` cancel, `admin-launch-email`) need `app_metadata.role = admin`; they are not written to an audit log (only `band_changes` is). Listed for Phase 9's report.
+
+### Handed to later phases
+- Phase 7: `launch-register` (free first class) has no seat limit and no captcha; any number of accounts can take a place.
