@@ -268,7 +268,7 @@ async function note(req, res, { supabase, user, body, now = Date.now() }) {
   if (!UUID_RE.test(String(body.id || ''))) return res.status(400).json({ error: 'bad_request' });
   const text = String(body.note || '').trim();
   if (!text || text.length > 4000) return res.status(400).json({ error: 'bad_note', message: 'Write a note of up to 4000 characters.' });
-  const { data: teacher } = await supabase.from('teacher_profiles').select('id').eq('user_id', user.id).maybeSingle();
+  const { data: teacher } = await supabase.from('teacher_profiles').select('id').eq('user_id', user.id).eq('status', 'approved').maybeSingle();
   const { data: b } = await supabase.from('one_on_one_bookings').select('id, teacher_id, status, scheduled_at').eq('id', body.id).maybeSingle();
   if (!teacher || !b || b.teacher_id !== teacher.id) return res.status(404).json({ error: 'not_found', message: 'Booking not found.' });
   if (b.status === 'cancelled') return res.status(409).json({ error: 'cancelled', message: 'This booking was cancelled.' });

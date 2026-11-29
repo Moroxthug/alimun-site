@@ -337,6 +337,13 @@ function unsubscribeKey() {
   const base = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
   return base ? crypto.createHmac('sha256', base).update('alimun-unsubscribe-v1').digest('hex') : '';
 }
+/* Signatures are base64url; anything else is refused before the compare, so a value with multi-byte characters
+   (same length in characters, different in bytes) cannot make timingSafeEqual throw (security audit P3-06). */
+function sigEqual(sig, want) {
+  if (!want || typeof sig !== 'string' || !/^[A-Za-z0-9_-]+$/.test(sig)) return false;
+  const a = Buffer.from(sig), b = Buffer.from(want);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 function unsubscribeSig(userId) {
   const key = unsubscribeKey();
   return key ? crypto.createHmac('sha256', key).update(`unsubscribe:${userId}`).digest('base64url').slice(0, 32) : '';
@@ -346,9 +353,7 @@ function unsubscribeUrl(userId) {
   return s ? `${SITE}/api/auth?action=unsubscribe&u=${encodeURIComponent(userId)}&s=${s}` : '';
 }
 function checkUnsubscribe(userId, sig) {
-  const want = unsubscribeSig(userId);
-  if (!want || typeof sig !== 'string' || sig.length !== want.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want));
+  return sigEqual(sig, unsubscribeSig(userId));
 }
 
 /** Unsubscribe link for a newsletter sign-up (no account): the same key, a different prefix. */
@@ -363,9 +368,7 @@ function linkSig(data) {
   return key ? crypto.createHmac('sha256', key).update(`link:${data}`).digest('base64url').slice(0, 24) : '';
 }
 function checkLinkSig(data, sig) {
-  const want = linkSig(data);
-  if (!want || typeof sig !== 'string' || sig.length !== want.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want));
+  return sigEqual(sig, linkSig(data));
 }
 
 module.exports = { renderEmail, sendEmail, esc, heroForLanguage, HEROES, SITE, unsubscribeUrl, newsletterUnsubscribeUrl, checkUnsubscribe, linkSig, checkLinkSig };

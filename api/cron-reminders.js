@@ -23,14 +23,7 @@ const L = require('./_lib/email-i18n.js');
 const LINKS = { practice_7d: '/app#/practice', level_test_2d: '/app#/settings/plans', tutor_free_out: '/app#/settings/plans' };
 const KEYS = { practice_7d: 'reminder_practice', level_test_2d: 'reminder_level_test', tutor_free_out: 'reminder_tutor_free' };
 
-function safeEqual(a, b) {
-  const x = Buffer.from(String(a)), y = Buffer.from(String(b));
-  return x.length === y.length && crypto.timingSafeEqual(x, y);
-}
-function isAuthorized(req) {
-  const s = process.env.CRON_SECRET;
-  return !!s && safeEqual(req.headers.authorization || '', `Bearer ${s}`);
-}
+const { cronOk: isAuthorized } = require('./_lib/secret-auth.js');
 
 /** The reminder email in the person's dashboard language (api/_lib/email-i18n.js; English when unknown). */
 function email(r) {

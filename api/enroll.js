@@ -143,6 +143,10 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    // A class whose tier is not one of the four plan tiers is never joined here (security audit P3-08)
+    if (!Object.prototype.hasOwnProperty.call(TIER_WEIGHTS, cohort.tier)) {
+      return res.status(409).json({ error: 'room_by_purchase', message: 'Choose this room from Plans and prices.' });
+    }
     const studentWeight = TIER_WEIGHTS[student.tier] || 0;
     const cohortWeight = TIER_WEIGHTS[cohort.tier] || 0;
     if (studentWeight < cohortWeight) {

@@ -112,7 +112,7 @@ async function contractsFor(customerId) {
 }
 
 async function profileOf(supabase, userId) {
-  const { data } = await supabase.from('student_profiles').select('full_name, stripe_customer_id, ui_lang').eq('id', userId).maybeSingle();
+  const { data } = await supabase.from('student_profiles').select('full_name, stripe_customer_id, ui_lang').eq('user_id', userId).maybeSingle();
   return data || {};
 }
 
@@ -153,6 +153,10 @@ async function handleSubmit(req, res, supabase, user) {
 
   const email = v.value.email || String(user.email || '').toLowerCase();
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'email_invalid' });
+  /* The receipt goes to the account's own address (security audit P3-03): the address typed in the form is stored
+     with the request and shown to the owner, but Alimun never emails an address the account has not confirmed. */
+  const account = String(user.email || '').toLowerCase();
+  const receiptTo = EMAIL_RE.test(account) ? account : email;
   const lang = L.norm(body.locale || p.ui_lang || 'en');
   const c = v.value.contract;
   const label = labelOf(c);
@@ -171,7 +175,7 @@ async function handleSubmit(req, res, supabase, user) {
   let ackSent = false;
   try {
     const sent = await mail.sendEmail({
-      to: email,
+      to: receiptTo,
       subject: L.say(lang, 'withdrawal.subject'),
       ...receiptEmail({ lang, name: v.value.name, label, ref: c.ref, when, reason: v.value.reason }),
     });
@@ -196,7 +200,7 @@ async function handleSubmit(req, res, supabase, user) {
     });
   } catch (e) { console.error('[withdraw] owner notice', e.message); }
 
-  return res.status(200).json({ id: row.id, receivedAt: row.received_at, email, ackSent });
+  return res.status(200).json({ id: row.id, receivedAt: row.received_at, email: receiptTo, ackSent });
 }
 
 module.exports = async function handler(req, res) {

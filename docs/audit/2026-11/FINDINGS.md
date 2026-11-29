@@ -23,6 +23,18 @@ Running list, one section per phase. Format and rules: `docs/audit/2026-11/PLAN.
 | P2-05 | Info | 31 definer functions callable by signed-in users, reviewed one by one | `public.*` | Not an issue; advisor filter narrowed (Fixed) |
 | P2-06 | Info | The RLS test suite was never run in CI and had stopped working | `supabase/tests/*`, `.github/workflows/ci.yml` | Fixed |
 | P2-07 | Info | Tables, views, grants, storage, realtime, secrets in the database and old Partial findings | whole database | Not an issue |
+| P3-01 | Low | Cron secret compared with `===` (not constant time) | `api/ops.js:53`, `api/pricing.js:760,773,804,825`, `api/cron-reminders.js:26` | Fixed |
+| P3-02 | Medium | Anyone can sign any address up for marketing emails, and undo someone's unsubscribe | `api/_lib/subscribe.js:76-79` | Needs owner |
+| P3-03 | Low | Withdrawal receipt emailed to whatever address is typed in the form | `api/withdraw.js:154` | Fixed |
+| P3-04 | Low | Withdrawal form never found the learner's purchases (profile looked up by the wrong column) | `api/withdraw.js:115` | Fixed |
+| P3-05 | Low | Check-in link acts on GET, so mail scanners can check a teacher in | `api/ops.js:977` | Needs owner |
+| P3-06 | Low | A malformed link signature crashes the request (500) and alerts the owner | `api/_lib/email.js:348,365` | Fixed |
+| P3-07 | Low | A suspended teacher could still write 1:1 notes and mark bookings completed | `api/_lib/one-on-one.js:271` | Fixed |
+| P3-08 | Info | A class with an unknown tier would pass the plan-tier check | `api/enroll.js:146` | Fixed |
+| P3-09 | Info | `ops.js` returns raw error text (database and Daily messages) to callers | `api/ops.js:1071` | Accepted |
+| P3-10 | Info | Rate limits on reset and contact are per server instance; captcha passes when Cloudflare is unreachable | `api/auth.js:249`, `api/_lib/contact.js:150`, `api/_lib/captcha.js:36` | Accepted |
+| P3-11 | Info | Waitlist offer webhook falls back to `ADMIN_SECRET` and can resend an open offer | `api/waitlist/send-offer.js:28` | Accepted |
+| P3-12 | Info | Every API action reviewed (table below); no IDOR, mass assignment, open redirect or role from `user_metadata` | `api/*` | Not an issue |
 
 ## Phase 1: Secrets, supply chain, CI and hosting config (28 Nov 2026)
 
@@ -127,3 +139,89 @@ Read-only against production (`dgaiasmefcbrtzqwdyri`) through the Supabase conne
 - **Secrets in the database.** `app_settings` holds `admin_secret` and `waitlist_webhook_secret` (used by the database to call `api_url`); the only policy is `is_admin()` and no other role has a grant. Known since October and accepted; rotate them with the other keys if they are ever rotated.
 - **`user_metadata`.** Only the sign-up triggers read it: the role picked at sign-up (`student` or `teacher`, never anything else, and never overwriting `app_metadata.role`), country, dashboard language, consent and sign-up source, and display names in admin views. Nothing authorises on it. A "teacher" from sign-up is an applicant: every teacher helper requires `status = 'approved'`.
 - **October Partial findings re-checked.** AUTH-01 (paid tier on profile insert): fixed, the guard forces `free` (but see P2-01). STU-11 (settings columns missing): fixed, the columns exist and are in the client list. TEA-02 (suspended teachers keep access): fixed, `my_teacher_profile_id`, `teaches_cohort`, `teaches_student` and `teaches_session` require an approved teacher, covered by the suspended-teacher tests. TEA-07: still open, now P2-02.
+
+## Phase 3: API authorisation (29 Nov 2026)
+
+Every handler in scope was read path by path: `account`, `auth`, `onboarding`, `enroll` (with `_lib/seat`, `one-on-one`, `plan`), `withdraw`, `join-session`, `material`, `create-cohort`, `generate-notes-pdf`, `send-admin-email` (with `_lib/subscribe`, `contact`, `captcha`), `admin/teacher` (with `_lib/admin-ops`), `campaigns`, `ops` (with `_lib/automation`, `class-verify`, `interviews`, `trials`, `test-accounts`, `admin-push`), `waitlist/*`, `cron-*`, and the signed-link code in `_lib/email.js`. Read-only checks against production through the Supabase connector (profile ids, cohort tiers) and the Vercel API (variable names only).
+
+### Who may call what
+
+| Handler | Action | Method | Who | JWT checked on the server | Admin from `app_metadata` |
+|---|---|---|---|---|---|
+| account | delete-check, delete | GET, POST | the account itself (not admin, not teacher); `confirm` must equal its email | yes | yes |
+| auth | reset | POST | anyone (captcha, per-IP and per-email limits, same answer whether the account exists) | n.a. | n.a. |
+| auth | unsubscribe (`u=`, `n=`) | GET page, POST acts | signed link | n.a. | n.a. |
+| onboarding | admin | GET | admin | yes | yes |
+| onboarding | practice, state, tour | POST/any | the teacher's own profile | yes | n.a. |
+| enroll | enrol, switch, waitlist, leave | POST | the learner, with an active plan and the class's tier | yes | n.a. |
+| enroll | oto-status, oto-book, oto-cancel | POST | the learner (booking is theirs; slot from the server) | yes | n.a. |
+| enroll | oto-note | POST | the booking's approved teacher | yes | n.a. |
+| withdraw | contracts, submit | GET, POST | the account itself (5 a day) | yes | n.a. |
+| material | `path=` | GET | active plan, approved teacher or admin; path regex | yes | yes |
+| join-session | sessionId | POST | the class's teacher, an enrolled learner with a plan, a pass holder, or admin; 15 min before to 90 after; only admin is Daily owner | yes | yes |
+| join-session | bookingId | POST | the booking's teacher or learner, or admin | yes | yes |
+| create-cohort | own class | POST | approved teacher; `teacher_id` refused unless admin | yes | yes |
+| generate-notes-pdf | publish | POST | the class's approved teacher or admin | yes | yes |
+| send-admin-email | tier-upgrade, promo | POST | admin | yes | yes |
+| send-admin-email | subscribe, contact | POST | anyone (captcha, limits); contact goes only to `CONTACT_EMAIL` | n.a. | n.a. |
+| admin/teacher | approve, reject | GET page, POST acts | signed link, 7 days, works once (only while pending) | n.a. | n.a. |
+| admin/teacher | notify | POST | the applicant (own profile, cooldown) | yes | n.a. |
+| admin/teacher | set-status, invite, emails, session-update, enrollment-move, enrollment-remove, class-update, waitlist-offer | POST | admin | yes | yes |
+| campaigns | audience, test, preview, send, banner_save/activate/stop/list | POST | admin, or the campaign agent key (32+ characters, hashed, constant time) | yes | yes |
+| campaigns | click, banner, banner_click | GET | anyone; click signed, redirect only to `https://alimun.com/` | n.a. | n.a. |
+| ops | cron-class-watch, cron-alerts, cron-clips, cron-digest | GET | `CRON_SECRET` | n.a. | n.a. |
+| ops | checkin | POST | the class date's teacher or substitute, from 1 hour before to the end | yes | n.a. |
+| ops | checkin-link, trial-rate-link | GET | signed link (see P3-05) | n.a. | n.a. |
+| ops | interview-hours, -invite, -decide; trial-file, -slots, -schedule, -invite, -cancel, -decide; automation-set, verify-session, record-start/stop, recording-link, recording-keep, digest-now | POST | admin | yes | yes |
+| ops | interview-state, -book, -join | POST | the waiting teacher's own profile (join also admin) | yes | yes |
+| ops | trial-mine, trial-answer, trial-rate | POST | the learner (own invitation) | yes | n.a. |
+| waitlist/send-offer | send | POST | `WAITLIST_WEBHOOK_SECRET` (constant time) | n.a. | n.a. |
+| waitlist/cron-expire-offers, cron-create-rooms, cron-reminders | run | GET | `CRON_SECRET` (constant time) | n.a. | n.a. |
+
+No action takes a row id from the body without checking it against the caller, no handler spreads the body into an insert or update, every redirect goes to a fixed alimun.com path, no secret is read from a query string, and CORS allows only `https://alimun.com`. Email templates escape every value (`renderEmail`, `L.html`), and subjects lose CR/LF.
+
+### P3-01 Low: cron secret not compared in constant time (Fixed)
+- `ops.js` and four cron actions in `pricing.js` compared `Authorization` with `'Bearer ' + CRON_SECRET` using `===`; `cron-reminders.js` used `timingSafeEqual` but returned early on a length difference. All failed closed when the secret was unset. A remote timing attack on a serverless function is not practical, so the gain is theoretical.
+- **Fix.** `api/_lib/secret-auth.js` (`bearerOk`, `cronOk`): hashes both sides, `timingSafeEqual`, refuses an unset secret. Used by `ops.js`, `pricing.js`, `cron-reminders.js`.
+- **Guard.** `tests/unit/secret-auth.test.js` (behaviour, and no `headers.authorization ===` anywhere under `api/`); Semgrep rule `secret-compare-not-constant-time`.
+
+### P3-02 Medium: marketing sign-ups without confirmation (Needs owner)
+- **Where.** `POST /api/send-admin-email?action=subscribe` with `{"email":"victim@example.com","source":"footer"}` stores the address with `offers_consent = true`; if it was already there and had unsubscribed, the second branch sets `unsubscribed_at = null` and consent back on. Newsletter campaigns (`api/campaigns.js`, `offers_consent = true`) then email it. Turnstile is set in production and the limits are 5 per IP and 300 per hour, so it takes effort, but nothing proves the address belongs to the person who typed it.
+- **What an attacker gains.** Alimun emails people who never agreed (an ePrivacy/GDPR consent problem and spam complaints against alimun.com's sending reputation), and someone who unsubscribed can be put back on the list by anyone.
+- **Why not fixed here.** Turning consent back on after a new footer sign-up is the owner's own rule (7 Nov 2026, comment in the code), and the fix (double opt-in) needs a confirmation email whose copy does not exist yet.
+- **Suggested fix.** Store a footer sign-up as pending and email a signed confirm link (`mail.linkSig`); set `offers_consent` and clear `unsubscribed_at` only when it is clicked. Production today: 2 sign-ups with consent.
+
+### P3-03 Low: withdrawal receipt to any address (Fixed)
+- A signed-in account could send `POST /api/withdraw?action=submit` with any `email`, and Alimun's domain emailed that address a receipt holding the attacker's name, reason and free text (escaped, but readable text and plain-text links get through). Accounts are free; 5 a day per account.
+- **Fix.** The receipt goes to the account's own address; the typed address is still stored with the request and shown to the owner in the notice. The response returns the address actually used, which the screen already shows.
+
+### P3-04 Low: withdrawal form could not see purchases (Fixed)
+- `profileOf` looked up `student_profiles` by `id = <auth user id>`; the profile id is its own uuid (production: 0 of 49 profiles match), so the list of purchases to withdraw from was always empty and the name and language defaults were lost. Learners could only withdraw through "other". Not an access hole, but the online withdrawal the EU directive requires did not work as designed.
+- **Fix.** `.eq('user_id', userId)`. Guard: `tests/unit/api-authz.test.js`.
+
+### P3-05 Low: check-in link acts on GET (Needs owner)
+- The reminder email 1 hour before class carries `GET /api/ops?action=checkin-link&s&u&sig`, which records the check-in straight away. Link scanners (Outlook Safe Links and similar) open every link in an email, so a scanner can check a teacher in. The effect is that the "no check-in 5 minutes before" alert stays quiet; the late-teacher check reads who is really in the Daily room and is not fooled. The trial rating link (`trial-rate-link`) has the same shape; a scanner could only record the top button's score for that learner.
+- **Suggested fix.** The GET shows a small confirm page and the check-in happens on a POST from it (as the approve/reject links already do). Left to the owner because it adds a step for teachers and needs the page's copy.
+
+### P3-06 Low: malformed signature crashes signed-link handlers (Fixed)
+- `checkUnsubscribe` and `checkLinkSig` compared lengths in characters, then bytes in `timingSafeEqual`; a signature with multi-byte characters (`s=éééé…`, right length) threw `RangeError`, a 500, and an owner alert through `alerts.watch` (at most once an hour). Gain: alert noise.
+- **Fix.** `sigEqual` refuses anything that is not base64url before comparing byte buffers of equal length. Guard: `tests/unit/api-authz.test.js`.
+
+### P3-07 Low: suspended teacher could write 1:1 notes (Fixed)
+- `oto-note` only checked that the caller's teacher profile owned the booking, not that the teacher was approved. A suspended teacher could still write notes on their own past bookings and mark them completed. Fix: the profile must be `approved` (as `join-session` already requires). Guard: unit test.
+
+### P3-08 Info: unknown class tier (Fixed)
+- `TIER_WEIGHTS[cohort.tier] || 0` let a class with a tier outside the four plan tiers be joined by any learner with an active plan. In production every open class without a product key is `focused` and closed classes are refused, so nothing was reachable. `/api/enroll` now refuses such a class.
+
+### P3-09 Info: raw error text from `ops.js` (Accepted)
+- The catch-all returns `e.message`, which can hold a PostgREST message or up to 200 characters of a Daily response. Almost every path is admin-only; the teacher and learner paths (interview booking, trial answers, check-in) throw only app-written messages or database constraint text. No secret is ever in it.
+
+### P3-10 Info: in-memory limits, captcha when Cloudflare is down (Accepted)
+- The reset and contact limits live in memory per warm instance, and `captcha.verify` lets a request through when Cloudflare cannot be reached (by design, so the forms keep working). `TURNSTILE_SECRET_KEY` is set for Production (checked by name in Vercel). The worst case is extra reset emails to one address or spam in the owner's inbox; no account can be taken over. The subscribe limit is kept in the database.
+
+### P3-11 Info: waitlist offer webhook (Accepted)
+- `send-offer.js` falls back to `ADMIN_SECRET` when `WAITLIST_WEBHOOK_SECRET` is unset (it is set in Production) and can resend an open offer's email as often as the caller likes, but only with the secret.
+
+### Handed to later phases
+- Phase 6: the class's teacher can update `session_notes.pdf_url` directly (row security allows it); check that the learner dashboard accepts only an https Supabase storage URL there before it becomes a link.
+- Not security, seen in passing: the notes email shows the due date as "5 December 2026T12:00:00Z" (`api/generate-notes-pdf.js:332` appends a time to an already formatted date). Listed in `docs/PROGRESS.md`.
