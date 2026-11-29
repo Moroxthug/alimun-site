@@ -40,6 +40,7 @@ const { recordRun } = require('./_lib/cron-log.js');
 const { isTestAccount } = require('./_lib/test-accounts.js');
 const ALERTS = require('./_lib/alerts.js');
 const adminPush = require('./_lib/admin-push.js');
+const CSP = require('./_lib/csp-report.js');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OWNER = () => process.env.CONTACT_EMAIL || 'bchysf@gmail.com';
@@ -930,6 +931,8 @@ async function digestHtml(sb, ymd) {
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const action = String(req.query.action || '');
+  /* CSP violation reports from browsers (security audit P6-06): anonymous, log only, no database */
+  if (action === 'csp-report') return CSP.handler(req, res);
   const sb = sbAdmin();
   if (!sb) return res.status(500).json({ error: 'not configured' });
   try {

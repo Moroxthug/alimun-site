@@ -1,7 +1,7 @@
 /**
  * Content Security Policy reports (security audit P6, 29 Nov 2026; plan in docs/audit/2026-11/FINDINGS.md P1-08 / P6).
  *
- *   POST /api/csp-report   browsers send it on their own when a page breaks the policy in vercel.json
+ *   POST /api/csp-report   (rewritten to /api/ops?action=csp-report in vercel.json) browsers send it on their own when a page breaks the policy in vercel.json
  *                          (report-uri: application/csp-report; report-to: application/reports+json).
  *
  * The policy is still report-only. Each violation is written to the Vercel log as one short line
@@ -80,9 +80,4 @@ async function handler(req, res) {
   return res.status(204).end();
 }
 
-module.exports = handler;
-module.exports._test = { parse, bare };
-
-/* Error alerts (25 Nov 2026): a request that ends in a 5xx or crashes is kept as a problem (api/_lib/alerts.js) */
-module.exports = require('./_lib/alerts.js').watch('csp-report', module.exports);
-module.exports._test = { parse, bare };
+module.exports = { handler, parse, bare };

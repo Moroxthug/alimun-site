@@ -115,6 +115,10 @@
       "dest": "/api/stripe?action=billing-portal"
     },
     {
+      "src": "/api/csp-report",
+      "dest": "/api/ops?action=csp-report"
+    },
+    {
       "src": "/api/stripe/config",
       "dest": "/api/stripe?action=config"
     },

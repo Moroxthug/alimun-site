@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..', '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const { parse, bare } = require('../../api/csp-report.js')._test;
+const { parse, bare } = require('../../api/_lib/csp-report.js');
 
 test('CSP reports: both report formats are read, query strings dropped, extensions ignored', () => {
   const old = parse(JSON.stringify({ 'csp-report': {
@@ -38,6 +38,9 @@ test('CSP header reports to /api/csp-report and allows Stripe\'s own frames', ()
   assert.match(csp, /frame-src [^;]*https:\/\/\*\.js\.stripe\.com/);
   assert.match(csp, /script-src [^;]*https:\/\/\*\.js\.stripe\.com/);
   assert.match(csp, /object-src 'none'/);
+  const r = JSON.parse(read('vercel.json')).routes.find((x) => x.src === '/api/csp-report');
+  assert.strictEqual(r && r.dest, '/api/ops?action=csp-report');
+  assert.match(read('api/ops.js'), /if \(action === 'csp-report'\) return CSP\.handler\(req, res\);/);
   assert.match(csp, /base-uri 'self'/);
 });
 
