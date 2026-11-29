@@ -2450,3 +2450,9 @@ The launch banner sat under the fixed header with its top cut off: its script ra
 - Accepted: the free first class relies on Supabase's sign-up captcha (P7-04); contact messages, visitor help requests and two id-only tables outlive a deleted account (P7-05).
 - Checked: `npm run build`, unit tests 290/290, `node --check` on changed files. No screen changed, so no layout test or screenshots.
 
+
+## 29 Nov 2026: Security audit, Phase 8 (native and store apps)
+- Reviewed the Flutter app in `native/` (code, Android and iOS config, the captcha page `app/check.html`) and both Capacitor shells in `mobile/` (learners' shell and Alimun Admin), including Capacitor's own bridge. Findings in `docs/audit/2026-11/FINDINGS.md` (P8-01 to P8-06).
+- Fixed and pushed: complete course books kept on the phone are now per account, so a free account on a shared phone no longer opens a paying account's books (P8-01); the three Android apps no longer put the sign-in into Google backups or phone-to-phone transfers (P8-02); the captcha web view checks addresses by host (P8-03). Guards in `tests/unit/native-audit.test.js`.
+- Needs the owner: the iOS Keychain for the sign-in before the iOS release (P8-02), the Android release keystore (P8-04), the iOS microphone sentence (P8-05, copy).
+- Checked: `npm run build`, unit tests 296/296, `flutter analyze` (no issues) and `flutter test` (34 pass; the same 13 picture comparisons fail before and after, reference pictures made on another machine). No website screen changed, so no layout test or screenshots; the app's screens are unchanged (storage and address checks only).

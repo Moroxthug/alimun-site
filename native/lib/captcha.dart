@@ -20,6 +20,14 @@ const _texts = {
   'ar': ['تحقق سريع', 'ضع علامة في المربع لنعرف أنك شخص حقيقي. لن يستغرق ذلك سوى ثانية.'],
 };
 
+/// The only pages the check may open: its own page on alimun.com and Cloudflare's challenge (by host, not by text)
+bool _allowed(String url) {
+  if (url.startsWith('about:')) return true;
+  final u = Uri.tryParse(url);
+  if (u == null || u.scheme != 'https') return false;
+  return (u.host == 'alimun.com' && (u.path == '/app/check' || u.path == '/app/check.html')) || u.host == 'challenges.cloudflare.com';
+}
+
 /// A fresh token, or null when the check could not run (the server then refuses and the screen says so)
 Future<String?> captchaToken(BuildContext context) =>
     showGeneralDialog<String>(context: context, barrierDismissible: false, barrierColor: Colors.transparent,
@@ -54,8 +62,7 @@ class _CheckState extends State<_Check> {
         else if (m.message == 'error') { _finish(null); }
       })
       ..setNavigationDelegate(NavigationDelegate(
-          onNavigationRequest: (r) => r.url.startsWith('$kSite/app/check') || r.url.contains('challenges.cloudflare.com') || r.url.startsWith('about:')
-              ? NavigationDecision.navigate : NavigationDecision.prevent,
+          onNavigationRequest: (r) => _allowed(r.url) ? NavigationDecision.navigate : NavigationDecision.prevent,
           onWebResourceError: (e) { if (e.isForMainFrame ?? false) _finish(null); }))
       ..loadRequest(Uri.parse('$kSite/app/check.html?lang=${i18n.code}'));
     // If nothing has come back after a moment, Cloudflare is probably waiting for a tick: show the card

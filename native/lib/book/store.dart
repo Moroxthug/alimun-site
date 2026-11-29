@@ -107,6 +107,8 @@ class BookStore extends ChangeNotifier {
       dir = Directory('${(await getApplicationSupportDirectory()).path}/alimun');
       dir!.createSync(recursive: true);
     } catch (_) { dir = null; }
+    // Complete files kept by earlier versions in one folder for every account on the phone (security audit P8-01)
+    try { final shared = Directory('${dir?.path}/material'); if (dir != null && shared.existsSync()) shared.deleteSync(recursive: true); } catch (_) {}
     try { explain = (await SharedPreferences.getInstance()).getString('alimun-book-explain') == 'target' ? 'target' : 'mine'; } catch (_) {}
     outbox = Outbox(dir == null ? null : File('${dir!.path}/outbox.json'), _send);
     flush();
@@ -169,9 +171,14 @@ class BookStore extends ChangeNotifier {
     if (r.statusCode != 200) throw HttpException('material ${r.statusCode}');
     final txt = utf8.decode(r.bodyBytes);
     fullAccess ??= true;
-    _write('material/$rel', txt);
+    final mine = _mine(rel);
+    if (mine != null) _write(mine, txt);
     return jsonDecode(txt);
   }
+
+  /// Where the complete file is kept on the phone: in the signed-in account's own folder, so another account signed in
+  /// on the same phone never reads it (null when signed out)
+  String? _mine(String rel) { final uid = _uid; return uid == null ? null : 'paid/$uid/$rel'; }
 
   /// When a plan ends the complete files leave the phone and the free part is read again
   void setAccess(bool? full) {
@@ -179,14 +186,15 @@ class BookStore extends ChangeNotifier {
     fullAccess = full;
     if (full == false && was != false) {
       books.clear(); audio.clear();
-      try { final d = Directory('${dir?.path}/material'); if (dir != null && d.existsSync()) d.deleteSync(recursive: true); } catch (_) {}
+      try { final d = Directory('${dir?.path}/paid'); if (dir != null && d.existsSync()) d.deleteSync(recursive: true); } catch (_) {}
     }
   }
 
   /// Course material by its path under /data: complete with a plan, the free part otherwise (the free limit)
   Future<dynamic> material(String rel) async {
     if (fullAccess == false || _open.contains(rel)) return _public(rel);
-    final hit = _readJson('material/$rel');
+    final mine = _mine(rel);
+    final hit = mine == null ? null : _readJson(mine);
     final net = _fromServer(rel);
     if (hit != null) { net.then((_) {}, onError: (_) {}); return hit; }
     dynamic full;
