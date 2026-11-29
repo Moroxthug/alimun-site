@@ -2422,3 +2422,10 @@ The launch banner sat under the fixed header with its top cut off: its script ra
 - Needs the owner: P4-03 (pack reservations hold seats with nothing charged, one card can reserve a whole room from several accounts; suggested one open reservation per card per room, needs a migration) and P4-06 (the old `/api/stripe?action=create-checkout` is still callable but sells nothing, since every old price is inactive; suggested removing it, and deciding where the welcome gift goes, as it only works there).
 - Accepted: founding seat claimed before the charge (P4-04), non-atomic last-seat and trial checks (P4-05), stepwise partial minute refunds over-deduct (P4-07).
 - Checked: `npm run build`, unit tests 266/266, `node --check` on changed files. No screen changed, so no layout test or screenshots.
+
+## 29 Nov 2026: Security audit, Phase 5 (AI, voice and help assistant)
+- Read path by path: `api/ai.js`, `api/tutor.js` and the tutor libraries (brain, live, voice, pronunciation, cascade, Google voice), `api/speech.js`, `api/help.js`, and the dashboard code that shows AI output. Read-only in production: the live call is open to all learners (`tutor_live` = all), no cascade testers, tutor spend today $0.14. Findings in `docs/audit/2026-11/FINDINGS.md` (P5-01 to P5-07).
+- Fixed and pushed: a learner can no longer hold several live tutor calls at once by asking for pass after pass (P5-01: at most 8 passes in 10 minutes and 3 in a minute per learner, well above a normal call); questions on the public Help page no longer use up the first admin's own daily AI calls and budget (P5-02). Unit tests in `tests/unit/ai-quota.test.js`.
+- Needs the owner: P5-03 (free tutor minutes on many new accounts can spend the shared daily tutor budget; suggested: free minutes stop at 50% of the day's budget, or a daily limit per free account).
+- Accepted: a learner can steer their own tutor (P5-04, nothing reaches anyone else), homework text can try to steer a teacher's grade draft (P5-05, teacher confirms).
+- Checked: `npm run build`, unit tests 271/271, `node --check` on every `api/` file. No screen changed, so no layout test or screenshots.

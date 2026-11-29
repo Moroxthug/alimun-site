@@ -43,6 +43,13 @@ Running list, one section per phase. Format and rules: `docs/audit/2026-11/PLAN.
 | P4-06 | Info | The old checkout (`/api/stripe?action=create-checkout`) and its webhook path are still live; every old price is inactive in Stripe | `api/stripe.js:200`, `api/webhooks/stripe.js:338` | Needs owner |
 | P4-07 | Info | Minutes refunded in several partial steps are over-deducted (cumulative refund amount) | `api/_lib/entitlements.js:330` | Accepted |
 | P4-08 | Info | Price, band, currency, coupons, webhooks, idempotency, RevenueCat, credits and payouts checked | `api/*`, database | Not an issue |
+| P5-01 | Low | A learner could hold several live tutor calls at once for the price of one (pass after pass to Google) | `api/tutor.js` handleLiveStart | Fixed |
+| P5-02 | Low | Visitors on the public Help page used up the first admin's own daily AI calls | `api/help.js:258`, `api/ai.js` reserveQuota | Fixed |
+| P5-03 | Low | Free tutor minutes per new account and no per-learner tutor budget: many accounts can spend the shared daily tutor budget | `api/_lib/tutor-brain.js` reserve | Needs owner |
+| P5-04 | Info | A learner can steer their own tutor (live call, transcript lines, cascade notes); nothing reaches other people or other actions | `api/tutor.js`, `api/_lib/tutor-live.js` | Accepted |
+| P5-05 | Info | A learner's homework text can try to steer the teacher's drafted grade | `api/ai.js` handleGradeSubmission | Accepted |
+| P5-06 | Info | Visitors' Help answers draw on teacher articles too | `api/help.js:216` | Not an issue |
+| P5-07 | Info | Keys, prompts, output checks, escaping, caps, audio, retention and AI disclosures checked | `api/ai.js`, `tutor.js`, `help.js`, `speech.js`, `_lib/tutor-*.js` | Not an issue |
 
 ## Phase 1: Secrets, supply chain, CI and hosting config (28 Nov 2026)
 
@@ -278,3 +285,45 @@ Read path by path: `api/stripe.js`, `api/pricing.js` (setup, quote, purchase, co
 
 ### Handed to later phases
 - Phase 7: `launch-register` (free first class) has no seat limit and no captcha; any number of accounts can take a place.
+
+## Phase 5: AI, voice and help assistant (29 Nov 2026)
+
+Read path by path: `api/ai.js` (every action and the quota code), `api/tutor.js` (status, feedback, admin-grant, start, turn, voice, pronounce, live-start, live-tick, live-board, live-answer, live-pron, cascade-turn, set-audio, end, forget, admin-engines), `api/_lib/tutor-brain.js`, `tutor-live.js`, `tutor-voice.js`, `tutor-pron.js`, `tutor-cascade.js`, `google-voice.js`, `free-limit.js`, `api/speech.js`, `api/help.js`; the dashboard code that shows AI output (`js/app/tutor.js`, `tutor-live.js`, `help.js`, `exercises.js` md), the tutor tables' row security, and the privacy page block. Read-only against production: `tutor_live` is `all` (the live call is open to learners), `tutor_cascade_testers` is empty, `ai_usage.user_id` is not nullable, no public Help questions yet, tutor spend today $0.14, at most 8 live sessions by one learner in a day.
+
+### P5-01 Low: several live calls at once for the price of one (Fixed)
+- **Where.** `live-start` gives the browser a one-use pass to Google's Live API (setup locked in the pass, expiry up to 10 minutes). A pass is a connection that keeps working until it expires, whatever the server does afterwards. Reopening the session (or ending it and starting another) charged only the time since the last tick and gave a fresh pass, while the earlier passes stayed usable. The time is counted by the clock, once per learner, and `liveCost` records the same seconds in the tutor budget.
+- **How it is exploited.** A signed-in learner with any tutor time (the free 10 minutes are enough) scripts `live-start` with the same session id 20 times a minute and opens a WebSocket on each pass: 20 calls run at once for 10 minutes each, about 200 call-minutes billed by Google (about $7 at the estimated rate) while 10 minutes are taken from the learner and the budget sees 10 minutes. Gain for the attacker: free use of the voice model in the tutor persona; cost for Alimun, outside the daily tutor budget.
+- **Fix.** Each pass is recorded as its own `ai_usage` row (`tutor_live`, model `... (pass)`), and `live-start` refuses a pass (429, `reason: passes`) once the learner has had 8 in the last 10 minutes or 3 in the last minute, before Google is asked. Normal calls ask for a pass at expiry, on goAway, on a dropped line and when the conversation has grown (every few minutes), well under the limits. Fails closed when the count cannot be read. Worst case left: 8 passes in 10 minutes.
+- **Guard.** `tests/unit/ai-quota.test.js` "audit P5-01" (the rule, and that live-start checks it before `live.token`).
+
+### P5-02 Low: visitors used up the admin's AI caps (Fixed)
+- **Where.** The public Help page has no account, so `handlePublicAsk` records each answer under the first admin (`visitorQuotaUser`), and `reserveQuota` counted those rows against that admin's own daily cap (150 calls, $1). The weekly Help drafts and article translations run under the same admin.
+- **How it is exploited.** Anyone passing the captcha from a few addresses (15 questions per address, 600 a day) asks 150 questions: the owner's own AI (grading drafts, homework and set drafts, Help drafts, translations) is refused for the rest of the day, and public Help stops at 150 instead of 600.
+- **Fix.** `help-public` is a shared action: it is checked against the platform budget only (its own limits per address and per day stay in `api/help.js`), and the admin's own count and spend leave those rows out.
+- **Guard.** `tests/unit/ai-quota.test.js` "audit P5-02". Fails without the fix.
+
+### P5-03 Low: free minutes across many accounts spend the shared tutor budget (Needs owner)
+- Every confirmed account gets 10 free tutor minutes once, and the tutor has one daily budget for everybody (`tutor_budget_per_paid_usd` times paying learners, at least $10) with no limit per learner. Someone with many confirmed addresses can use free minutes until the day's budget is spent; the tutor then "rests" for paying learners too until midnight UTC. Each account costs them an email confirmation (and the sign-up captcha if it is on, see P2-04). Spend so far is far below the budget.
+- **Suggested (your call):** keep part of the day's budget for paying learners (for example, free minutes stop when the day passes 50% of the budget), or a per-learner daily cost limit for free accounts. Either is a small change; say which.
+
+### P5-04 Info: a learner can steer their own tutor (Accepted)
+- In the live call the browser talks to Google directly, so a learner can type text into the call (including lines in `<school>` tags) and steer the tutor away from its rules; `live-tick` stores the transcript lines the browser sends, so a learner can write lines as the tutor; in the cascade call (testers only, none listed) the page's notes are passed as school lines. All of it stays in that learner's own sessions, summaries, memory and practice sets. Board calls, exercises and sentences are checked on the server (`cleanBoard`, `cleanExercise`, `cleanSentence`), the tutor has no other tools, the brief is built on the server from the learner's own rows, and the time is counted by the clock. In the written tutor the learner's text has `<school>`/`<student>` tags removed (`clean`). Admins can read tutor transcripts (row security); Phase 6 checks those admin views escape them.
+
+### P5-05 Info: homework text against the teacher's grade draft (Accepted)
+- `grade-submission` passes the learner's text between `<submission>` tags with the tags removed; a crafted text can still try to talk the model into a high mark. The score is clamped to 0–100 and is a draft the teacher reads and confirms before the learner sees it. The same applies to `mark-mock` (the learner's own practice marks) and `homework-check` (pointers, no mark). Teachers' feedback and notes reach a learner's tutor brief with `<` and `>` removed.
+
+### P5-06 Info: visitors and teacher articles (Not an issue)
+- `answerQuestion` lets a visitor's answer draw on every article (`role === 'visitor' ? 'admin'`), so teacher articles too. The articles are public files (`/js/help/*.json`, the public /help pages) and hold no account data; visitors get no account facts.
+
+### P5-07 Info: what was checked and holds (Not an issue)
+- **Keys.** No provider key reaches the browser. The live call uses a Google ephemeral token (`uses: 1`, a new session only within 60 seconds, setup with instructions, voice and tools locked in the token, the constrained endpoint); Azure, Groq, Google Cloud and Gemini keys are used only in `api/`.
+- **Prompts.** Every prompt is built on the server; the closed `grade` action stays 410. Browser text is passed as data between tags with the tags stripped, cut to a length, and the learner's level, language and task come from the database or the published test file.
+- **Output.** Every reply is parsed as JSON and cleaned before it is stored or shown: lengths cut, scores clamped, board operations from a fixed list, exercises through the same checks as the teachers' sets, help answers stripped of markup and only known article slugs kept. The dashboards escape it (`esc`, and `md` escapes before adding bold and italics); no AI text goes into `href` or `src`.
+- **Other people's data.** Help's account facts and the tutor's brief read only the caller's own rows; sessions, messages, sets, memory and audio are all looked up by the caller's profile id; the listening audio is in a private bucket under the learner's id, served by a signed link for an hour. Admin actions (`admin-grant`, `admin-engines`, Help admin actions, `api/speech.js`) need `app_metadata.role = admin`.
+- **Cost.** Every call reserves its worst-case cost in `ai_usage` before the provider is called, so parallel calls count; per-user daily calls and budget and a platform budget for the AI features (fail closed), a separate daily tutor budget, written tutor messages for paying learners at 60 a day, tutor time charged per turn (5 to 90 seconds) and per live tick, recordings at most 1 MB (about 30 seconds) for the tutor, 2 MB for practice, 30 seconds of WAV for pronunciation, voice once per message.
+- **Audio and transcripts.** Recordings go to Groq, Azure or Google and are never stored, as the privacy page says (it names Groq, Azure AI Speech, the Gemini API for the live call and the kept transcripts); "Forget" deletes the memory, sessions, sets and their audio.
+- **EU AI Act.** The tutor (written and live) shows "Your tutor is an AI, not a person"; Help shows that answers are written by AI. The mock-test marks and homework pointers are labelled in their screens; grade drafts are for teachers.
+
+### Handed to later phases
+- Phase 6: admin screens that show learner-written tutor text (`tutor_feedback.improve`, live transcripts the browser sent) must escape it.
+- Phase 7: `api/speech.js` `generate` (admin only) fetches the audio plan from the request's `x-forwarded-host`; use the site's own address.

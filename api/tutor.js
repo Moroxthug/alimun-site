@@ -774,11 +774,33 @@ async function isVoiceTester(supabase, user) {
   return testerSetting.list.includes(email);
 }
 
-/** Records the estimated cost of live seconds under the tutor's daily budget. Throws { code: 'budget' | 'unavailable' }. */
-async function liveCost(supabase, userId, seconds) {
+/** Records the estimated cost of live seconds under the tutor's daily budget. Throws { code: 'budget' | 'unavailable' }.
+    pass: the row of a new pass to Google (counted by passAllowed). */
+async function liveCost(supabase, userId, seconds, pass) {
   const cost = Math.round(seconds * live.LIVE_USD_PER_SEC * 1e6) / 1e6;
   const row = await brain.reserve(supabase, userId, 'tutor_live', cost);
-  await supabase.from('ai_usage').update({ provider: 'gemini', model: live.LIVE_MODEL + ' (estimate)', input_tokens: 0, output_tokens: 0, cost_usd: cost, success: true, error: null }).eq('id', row.id);
+  await supabase.from('ai_usage').update({ provider: 'gemini', model: pass ? PASS_MODEL : live.LIVE_MODEL + ' (estimate)', input_tokens: 0, output_tokens: 0, cost_usd: cost, success: true, error: null }).eq('id', row.id);
+}
+
+/* Audit P5-01: a pass is a connection to Google that stays usable until it expires, whatever the server does next, and
+   the call's time is counted by the clock, once. A browser that asked for pass after pass (reopening its session, or
+   ending it and starting another) held several calls at the same time for the price of one, outside the tutor's budget.
+   The browser asks for a new pass when one is about to expire, when Google moves it (goAway), when the line drops and
+   when the conversation has grown (a fresh connection every few minutes): at most PASS_MAX_WINDOW passes in 10 minutes
+   and PASS_MAX_MINUTE in one minute per learner, well above that. */
+const PASS_MODEL = live.LIVE_MODEL + ' (pass)';
+const PASS_WINDOW_MS = 10 * 60 * 1000, PASS_MAX_WINDOW = 8, PASS_MAX_MINUTE = 3;
+function passAllowed(times, now) {
+  const recent = (times || []).map((t) => Date.parse(t)).filter((t) => t > now - PASS_WINDOW_MS);
+  return recent.length < PASS_MAX_WINDOW && recent.filter((t) => t > now - 60000).length < PASS_MAX_MINUTE;
+}
+/** Whether this learner may have one more pass now. Throws { code: 'unavailable' } when it cannot be read (fails closed). */
+async function mayHavePass(supabase, userId) {
+  const now = Date.now();
+  const { data, error } = await supabase.from('ai_usage').select('created_at').eq('user_id', userId).eq('action', 'tutor_live').eq('model', PASS_MODEL)
+    .gte('created_at', new Date(now - PASS_WINDOW_MS).toISOString()).limit(50);
+  if (error) throw { code: 'unavailable', message: error.message };
+  return passAllowed((data || []).map((r) => r.created_at), now);
 }
 
 async function handleLiveStart(req, res, supabase, user) {
@@ -847,7 +869,11 @@ async function handleLiveStart(req, res, supabase, user) {
       expires, pass_seconds: Math.round((Date.parse(expires) - now) / 1000), seconds: remaining, turn: { manual: true, silence_ms: cascadeSilence(session.level) }, pron_check: pron.configured() });
   }
   try {
-    await liveCost(supabase, user.id, created ? MIN_CHARGE : Math.max(charged, 1));
+    if (!(await mayHavePass(supabase, user.id))) {
+      await undo();
+      return res.status(429).json({ error: 'Too many calls were started. Please wait a few minutes.', reason: 'passes' });
+    }
+    await liveCost(supabase, user.id, created ? MIN_CHARGE : Math.max(charged, 1), true);
     // A new pass for an open call (a dropped line, or the browser moving to a fresh connection to keep the conversation
     // Google re-reads short): the call so far as text, the last 30 lines
     const history = created ? '' : (await messagesOf(supabase, session.id, 30))
@@ -1308,3 +1334,4 @@ module.exports = async function handler(req, res) {
 
 /* Error alerts (25 Nov 2026): a request that ends in a 5xx or crashes is kept as a problem and the owner is told (api/_lib/alerts.js) */
 module.exports = require('./_lib/alerts.js').watch('tutor', module.exports);
+module.exports._test = { passAllowed, PASS_MAX_WINDOW, PASS_MAX_MINUTE, PASS_MODEL };

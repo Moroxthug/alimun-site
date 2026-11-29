@@ -281,7 +281,12 @@ async function aiEligible(supabase, user) {
   return false;
 }
 
-/** Sum of today's cost_usd (optionally for one user), paging past the API row limit. Throws on error. */
+/* Audit P5-02: the public Help page has no account, so its questions are recorded under the first admin (ai_usage needs a
+   person). They have their own limits (api/help.js: per address and per day) and count only against the platform budget,
+   never against that admin's own daily calls and budget, which visitors could otherwise use up. */
+const SHARED_ACTIONS = ['help-public'];
+
+/** Sum of today's cost_usd (optionally for one user, without the shared rows), paging past the API row limit. Throws on error. */
 async function sumCostSince(supabase, since, userId) {
   const PAGE = 1000;
   const MAX_PAGES = 50;
@@ -289,7 +294,7 @@ async function sumCostSince(supabase, since, userId) {
   for (let page = 0; page < MAX_PAGES; page++) {
     let q = supabase.from('ai_usage').select('id, cost_usd').gte('created_at', since)
       .order('id', { ascending: true }).range(page * PAGE, page * PAGE + PAGE - 1);
-    if (userId) q = q.eq('user_id', userId);
+    if (userId) q = q.eq('user_id', userId).not('action', 'in', '(' + SHARED_ACTIONS.join(',') + ')');
     const { data, error } = await q;
     if (error) throw error;
     for (const r of data || []) total += Number(r.cost_usd || 0);
@@ -316,16 +321,19 @@ async function reserveQuota(supabase, userId, action, estCostUsd) {
   }
 
   let reason = null;
+  const shared = SHARED_ACTIONS.includes(action);
   try {
     const since = startOfTodayUtc();
-    const { count: userCalls, error: cntErr } = await supabase
-      .from('ai_usage').select('id', { count: 'exact', head: true })
-      .eq('user_id', userId).gte('created_at', since);
-    if (cntErr || typeof userCalls !== 'number') throw (cntErr || new Error('no count'));
-    if (userCalls > DAILY_CALL_CAP) reason = 'user_cap';
+    if (!shared) {
+      const { count: userCalls, error: cntErr } = await supabase
+        .from('ai_usage').select('id', { count: 'exact', head: true })
+        .eq('user_id', userId).gte('created_at', since).not('action', 'in', '(' + SHARED_ACTIONS.join(',') + ')');
+      if (cntErr || typeof userCalls !== 'number') throw (cntErr || new Error('no count'));
+      if (userCalls > DAILY_CALL_CAP) reason = 'user_cap';
+    }
     if (!reason) {
       const [userSpend, platformSpend] = await Promise.all([
-        sumCostSince(supabase, since, userId),
+        shared ? 0 : sumCostSince(supabase, since, userId),
         sumCostSince(supabase, since, null),
       ]);
       if (userSpend > USER_DAILY_BUDGET_USD) reason = 'user_budget';
@@ -1115,7 +1123,7 @@ module.exports = async function handler(req, res) {
 };
 
 // Shared with api/help.js (docs/HELP_PLAN.md, Part 2): the same providers, caps and usage records.
-module.exports.internal = { callAI, reserveQuota, finalizeUsage, estimateMaxCostUsd, quotaRefusal, providerConfigured, parseJsonReply, getSupabaseAdmin, requireAuth };
+module.exports.internal = { SHARED_ACTIONS, callAI, reserveQuota, finalizeUsage, estimateMaxCostUsd, quotaRefusal, providerConfigured, parseJsonReply, getSupabaseAdmin, requireAuth };
 
 /* Error alerts (25 Nov 2026): a request that ends in a 5xx or crashes is kept as a problem and the owner is told (api/_lib/alerts.js) */
 module.exports = require('./_lib/alerts.js').watch('ai', module.exports);
