@@ -50,7 +50,7 @@ function sbAdmin() {
   return url && key ? createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } }) : null;
 }
 function body(req) { if (req.body && typeof req.body === 'object') return req.body; try { return JSON.parse(req.body || '{}'); } catch (e) { return null; } }
-function cronOk(req) { const s = process.env.CRON_SECRET; return !!s && req.headers.authorization === 'Bearer ' + s; }
+const { cronOk } = require('./_lib/secret-auth.js');
 async function adminOf(req, sb) {
   const h = req.headers.authorization || '';
   if (!h.startsWith('Bearer ')) return null;

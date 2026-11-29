@@ -39,3 +39,18 @@ rules:
     pattern-either:
       - pattern: $U.user_metadata.role
       - pattern: $U.user_metadata?.role
+  - id: secret-compare-not-constant-time
+    message: >-
+      Shared secret compared with === or !==. Use bearerOk/cronOk from api/_lib/secret-auth.js
+      (constant time, fails closed when the secret is unset). Security audit P3-01.
+    severity: ERROR
+    languages: [javascript]
+    paths:
+      include: ["api/**"]
+    pattern-either:
+      - pattern: $R.headers.authorization === $S
+      - pattern: $R.headers.authorization !== $S
+      - pattern: $S === $R.headers.authorization
+      - pattern: $S !== $R.headers.authorization
+      - pattern: $R.headers['authorization'] === $S
+      - pattern: $R.headers['authorization'] !== $S

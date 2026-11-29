@@ -37,6 +37,7 @@ const STRIPE_KEY = process.env.STRIPE_SECRET_KEY;
 const stripe = require('stripe')(STRIPE_KEY || 'dummy_key_for_load_validation');
 const { createClient } = require('@supabase/supabase-js');
 const P = require('./_lib/pricing.js');
+const { cronOk } = require('./_lib/secret-auth.js');
 const E = require('./_lib/entitlements.js');
 const R = require('./_lib/rooms.js');
 const F = require('./_lib/finance.js');
@@ -756,8 +757,7 @@ function roomCtx(sb) {
 }
 
 async function handleCronRooms(req, res, sb) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.authorization !== 'Bearer ' + secret) return fail(res, 401, 'unauthorized');
+  if (!cronOk(req)) return fail(res, 401, 'unauthorized');
   try {
     const out = await R.runRoomJob(roomCtx(sb), new Date());
     await recordRun(sb, 'vercel:cron-rooms', true, out);
@@ -770,8 +770,7 @@ async function handleCronRooms(req, res, sb) {
 
 // ── finance (step 8) ──
 async function handleCronFinance(req, res, sb) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.authorization !== 'Bearer ' + secret) return fail(res, 401, 'unauthorized');
+  if (!cronOk(req)) return fail(res, 401, 'unauthorized');
   try {
     const out = await F.dailyJob(roomCtx(sb), new Date());
     await recordRun(sb, 'vercel:cron-finance', true, out);
@@ -802,8 +801,7 @@ async function handleAdminSpend(req, res, sb) {
 
 // ── the launch email, sent automatically (hourly, when the owner switched it on in Admin → Matching) ──
 async function handleCronLaunchEmail(req, res, sb) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.authorization !== 'Bearer ' + secret) return fail(res, 401, 'unauthorized');
+  if (!cronOk(req)) return fail(res, 401, 'unauthorized');
   // The reminder and the follow-up of the launch class go out at their times whether or not automatic sending is on
   let stepsOut = null;
   try { stepsOut = await LAUNCH_MAIL.steps(sb, {}); if (Object.keys(stepsOut).length) await recordRun(sb, 'vercel:cron-launch-steps', true, stepsOut); }
@@ -824,8 +822,7 @@ async function handleCronLaunchEmail(req, res, sb) {
 
 // ── daily billing job ──
 async function handleCronBilling(req, res, sb) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.authorization !== 'Bearer ' + secret) return fail(res, 401, 'unauthorized');
+  if (!cronOk(req)) return fail(res, 401, 'unauthorized');
   const { data, error } = await sb.rpc('pause_unpaid_entitlements');
   const ok = !error;
   await recordRun(sb, 'vercel:cron-billing', ok, ok ? { paused: data } : { error: error.message });
