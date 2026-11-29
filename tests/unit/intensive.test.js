@@ -20,3 +20,11 @@ test('suggested intensive rooms meet Monday to Friday whatever days the teacher 
   assert.deepStrictEqual(intensive.schedule_days, WEEKDAYS);
   assert.deepStrictEqual(level.schedule_days, ['Monday', 'Tuesday', 'Thursday']);
 });
+
+// Owner, 29 Nov 2026: an A2 learner was let into the B1 intensive course. Rooms from B1 up refuse lower levels.
+test("a B1 room refuses A1, A2 and learners with no level; beginner rooms take anyone", () => {
+  for (const lv of ["A1", "A2", null, "", "x"]) assert.strictEqual(R.levelProblem("B1", lv), "level_too_low");
+  for (const lv of ["B1", "B2", "C1", "c2"]) assert.strictEqual(R.levelProblem("B1", lv), null);
+  assert.strictEqual(R.levelProblem("B2", "B1"), "level_too_low");
+  for (const lv of ["A1", "A2", "C1", null]) { assert.strictEqual(R.levelProblem("A1", lv), null); assert.strictEqual(R.levelProblem("A2", lv), null); assert.strictEqual(R.levelProblem(null, lv), null); }
+});

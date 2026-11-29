@@ -409,4 +409,14 @@ async function seatProblem(sb, productKey, cohortId, sessionId) {
   return (await seatsOf(sb, cohortId)) >= r.max_students ? 'room_full' : null;
 }
 
-module.exports = { KINDS, PRODUCT_KIND, PRODUCT_DAYS, LANGUAGE, planDecisions, decideLinked, planProposals, packStarts, demandOf, suggestRooms, announceRoom, runRoomJob, seatProblem, enrol, unenrol, isPack, addDays, ymd };
+/* A room from B1 up is only for learners at that level or above (owner, 29 Nov 2026: an A2 learner was let into the B1
+   intensive course). A learner with no level yet takes the level test first. Beginner rooms (A1, A2) take anyone. */
+const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+function levelProblem(roomLevel, learnerLevel) {
+  const need = CEFR.indexOf(String(roomLevel || '').slice(0, 2).toUpperCase());
+  if (need < 2) return null;
+  const have = CEFR.indexOf(String(learnerLevel || '').slice(0, 2).toUpperCase());
+  return have < need ? 'level_too_low' : null;
+}
+
+module.exports = { levelProblem, KINDS, PRODUCT_KIND, PRODUCT_DAYS, LANGUAGE, planDecisions, decideLinked, planProposals, packStarts, demandOf, suggestRooms, announceRoom, runRoomJob, seatProblem, enrol, unenrol, isPack, addDays, ymd };

@@ -164,6 +164,13 @@ async function handleQuote(req, res, sb, user) {
   // The room (packs, open classes) or the class date (trial, help class) the learner chose, with a free seat
   const seat = await R.seatProblem(sb, productKey, cohortId, sessionId);
   if (seat) return fail(res, 409, seat);
+  if (cohortId) {
+    const [{ data: room }, { data: me }] = await Promise.all([
+      sb.from('cohorts').select('level').eq('id', cohortId).maybeSingle(),
+      sb.from('student_profiles').select('level').eq('user_id', user.id).maybeSingle()]);
+    const lv = R.levelProblem(room && room.level, me && me.level);
+    if (lv) return fail(res, 409, lv);
+  }
 
   const profile = await profileOf(sb, user.id);
   if (!profile) return fail(res, 409, 'profile_required');
@@ -693,6 +700,11 @@ async function handleAssign(req, res, sb, user) {
   if (!ents || !ents.length) return fail(res, 404, 'no_reservation');
   const problem = await R.seatProblem(sb, b.product, b.cohortId, null);
   if (problem) return fail(res, 409, problem);
+  const [{ data: room }, { data: me }] = await Promise.all([
+    sb.from('cohorts').select('level').eq('id', b.cohortId).maybeSingle(),
+    sb.from('student_profiles').select('level').eq('user_id', user.id).maybeSingle()]);
+  const lv = R.levelProblem(room && room.level, me && me.level);
+  if (lv) return fail(res, 409, lv);
   const { error } = await sb.from('entitlements').update({ cohort_id: b.cohortId, updated_at: new Date().toISOString() }).eq('id', ents[0].id).is('cohort_id', null);
   if (error) throw new Error('assign: ' + error.message);
   await sb.from('room_interest').delete().eq('user_id', user.id).eq('product_key', b.product);

@@ -192,7 +192,7 @@
   /* ---------- The steps ---------- */
   var stripe = null, elements = null, setup = null, quote = null, want = null, info0 = null, resolveDone = null;
   var post = function (action, b) { return window.AlimunData.pricing(action, b); };
-  var ERR = { trial_used: 'app_pay_trial_used', already_have: 'app_pay_have', quote_expired: 'app_pay_expired', quote_changed: 'app_pay_changed',
+  var ERR = { trial_used: 'app_pay_trial_used', already_have: 'app_pay_have', level_too_low: 'app_pay_level', quote_expired: 'app_pay_expired', quote_changed: 'app_pay_changed',
     quote_used: 'app_pay_changed', room_full: 'app_pay_room_full', room_unavailable: 'app_pay_room_gone', session_unavailable: 'app_pay_room_gone', room_required: 'app_pay_room_gone', session_required: 'app_pay_room_gone', card_country_unknown: 'app_pay_err', not_on_sale: 'app_pay_err', profile_required: 'app_pay_err' };
   function errorText(e) {
     var code = e && e.body && e.body.error;
@@ -246,7 +246,7 @@
     }, function (e) {
       setBusy(false); label(t('app_pay_next'));
       say(e && e.stripeMessage ? e.stripeMessage : errorText(e));
-      if (e && e.body && /^(trial_used|already_have)$/.test(e.body.error)) q('go').disabled = true;
+      if (e && e.body && /^(trial_used|already_have|level_too_low)$/.test(e.body.error)) q('go').disabled = true;
     });
   }
   /* Another card: a new SetupIntent and a new quote */
