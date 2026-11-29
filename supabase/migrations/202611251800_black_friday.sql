@@ -12,6 +12,8 @@
 do $$
 declare v_pack uuid := 'a4c1cb8b-5a67-4cf4-949b-4736dc490d82'; v_open uuid := 'f6184c56-a6d7-4de2-bdfe-440ba5478392';
 begin
+  -- Not this database (a local test copy without the production rooms)
+  if not exists (select 1 from public.cohorts where id = v_pack) then return; end if;
   if exists (select 1 from public.cohorts where id = v_pack and starts_on = date '2026-12-07') then return; end if;
   if exists (select 1 from public.session_attendance a join public.sessions s on s.id = a.session_id where s.cohort_id in (v_pack, v_open)) then
     raise exception 'a class date of the beginner class was already attended; move it by hand';

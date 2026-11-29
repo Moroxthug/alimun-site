@@ -319,6 +319,9 @@ select pg_temp.chk('stuC', 'waitlist without subscription', 'error',  'insert in
 -- new student N: first profile insert (signup)
 select pg_temp.chk('stuN', 'signup forces unpaid tier',    'allowed', 'with i as (insert into public.student_profiles (user_id, full_name, language, level, goal_track, tier, stripe_subscription_status, stripe_subscription_id, stripe_customer_id) values ({stuN}, ''New'', ''Spanish'', ''A1'', ''foundations'', ''private'', ''active'', ''sub_x'', ''cus_x'') returning tier, stripe_subscription_status, stripe_subscription_id, stripe_customer_id) select * from i where tier = ''free'' and stripe_subscription_status is null and stripe_subscription_id is null and stripe_customer_id is null');
 select pg_temp.chk('stuN', 'signup cannot claim founding_member', 'allowed', 'with i as (insert into public.student_profiles (user_id, full_name, language, level, goal_track, tier) values ({stuN}, ''New'', ''Italian'', ''A1'', ''foundations'', ''founding_member'') returning tier) select * from i where tier = ''free''');
+-- P2-01 (Nov 2026 audit): a profile created from the browser cannot carry an admin-given plan.
+select pg_temp.chk('stuN', 'signup cannot give itself a plan', 'allowed', 'with i as (insert into public.student_profiles (user_id, full_name, language, level, goal_track, tier, plan_given_until) values ({stuN}, ''New'', ''Spanish'', ''A1'', ''foundations'', ''free'', now() + interval ''10 years'') returning plan_given_until) select * from i where plan_given_until is null');
+select pg_temp.chk('stuA', 'give own plan',                'error',   'update public.student_profiles set plan_given_until = now() + interval ''1 year'' where id = {spA}');
 
 -- teacher T: trust fields are admin-only
 select pg_temp.chk('tchT', 'inflate sessions_delivered',   'error',   'update public.teacher_profiles set sessions_delivered = 5000 where id = {tpT}');
@@ -408,7 +411,10 @@ from (
                           'can_read_set', 'can_see_thread', 'session_cohort', 'my_threads', 'open_thread',
                           'complete_material_homework', 'set_cohort_lesson_start', 'set_session_lesson',
                           'submit_welcome_poll', 'admin_activity_overview', 'admin_activity_timeline',
-                          'admin_signup_sources')
+                          'admin_signup_sources',
+                          -- Reviewed in the Nov 2026 audit (Phase 2): admin_* check is_admin(); the others
+                          -- act on auth.uid() only.
+                          'admin_matching', 'admin_test_users', 'touch_online', 'was_in_session', 'was_in_cohort')
 ) x;
 insert into rls_results (actor, test, expect, got, ok, detail)
 select 'grants', 'anon EXECUTE allow-list', 'no extras', coalesce(string_agg(fn, ', '), 'no extras'), count(*) = 0, string_agg(fn, ', ')

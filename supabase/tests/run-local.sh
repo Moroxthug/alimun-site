@@ -24,8 +24,13 @@ for f in schema.sql waitlist-fill-system.sql add-availability-assignments.sql \
          fix-tier-constraint.sql 2026-10-14_admin_role_hardening.sql; do
   run "supabase/archive/$f"
 done
-# The real admin account (pre-flight check in the lockdown migration).
-psql_q -d "$DB" -c "insert into auth.users (id, email, raw_app_meta_data) values (gen_random_uuid(), 'bchysfpol@gmail.com', '{\"role\":\"admin\"}')" >/dev/null
+# The real admin accounts (pre-flight check in the lockdown migration).
+# The owner's current account (since 12 Nov 2026; the launch-class migrations give it a teacher profile).
+psql_q -d "$DB" -c "insert into auth.users (id, email, raw_app_meta_data) values (gen_random_uuid(), 'bchysfpol@gmail.com', '{\"role\":\"admin\"}'), (gen_random_uuid(), 'bchysf@gmail.com', '{\"role\":\"admin\"}')" >/dev/null
+
+# Data migrations name production rows by id: the teacher of the intensive English room (14 Nov 2026).
+psql_q -d "$DB" -c "insert into auth.users (id, email) values ('5d0c4a52-0000-4000-8000-000000000001', 'room-teacher@example.invalid')" \
+  -c "insert into public.teacher_profiles (id, user_id, full_name, status) values ('8d223884-2e20-4b02-9fcf-145b8fac3517', '5d0c4a52-0000-4000-8000-000000000001', 'Room teacher', 'approved')" >/dev/null
 
 echo "Migrations"
 for f in supabase/migrations/*.sql; do

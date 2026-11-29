@@ -27,7 +27,16 @@ create table if not exists auth.users (
   email              text,
   raw_app_meta_data  jsonb default '{}'::jsonb,
   raw_user_meta_data jsonb default '{}'::jsonb,
-  created_at         timestamptz default now()
+  created_at         timestamptz default now(),
+  updated_at         timestamptz default now(),
+  last_sign_in_at    timestamptz,
+  email_confirmed_at timestamptz,
+  confirmed_at       timestamptz,
+  phone              text,
+  banned_until       timestamptz,
+  deleted_at         timestamptz,
+  is_anonymous       boolean default false,
+  is_sso_user        boolean default false
 );
 
 create or replace function auth.jwt() returns jsonb language sql stable as $$
@@ -60,6 +69,20 @@ grant execute on function storage.foldername(text) to anon, authenticated, servi
 
 create or replace function net.http_post(url text, headers jsonb default '{}', body jsonb default '{}')
 returns bigint language sql as $$ select 0::bigint $$;
+
+-- pg_cron is not installed locally: migrations skip scheduling, but their
+-- verify queries still count rows in cron.job.
+create schema if not exists cron;
+create table if not exists cron.job (jobid bigserial primary key, jobname text, schedule text, command text, active boolean default true);
+create or replace function cron.schedule(p_name text, p_schedule text, p_command text) returns bigint language sql as $$
+  insert into cron.job (jobname, schedule, command) values (p_name, p_schedule, p_command) returning jobid;
+$$;
+create or replace function cron.unschedule(p_jobid bigint) returns boolean language sql as $$
+  with d as (delete from cron.job where jobid = p_jobid returning 1) select exists (select 1 from d);
+$$;
+create or replace function cron.unschedule(p_name text) returns boolean language sql as $$
+  with d as (delete from cron.job where jobname = p_name returning 1) select exists (select 1 from d);
+$$;
 
 -- Supabase's default: clients get everything in public, RLS is the gate.
 grant all on all tables in schema public to anon, authenticated, service_role;
