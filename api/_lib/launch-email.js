@@ -412,7 +412,8 @@ function buildToday(r, ctx, hasPlace) {
    after an unsubscribe). A1–A2 get the beginner group, B1 and above the intensive course. New learners get it within
    the hour while the deal is on. Replies go to support@. */
 const BF_TX = {
- en: { subject: 'Black Friday: half price on your first month of English classes', pre: 'Live classes with a teacher from Monday 7 December. Until {end}.',
+ en: { lastSubject: "Last day: half price on your first month", lastLine: "Black Friday ends tonight, {end}, at 23:59 (Paris time).", lastHeading: "Last day of Black Friday", lastBell: "Last day: half price on your first month",
+   subject: 'Black Friday: half price on your first month of English classes', pre: 'Live classes with a teacher from Monday 7 December. Until {end}.',
    heading: 'Black Friday on your English classes', hi: 'Hello {n},', hiNo: 'Hello,',
    beg: 'Our small beginner group (A1 and A2) starts on Monday 7 December, live with a teacher, and we would like you in it. For Black Friday, your first month is half price.',
    int: 'Our intensive English course (B1 and up) starts on Monday 7 December: five live classes a week with a teacher, in a small group. For Black Friday, your first month is half price.',
@@ -421,7 +422,8 @@ const BF_TX = {
    rule: 'Your card is saved now and charged on the first day of class. If the group does not start, nothing is charged.', button: 'Get the deal',
    note: 'You are getting this email because you have an Alimun account to learn English.',
    bellT: 'Black Friday: half price on your first month', bellB: 'Live English classes with a teacher from Monday 7 December. Until {end}.' },
- es: { subject: 'Black Friday: mitad de precio en tu primer mes de clases de inglés', pre: 'Clases en directo con profesor desde el lunes 7 de diciembre. Hasta el {end}.',
+ es: { lastSubject: "Último día: mitad de precio en tu primer mes", lastLine: "El Black Friday termina esta noche, {end}, a las 23:59 (hora de París).", lastHeading: "Último día del Black Friday", lastBell: "Último día: mitad de precio en tu primer mes",
+   subject: 'Black Friday: mitad de precio en tu primer mes de clases de inglés', pre: 'Clases en directo con profesor desde el lunes 7 de diciembre. Hasta el {end}.',
    heading: 'Black Friday en tus clases de inglés', hi: 'Hola {n}:', hiNo: 'Hola:',
    beg: 'Nuestro grupo pequeño de principiantes (A1 y A2) empieza el lunes 7 de diciembre, en directo con profesor, y nos gustaría que estuvieras en él. Por Black Friday, tu primer mes cuesta la mitad.',
    int: 'Nuestro curso intensivo de inglés (B1 o más) empieza el lunes 7 de diciembre: cinco clases en directo por semana con profesor, en grupo pequeño. Por Black Friday, tu primer mes cuesta la mitad.',
@@ -430,7 +432,8 @@ const BF_TX = {
    rule: 'Tu tarjeta queda guardada ahora y se cobra el primer día de clase. Si el grupo no empieza, no se cobra nada.', button: 'Aprovechar la oferta',
    note: 'Recibes este correo porque tienes una cuenta de Alimun para aprender inglés.',
    bellT: 'Black Friday: mitad de precio en tu primer mes', bellB: 'Clases de inglés en directo con profesor desde el lunes 7 de diciembre. Hasta el {end}.' },
- fr: { subject: 'Black Friday : moitié prix sur votre premier mois de cours d’anglais', pre: 'Des cours en direct avec un professeur à partir du lundi 7 décembre. Jusqu’au {end}.',
+ fr: { lastSubject: "Dernier jour : moitié prix sur votre premier mois", lastLine: "Le Black Friday se termine ce soir, {end}, à 23h59 (heure de Paris).", lastHeading: "Dernier jour du Black Friday", lastBell: "Dernier jour : moitié prix sur votre premier mois",
+   subject: 'Black Friday : moitié prix sur votre premier mois de cours d’anglais', pre: 'Des cours en direct avec un professeur à partir du lundi 7 décembre. Jusqu’au {end}.',
    heading: 'Black Friday sur vos cours d’anglais', hi: 'Bonjour {n},', hiNo: 'Bonjour,',
    beg: 'Notre petit groupe de débutants (A1 et A2) commence le lundi 7 décembre, en direct avec un professeur, et nous aimerions vous y accueillir. Pour le Black Friday, votre premier mois est à moitié prix.',
    int: 'Notre cours intensif d’anglais (B1 et plus) commence le lundi 7 décembre : cinq cours en direct par semaine avec un professeur, en petit groupe. Pour le Black Friday, votre premier mois est à moitié prix.',
@@ -439,7 +442,8 @@ const BF_TX = {
    rule: 'Votre carte est enregistrée maintenant et débitée le premier jour de cours. Si le groupe ne démarre pas, rien n’est débité.', button: 'Profiter de l’offre',
    note: 'Vous recevez cet e-mail parce que vous avez un compte Alimun pour apprendre l’anglais.',
    bellT: 'Black Friday : moitié prix sur votre premier mois', bellB: 'Des cours d’anglais en direct avec un professeur à partir du lundi 7 décembre. Jusqu’au {end}.' },
- de: { subject: 'Black Friday: halber Preis für deinen ersten Monat Englisch', pre: 'Live-Unterricht mit Lehrkraft ab Montag, 7. Dezember. Bis {end}.',
+ de: { lastSubject: "Letzter Tag: halber Preis für deinen ersten Monat", lastLine: "Der Black Friday endet heute Nacht, {end}, um 23:59 Uhr (Pariser Zeit).", lastHeading: "Letzter Tag des Black Friday", lastBell: "Letzter Tag: halber Preis für deinen ersten Monat",
+   subject: 'Black Friday: halber Preis für deinen ersten Monat Englisch', pre: 'Live-Unterricht mit Lehrkraft ab Montag, 7. Dezember. Bis {end}.',
    heading: 'Black Friday für deinen Englischkurs', hi: 'Hallo {n},', hiNo: 'Hallo,',
    beg: 'Unsere kleine Anfängergruppe (A1 und A2) startet am Montag, 7. Dezember, live mit Lehrkraft, und wir hätten dich gern dabei. Zum Black Friday kostet dein erster Monat die Hälfte.',
    int: 'Unser Englisch-Intensivkurs (ab B1) startet am Montag, 7. Dezember: fünf Live-Stunden pro Woche mit Lehrkraft, in einer kleinen Gruppe. Zum Black Friday kostet dein erster Monat die Hälfte.',
@@ -448,7 +452,8 @@ const BF_TX = {
    rule: 'Deine Karte wird jetzt gespeichert und am ersten Unterrichtstag belastet. Startet die Gruppe nicht, wird nichts abgebucht.', button: 'Angebot sichern',
    note: 'Du bekommst diese E-Mail, weil du ein Alimun-Konto zum Englischlernen hast.',
    bellT: 'Black Friday: halber Preis für deinen ersten Monat', bellB: 'Englisch live mit Lehrkraft ab Montag, 7. Dezember. Bis {end}.' },
- pt: { subject: 'Black Friday: metade do preço no teu primeiro mês de aulas de inglês', pre: 'Aulas ao vivo com professor a partir de segunda-feira, 7 de dezembro. Até {end}.',
+ pt: { lastSubject: "Último dia: metade do preço no teu primeiro mês", lastLine: "A Black Friday termina esta noite, {end}, às 23:59 (hora de Paris).", lastHeading: "Último dia da Black Friday", lastBell: "Último dia: metade do preço no teu primeiro mês",
+   subject: 'Black Friday: metade do preço no teu primeiro mês de aulas de inglês', pre: 'Aulas ao vivo com professor a partir de segunda-feira, 7 de dezembro. Até {end}.',
    heading: 'Black Friday nas tuas aulas de inglês', hi: 'Olá {n},', hiNo: 'Olá,',
    beg: 'O nosso pequeno grupo de principiantes (A1 e A2) começa na segunda-feira, 7 de dezembro, ao vivo com professor, e gostávamos de te ter connosco. Na Black Friday, o teu primeiro mês custa metade.',
    int: 'O nosso curso intensivo de inglês (B1 ou mais) começa na segunda-feira, 7 de dezembro: cinco aulas ao vivo por semana com professor, em grupo pequeno. Na Black Friday, o teu primeiro mês custa metade.',
@@ -461,7 +466,7 @@ const BF_TX = {
 BF_TX.ma = BF_TX.fr;
 const BF_LINK = { beg: '/app#/settings/plans/launch', int: '/app#/settings/plans/pick/intensive_en/month' };
 function fill(s, v) { return String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)); }
-function buildBf(r, ctx) {
+function buildBf(r, ctx, last) {
   const lang = BF_TX[r.ui_lang] ? r.ui_lang : 'en', x = BF_TX[lang], tz = zoneOf(r.timezone);
   const kind = /^(B1|B2|C1|C2)$/.test(String(r.level || '').slice(0, 2).toUpperCase()) && ctx.intensive ? 'int' : 'beg';
   const wk = firstWeek(kind === 'int' ? ctx.intensive : ctx.pack);
@@ -473,16 +478,16 @@ function buildBf(r, ctx) {
   const name = firstName(String(r.name || '').toLowerCase());
   const facts = [[x.classes, fill(x.at, { d: kind === 'int' ? x.mf : days, t: time })], [x.starts, fmt(wk[0], tz, lang, { weekday: 'long', day: 'numeric', month: 'long' })], [x.length, x.weeks]];
   const href = (ctx.clickUrl && ctx.clickUrl(r.user_id)) || (mail.SITE + BF_LINK[kind]);
-  const blocks = [{ p: mail.esc(name ? fill(x.hi, { n: name }) : x.hiNo) }, { p: mail.esc(x[kind]) }, { facts },
+  const blocks = [{ p: mail.esc(name ? fill(x.hi, { n: name }) : x.hiNo) }].concat(last ? [{ p: '<b>' + mail.esc(fill(x.lastLine, { end })) + '</b>' }] : [], [{ p: mail.esc(x[kind]) }, { facts },
     { p: `<span style="font-size:14px">${mail.esc(x.zone)}</span>` },
-    { offer: { headline: x.offH, now: x.offNow, ends: fill(x.offEnds, { end }) } }, { p: mail.esc(x.rule) }, { button: { label: x.button, href } }];
+    { offer: { headline: x.offH, now: x.offNow, ends: fill(x.offEnds, { end }) } }, { p: mail.esc(x.rule) }, { button: { label: x.button, href } }]);
   const unsub = ctx.unsub ? mail.unsubscribeUrl(r.user_id) : '';
-  const out = mail.renderEmail({ hero: 'class-english', preheader: fill(x.pre, { end }), heading: x.heading, blocks, note: mail.esc(x.note), unsubscribeUrl: unsub, lang });
-  return { subject: x.subject, html: out.html, text: out.text, lang, kind, unsub, link: BF_LINK[kind], bell: { title: x.bellT, body: fill(x.bellB, { end }) } };
+  const out = mail.renderEmail({ hero: 'class-english', preheader: last ? fill(x.lastLine, { end }) : fill(x.pre, { end }), heading: last ? x.lastHeading : x.heading, blocks, note: mail.esc(x.note), unsubscribeUrl: unsub, lang });
+  return { subject: last ? x.lastSubject : x.subject, html: out.html, text: out.text, lang, kind, unsub, link: BF_LINK[kind], bell: { title: last ? x.lastBell : x.bellT, body: fill(x.bellB, { end }) } };
 }
 /** Everyone who gets the Black Friday message now: [{ r, email: bool }] */
-async function bfAudience(sb, ctx) {
-  const kind = ctx.offer.code + '-bf';
+async function bfAudience(sb, ctx, last) {
+  const kind = ctx.offer.code + (last ? '-bf-last' : '-bf');
   const rooms = ctx.offer.rooms.concat(ctx.offer.deal.rooms);
   const [{ data: people, error }, { data: done }, { data: off }, { data: reserved }] = await Promise.all([
     sb.from('student_profiles').select('user_id, full_name, level, timezone, ui_lang').eq('language', 'English').in('level', LEVELS).limit(1000),
@@ -504,13 +509,14 @@ async function bfAudience(sb, ctx) {
   }
   return { kind, list };
 }
-async function bfStep(sb, ctx, opts) {
-  const d = ctx.offer.deal, now = (opts && opts.now) || Date.now(), preview = opts && opts.preview === 'bf';
-  if (!d || !d.sendAt || (!preview && (now < d.sendAt || now >= d.endsAt))) return null;
+async function bfStep(sb, ctx, opts, last) {
+  const d = ctx.offer.deal, now = (opts && opts.now) || Date.now(), preview = opts && opts.preview === (last ? 'bf-last' : 'bf');
+  const from = d && (last ? d.lastAt : d.sendAt);
+  if (!d || !from || (!preview && (now < from || now >= d.endsAt))) return null;
   const { data: ir } = d.rooms.length ? await sb.from('cohorts').select('id, product_key, starts_on, schedule_days, schedule_time, timezone')
     .in('id', d.rooms).eq('product_key', 'intensive_en').limit(1) : { data: [] };
   const bctx = Object.assign({}, ctx, { intensive: (ir || [])[0] || null });
-  const { kind, list } = await bfAudience(sb, bctx);
+  const { kind, list } = await bfAudience(sb, bctx, last);
   if (preview) return list.map((x) => ({ name: x.r.name, level: x.r.level, email: x.email, lang: BF_TX[x.r.ui_lang] ? x.r.ui_lang : 'en' }));
   if (!list.length) return { sent: 0 };
   if (list.length > 100) return { error: 'too_many_for_auto', count: list.length };
@@ -518,7 +524,7 @@ async function bfStep(sb, ctx, opts) {
   const sendCtx = Object.assign({}, bctx, { clickUrl: clickUrlFor(camp.id) });
   let ok = 0, bellOnly = 0; const failed = [];
   for (const { r, email } of list) {
-    const e = buildBf(r, sendCtx);
+    const e = buildBf(r, sendCtx, last);
     const sentOk = email ? await mail.sendEmail({ to: r.email, replyTo: 'support@alimun.com', subject: e.subject, html: e.html, text: e.text, unsubscribeUrl: e.unsub }) : false;
     await sb.from('campaign_recipients').upsert({ campaign_id: camp.id, user_id: r.user_id, emailed: !!sentOk }, { onConflict: 'campaign_id,user_id' });
     await sb.from('notifications').insert({ user_id: r.user_id, kind: 'offer', params: { launch: kind, step: e.kind }, title: e.bell.title, body: e.bell.body, link: e.link, campaign_id: camp.id });
@@ -621,6 +627,9 @@ async function steps(sb, opts) {
   }
   const bf = await bfStep(sb, ctx, { now, preview: opts && opts.preview });
   if (bf) out.bf = bf;
+  // The last-day note (owner, 30 Nov 2026: "send all three"), its own campaign so each learner gets it once
+  const bfLast = await bfStep(sb, ctx, { now, preview: opts && opts.preview }, true);
+  if (bfLast) out.bfLast = bfLast;
   return out;
 }
 

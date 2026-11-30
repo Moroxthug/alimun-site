@@ -41,6 +41,8 @@ function parseDeal(d) {
   return { name: /^[a-z0-9-]{1,40}$/.test(d.name || '') ? d.name : 'deal', endsAt: Date.parse(d.ends_at),
     // When the hourly job starts sending the deal's message (api/_lib/launch-email.js, step 'bf')
     sendAt: Number.isFinite(Date.parse(d.send_at)) ? Date.parse(d.send_at) : null,
+    // The last-day note (owner, 30 Nov 2026), sent from last_at until the deal ends
+    lastAt: Number.isFinite(Date.parse(d.last_at)) ? Date.parse(d.last_at) : null,
     rooms: Array.isArray(d.rooms) ? d.rooms.filter((x) => UUID.test(x)) : [] };
 }
 /** The deal is on now for this room and product: the launch rooms' level or open class, or one of deal.rooms' intensive */
