@@ -467,7 +467,9 @@ function buildBf(r, ctx) {
   const wk = firstWeek(kind === 'int' ? ctx.intensive : ctx.pack);
   const time = fmt(wk[0], tz, lang, { hour: '2-digit', minute: '2-digit' });
   const days = list(wk.map((d) => fmt(d, tz, lang, { weekday: 'long' })), lang);
-  const end = fmt(new Date(ctx.offer.deal.endsAt - 60000), tz, lang, { weekday: 'long', day: 'numeric', month: 'long' });
+  // The deal's last day in Paris time, the offer's own clock (owner, 30 Nov 2026): 23:59 Paris is already Tuesday in
+  // Nairobi or Asia, which showed "1 December" there
+  const end = fmt(new Date(ctx.offer.deal.endsAt - 60000), 'Europe/Paris', lang, { weekday: 'long', day: 'numeric', month: 'long' });
   const name = firstName(String(r.name || '').toLowerCase());
   const facts = [[x.classes, fill(x.at, { d: kind === 'int' ? x.mf : days, t: time })], [x.starts, fmt(wk[0], tz, lang, { weekday: 'long', day: 'numeric', month: 'long' })], [x.length, x.weeks]];
   const href = (ctx.clickUrl && ctx.clickUrl(r.user_id)) || (mail.SITE + BF_LINK[kind]);

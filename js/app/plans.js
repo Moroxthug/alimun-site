@@ -296,7 +296,7 @@
     if (bfOn()) {
       html += '<section class="card card--lime span-12" style="--i:0"><h2 class="t-h2">' + esc(t('app_bf_h')) + '</h2>' +
         '<p class="t-body" style="margin-top:8px"><b>' + esc(t('app_bf_deal')) + '</b></p>' +
-        '<p class="t-body" style="margin-top:6px">' + esc(t('app_bf_p', { date: when(new Date(Date.parse(L.offer.deal.endsAt) - 60000), { weekday: 'long', day: 'numeric', month: 'long' }) })) + '</p></section>';
+        '<p class="t-body" style="margin-top:6px">' + esc(t('app_bf_p', { date: when(new Date(Date.parse(L.offer.deal.endsAt) - 60000), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }) })) + '</p></section>';
     }
     /* The free first class, while it is still to come */
     if (L.intro && L.intro.open) {
