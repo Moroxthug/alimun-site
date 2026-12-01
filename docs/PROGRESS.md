@@ -2475,3 +2475,6 @@ The launch banner sat under the fixed header with its top cut off: its script ra
 - Owner chose to make the intensive group A2 rather than move him: cohort a8f30809 (intensive_en, 7 Dec) level B1 -> A2, his profile level A1 -> A2. His reservation is unchanged (founding monthly, EUR 109 less the Black Friday EUR 54.50, card saved, charged on 7 Dec).
 - `app_ln_upper` no longer points B1+ learners to the intensive course. The Black Friday texts that call it B1 are no longer shown (the deal ended 30 Nov).
 - Black Friday result: 24 learners messaged (23 emails), 0 clicks, 0 bell notes read, 0 new reservations.
+## 1 Dec 2026 - Security audit: P2-01 applied, Phase 9 started
+- Owner: "apply P2-01 then start Phase 9". `supabase/migrations/202611291200_audit_student_profile_guard.sql` applied to production through the Supabase connector (the live guard matched the file apart from the restored line). Verified: the guard clears `plan_given_until` when a profile is created from the browser and the trigger is attached. Only one profile has a given plan (the owner's test learner from 8 Sep, given 10 Nov), so the hole was not used.
+- Phase 9 (live attack pass and final report) started in a new session.

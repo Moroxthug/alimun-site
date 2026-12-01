@@ -16,7 +16,7 @@ Running list, one section per phase. Format and rules: `docs/audit/2026-11/PLAN.
 | P1-10 | Info | The weekly advisor job hides every "definer function executable" warning | `.github/workflows/supabase-advisors.yml:33` | Fixed in Phase 2 (P2-05) |
 | P1-11 | Info | Secret scan of the full history: nothing ever committed | whole repository | Not an issue |
 | P1-12 | Info | Headers, CORS and source exposure checked live | `vercel.json`, `api/*` | Not an issue |
-| P2-01 | High | Any new account could give itself the paid plan (`plan_given_until`) when creating its learner profile | `supabase/migrations/202611072000_ui_lang.sql` (guard redefined) | Needs owner (migration ready) |
+| P2-01 | High | Any new account could give itself the paid plan (`plan_given_until`) when creating its learner profile | `supabase/migrations/202611072000_ui_lang.sql` (guard redefined) | Fixed (applied 1 Dec 2026) |
 | P2-02 | Low | Teachers can read their learners' Stripe ids, tier and plan dates (October TEA-07) | `student_profiles` select policy and column grants | Accepted, Needs owner |
 | P2-03 | Low | Practice scores are graded in the browser; material homework turns them into a graded submission | `practice_progress` policies, `complete_material_homework` | Accepted |
 | P2-04 | Low | Admin account has no second factor; leaked-password protection is off | Supabase Auth | Needs owner |
@@ -136,11 +136,11 @@ Running list, one section per phase. Format and rules: `docs/audit/2026-11/PLAN.
 
 Read-only against production (`dgaiasmefcbrtzqwdyri`) through the Supabase connector: every table, view, policy, grant, function, trigger, bucket and publication, plus the security advisors. Locally: `supabase/tests/run-local.sh` rebuilds a database from all 95 migrations (each twice) and runs `supabase/tests/rls.sql`, now 164 checks, all passing.
 
-### P2-01 High: free paid plan for any new account (Needs owner: apply the migration)
+### P2-01 High: free paid plan for any new account (Fixed, applied 1 Dec 2026)
 - **Where.** `guard_student_profile_columns()` on `student_profiles`. On 7 Nov `202611071000_admin_given_plan.sql` added `plan_given_until` (a plan the admin gives without payment) and made the guard clear it when a profile is created from the browser. The same day `202611072000_ui_lang.sql` redefined the guard to add `ui_lang` from an older copy and lost that line. Production runs the later version.
 - **How it is exploited.** Learner profiles are created by the browser (`welcome.html`, policy `student_profiles_insert`: `user_id = auth.uid()`). Sign up, confirm the email, then instead of the normal insert send `POST /rest/v1/student_profiles` with the publishable key, the account's own token and `{"user_id": "<own id>", "full_name": "x", "language": "English", "level": "A1", "goal_track": "foundations", "plan_given_until": "2099-01-01"}`. `api/_lib/plan.js` and the SQL helpers (`can_join_waitlist`, `tutor_plan_allowance`, the class access checks in `202611121300_pricing_access.sql`) then treat the account as paying: tutor and speaking minutes (real AI cost), materials, waitlist places and class access, for as many accounts as an attacker makes. Updating an existing profile is blocked (the column is not in the client list), so only a profile's first insert is affected.
 - **Exploited?** No sign of it: one profile in production has `plan_given_until`, created 8 Sep 2026 and set by the admin on 10 Nov.
-- **Fix.** `supabase/migrations/202611291200_audit_student_profile_guard.sql` restores the line (the rest of the function is the production version unchanged). Not applied: see Owner decisions in `PLAN.md`.
+- **Fix.** `supabase/migrations/202611291200_audit_student_profile_guard.sql` restores the line (the rest of the function is the production version unchanged). Applied to production on 1 Dec 2026 on the owner's yes, through the Supabase connector, after checking that the live function still matched the migration apart from that line. Verify query: `insert_clears_plan = true`, `trigger_ok = true`; still one profile with a given plan (the 8 Sep account), so nobody used the hole.
 - **Guard.** `rls.sql`: "signup cannot give itself a plan" (fails without the migration, checked) and "give own plan" (update raises). The RLS suite now runs in CI as part of the deploy gate (P2-06), so a migration that redefines a guard from an old copy fails the gate.
 
 ### P2-02 Low: teachers see their learners' billing columns (Accepted, Needs owner)
