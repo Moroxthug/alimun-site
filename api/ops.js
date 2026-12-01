@@ -24,6 +24,7 @@
  *   Trial classes (step 2): POST ?action=trial-file | trial-slots | trial-schedule | trial-invite | trial-cancel | trial-decide (admin);
  *   POST ?action=trial-mine | trial-answer | trial-rate (the learner); GET ?action=trial-rate-link (signed, one tap from the email);
  *   cron-class-watch closes trial classes after their end and asks learners to rate them (trial-ratings)
+ *   POST ?action=email-send (admin) { to, subject, body, lang?, cc?, contact_message?, user? }: an email to one person, kept in sent_emails
  * Every automated action goes through api/_lib/automation.js (switch, dry run, once only, daily cap, log, pause).
  */
 const { createClient } = require('@supabase/supabase-js');
@@ -927,6 +928,46 @@ async function digestHtml(sb, ymd) {
   return { html: mail.renderEmail({ hero: 'update', lang: 'en', preheader: `${heldN} of ${classes.length} classes held, ${realStudents.length} new students`, heading: `Alimun, ${ymd}`, blocks }), held: heldN, classes: classes.length };
 }
 
+/* ---------- Emails to one person, kept (owner, 30 Nov 2026: "make sure replies to messages and email are shown in the
+   admin panel so that i do not lose context over time") ----------
+   POST ?action=email-send (admin) { to, subject, body, lang?, cc?, contact_message?, user? }: sends from Alimun (signed by
+   the Alimun team, replies to support@alimun.com, never a staff name: CLAUDE.md) and keeps it in public.sent_emails with
+   the contact message it answers and the learner's account (found by the address when not given). */
+const EMAIL_RE = /^[^@\s<>"',;]{1,64}@[^@\s<>"',;]{1,190}\.[a-z]{2,24}$/i;
+const SEND_LANGS = ['en', 'es', 'fr', 'de', 'pt', 'it', 'ar', 'zh'];
+function paragraphs(text) {
+  return String(text).replace(/\r\n?/g, '\n').split(/\n{2,}/).map((x) => x.trim()).filter(Boolean)
+    .map((x) => ({ p: mail.esc(x).replace(/\n/g, '<br>') }));
+}
+async function emailSend(req, res, sb, me, b) {
+  const to = String(b.to || '').trim().toLowerCase(), cc = b.cc ? String(b.cc).trim().toLowerCase() : null;
+  const subject = String(b.subject || '').trim().slice(0, 300), text = String(b.body || '').trim();
+  const lang = SEND_LANGS.includes(b.lang) ? b.lang : 'en';
+  if (!EMAIL_RE.test(to) || (cc && !EMAIL_RE.test(cc))) return res.status(400).json({ error: 'Check the email address.' });
+  if (!subject) return res.status(400).json({ error: 'Write a subject.' });
+  if (!text || text.length > 20000) return res.status(400).json({ error: text ? 'The message is too long.' : 'Write the message.' });
+  let contactId = UUID.test(String(b.contact_message || '')) ? b.contact_message : null, userId = UUID.test(String(b.user || '')) ? b.user : null;
+  if (contactId) {
+    const { data: cm } = await sb.from('contact_messages').select('id, email').eq('id', contactId).maybeSingle();
+    if (!cm) contactId = null;
+  }
+  if (!userId) {
+    /* The learner's account, by the address (a few hundred accounts: one page of the auth admin list) */
+    try {
+      const { data: page } = await sb.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      const u = ((page && page.users) || []).find((x) => String(x.email || '').toLowerCase() === to);
+      if (u) userId = u.id;
+    } catch (e) { /* kept without the account */ }
+  }
+  const out = mail.renderEmail({ hero: 'default', lang, preheader: text.slice(0, 110), heading: subject, blocks: paragraphs(text) });
+  const ok = await mail.sendEmail({ to, ...(cc ? { cc } : {}), replyTo: 'support@alimun.com', subject, html: out.html, text: out.text });
+  if (!ok) return res.status(502).json({ error: 'The email was not accepted' + (mail.sendEmail.lastError ? ' (' + mail.sendEmail.lastError + ')' : '') + '. Nothing was saved.' });
+  const { data: row, error } = await sb.from('sent_emails').insert({ to_email: to, cc, user_id: userId, contact_message_id: contactId,
+    kind: contactId ? 'reply' : 'personal', subject, body: text, lang, sent_by: me.id, provider_id: mail.sendEmail.lastId || null }).select('*').single();
+  if (error) return res.status(200).json({ sent: true, saved: false, error: 'Sent, but not saved: ' + error.message });
+  return res.status(200).json({ sent: true, saved: true, email: row });
+}
+
 /* ---------- Router ---------- */
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -1006,6 +1047,7 @@ module.exports = async function handler(req, res) {
     const me = await adminOf(req, sb);
     if (!me) return res.status(403).json({ error: 'admins only' });
     const b = body(req) || {};
+    if (action === 'email-send') return await emailSend(req, res, sb, me, b);
     if (action === 'automation-set') {
       const name = String(b.name || '');
       const { data: a } = await sb.from('automations').select('name').eq('name', name).maybeSingle();

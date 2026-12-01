@@ -64,7 +64,9 @@
       notes: [{ feedback_text: 'Very good role play with the landlord.', is_private: false, created_at: ago(6) }, { feedback_text: 'Moving flat this month, a little tired.', is_private: true, created_at: ago(2) }],
       activity: act, cards: cards, oto: [],
       tutor: { free_seconds: 330, plan_seconds: 2700, plan_granted: 3600, plan_period: new Date().toISOString().slice(0, 7), credit_seconds: 0 },
-      tutorLog: [{ seconds: -270, bucket: 'free', reason: 'use', created_at: ago(2) }, { seconds: -900, bucket: 'plan', reason: 'use', created_at: ago(3) }, { seconds: 3600, bucket: 'plan', reason: 'plan_month', note: new Date().toISOString().slice(0, 7), created_at: ago(20) }, { seconds: 600, bucket: 'free', reason: 'free_grant', created_at: ago(21) }] };
+      tutorLog: [{ seconds: -270, bucket: 'free', reason: 'use', created_at: ago(2) }, { seconds: -900, bucket: 'plan', reason: 'use', created_at: ago(3) }, { seconds: 3600, bucket: 'plan', reason: 'plan_month', note: new Date().toISOString().slice(0, 7), created_at: ago(20) }, { seconds: 600, bucket: 'free', reason: 'free_grant', created_at: ago(21) }],
+      sent: [{ id: 'm1', created_at: ago(5), to_email: EMAILS[s.user_id] || 'lukas@example.com', kind: 'personal', subject: 'Your first week of classes', lang: 'en', body: 'Hello Lukas,\n\nThank you for joining the class. Here are two speaking exercises for this week in your dashboard, under Practice.\n\nSee you on Tuesday.' }],
+      campaignMails: [{ created_at: ago(9), emailed: true, clicked_at: ago(8), campaigns: { subject: 'Black Friday: half price on your first month of English classes' } }, { created_at: ago(14), emailed: true, clicked_at: null, campaigns: { subject: 'Your first English class is free' } }] };
   }
   function sampleTeachers() {
     var now = Date.now(), ago = function (d) { return new Date(now - d * DAY).toISOString(); };
@@ -196,7 +198,8 @@
     }).join('') + '</div>' : '<p class="t-body" style="margin-top:8px">No notes yet.</p>') + '</section>';
     html += tutorCard(p.id, f);
     if (window.AlimunAdminActivity && p.user_id) html += window.AlimunAdminActivity.timelineCard(A, p.user_id, 6);
-    html += mailForm(p.id, 'span-12', 7);
+    html += emailsCard(f);
+    html += studentMailForm(p, 7);
     return html + sampleLine() + '</div>';
   }
   /* Tutor time (docs/AI_TUTOR_PLAN.md, part 1): the stored balance, its latest changes, and adding or removing minutes
@@ -239,6 +242,41 @@
     }, function (e) { btn.disabled = false; say('[data-msg="tgrant"]', 'That did not work: ' + ((e && e.message) || 'please try again') + '.', true); });
   }
   function row(big, small) { return '<div class="tt-row ad-kv"><span class="tt-row__time">' + esc(big) + '</span><span><small>' + esc(small) + '</small></span></div>'; }
+  /* Emails to this learner (owner, 30 Nov 2026: "make sure replies to messages and email are shown in the admin panel so
+     that i do not lose context over time"): the personal emails and replies Alimun sent (public.sent_emails, with the
+     full text) and the campaign emails they got, with when they clicked, newest first */
+  function withEmails(s) {
+    return function (f) {
+      var email = EMAILS[s.user_id] || '';
+      return Promise.all([
+        s.user_id || email ? window.AlimunData.adminSentEmails({ user: s.user_id, email: email }).catch(function () { return null; }) : Promise.resolve([]),
+        s.user_id ? window.AlimunData.adminCampaignEmails(s.user_id).catch(function () { return null; }) : Promise.resolve([])
+      ]).then(function (x) { f.sent = x[0]; f.campaignMails = x[1]; return f; });
+    };
+  }
+  function emailsCard(f) {
+    var items = [];
+    (f.sent || []).forEach(function (m) { items.push({ at: m.created_at, html: '<article class="ct-mail"><p class="t-small">' + esc(fmtDay(m.created_at) + ' · ' + (m.kind === 'reply' ? 'Reply to their message' : 'Email from Alimun') + ' · ' + m.to_email) + '</p><h3 class="t-h3" dir="auto">' + esc(m.subject) + '</h3><p class="t-body ct-mail__body" dir="auto">' + esc(m.body) + '</p></article>' }); });
+    (f.campaignMails || []).forEach(function (c) {
+      var cp = c.campaigns || {};
+      items.push({ at: c.created_at, html: '<div class="tt-row tt-row--plain"><span><b dir="auto">' + esc(cp.subject || cp.heading || 'Campaign') + '</b><small>' + esc('Campaign · ' + fmtDay(c.created_at) + (c.emailed ? '' : ' · dashboard note only') + (c.clicked_at ? ' · clicked ' + fmtDay(c.clicked_at) : ' · not clicked')) + '</small></span></div>' });
+    });
+    items.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    var failed = f.sent === null || f.campaignMails === null;
+    return '<section class="card span-12" style="--i:6" aria-labelledby="h-mails" data-mails><div class="panel-h"><h2 class="t-h2" id="h-mails">Emails</h2><span class="t-small">' +
+      esc(A.plural((f.sent || []).length, 'personal email', 'personal emails') + ' and ' + A.plural((f.campaignMails || []).length, 'campaign email', 'campaign emails') + '. Replies they write back arrive at support@alimun.com.') + '</span></div>' +
+      (failed ? '<p class="t-small st-msg is-bad">Some emails could not be loaded.</p>' : '') +
+      (items.length ? '<div class="ct-thread">' + items.map(function (x) { return x.html; }).join('') + '</div>' : '<p class="t-body" style="margin-top:6px">No email sent to them yet.</p>') + '</section>';
+  }
+  function fmtDay(at) { return A.fmt(at, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+  function studentMailForm(p, i) {
+    var email = EMAILS[p.user_id] || '', lang = p.ui_lang === 'ma' ? 'fr' : (['en', 'es', 'fr', 'de', 'pt', 'it', 'ar', 'zh'].indexOf(p.ui_lang) > -1 ? p.ui_lang : 'en');
+    if (!email) return mailForm(p.id, 'span-12', i);
+    return '<form class="card span-12 st-form" style="--i:' + i + ';max-width:none;margin-top:0" data-mail="' + esc(p.id) + '" data-mail-to="' + esc(email) + '" data-mail-user="' + esc(p.user_id || '') + '" data-mail-lang="' + esc(lang) + '"><h2 class="t-h2">Write to them</h2>' +
+      field('Subject', '<input class="st-in" name="subject" maxlength="300" required>') +
+      field('Message', '<textarea class="st-in tc-ta" name="body" rows="6" maxlength="20000" required dir="auto"></textarea>', 'Sent from Alimun to ' + email + ', signed "The Alimun team"; replies come back to support@alimun.com. It is kept under Emails above.') +
+      '<div class="btn-row"><button class="btn btn--ghost btn--sm" type="submit">Send</button></div><p class="t-small st-msg" data-msg="mail" aria-live="polite"></p></form>';
+  }
   function mailForm(id, span, i) {
     return '<form class="card ' + span + ' st-form" style="--i:' + i + ';max-width:none;margin-top:0" data-mail="' + esc(id) + '"><h2 class="t-h2">Write to them</h2>' +
       field('Subject', '<input class="st-in" name="subject" maxlength="200" required>') + field('Message', '<textarea class="st-in tc-ta" name="body" rows="5" maxlength="10000" required dir="auto"></textarea>', 'Sent from Alimun’s address to their sign-in email.') +
@@ -267,6 +305,15 @@
     if (!subject || !body) { say('[data-msg="mail"]', 'Write a subject and a message.', true); return; }
     if (!real()) { say('[data-msg="mail"]', 'Sample: nothing was sent.'); return; }
     var btn = form.querySelector('[type="submit"]'); btn.disabled = true;
+    var to = form.getAttribute('data-mail-to');
+    if (to) {
+      window.AlimunData.adminEmailSend({ to: to, user: form.getAttribute('data-mail-user') || undefined, lang: form.getAttribute('data-mail-lang') || 'en', subject: subject, body: body }).then(function (r) {
+        btn.disabled = false; form.reset();
+        if (r && r.email && FILE) { FILE.sent = [r.email].concat(FILE.sent || []); var c = root.querySelector('[data-mails]'); if (c) c.outerHTML = emailsCard(FILE); }
+        say('[data-msg="mail"]', r && r.saved === false ? (r.error || 'Sent, but not kept.') : 'Sent, and kept under Emails.');
+      }, function (e) { btn.disabled = false; say('[data-msg="mail"]', 'Not sent: ' + ((e && e.body && e.body.error) || (e && e.message) || 'please try again') + '.', true); });
+      return;
+    }
     window.AlimunData.adminEmail(form.getAttribute('data-mail'), subject, body).then(function () { btn.disabled = false; form.reset(); say('[data-msg="mail"]', 'Sent.'); },
       function (e) { btn.disabled = false; say('[data-msg="mail"]', 'Not sent: ' + (e && e.message || 'please try again') + '.', true); });
   }
@@ -737,7 +784,7 @@
         else if (p0) go = loadStudents().then(function () {
           var s = ST.students.filter(function (x) { return x.id === p0; })[0];
           if (!s) return { html: back('#/students', 'Students') + '<div class="card"><p class="t-body">This student could not be found.</p></div>' };
-          return (real() ? window.AlimunData.adminStudentFile(s.id) : Promise.resolve(sampleStudentFile(s))).then(function (f) { FILE = f; return { html: studentFileView(s, f), title: s.full_name }; });
+          return (real() ? window.AlimunData.adminStudentFile(s.id).then(withEmails(s)) : Promise.resolve(sampleStudentFile(s))).then(function (f) { FILE = f; return { html: studentFileView(s, f), title: s.full_name }; });
         });
         else go = loadStudents().then(function () { return { html: studentsView(), title: 'Students' }; });
       } else {

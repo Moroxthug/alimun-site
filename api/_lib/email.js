@@ -289,8 +289,8 @@ async function sendEmail(opts) {
   if (!ok) await reportFailure(opts && opts.subject);
   return ok;
 }
-async function sendEmailOnce({ to, subject, html, text, replyTo, from, unsubscribeUrl }) {
-  sendEmail.lastError = '';
+async function sendEmailOnce({ to, cc, subject, html, text, replyTo, from, unsubscribeUrl }) {
+  sendEmail.lastError = ''; sendEmail.lastId = '';
   const key = process.env.RESEND_API_KEY;
   if (!key || key.includes('YOUR_RESEND_API_KEY')) { console.error('[email] RESEND_API_KEY missing'); sendEmail.lastError = 'RESEND_API_KEY missing'; return false; }
   const payload = {
@@ -301,6 +301,7 @@ async function sendEmailOnce({ to, subject, html, text, replyTo, from, unsubscri
   };
   if (text) payload.text = text;
   if (replyTo) payload.reply_to = replyTo;
+  if (cc) payload.cc = cc;
   // One-click unsubscribe (RFC 8058): mail apps show their own Unsubscribe button and POST to the link.
   if (unsubscribeUrl) payload.headers = { 'List-Unsubscribe': `<${unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
   for (let attempt = 1; attempt <= 4; attempt++) {
@@ -311,7 +312,7 @@ async function sendEmailOnce({ to, subject, html, text, replyTo, from, unsubscri
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      if (r.ok) return true;
+      if (r.ok) { try { sendEmail.lastId = String((await r.json()).id || '').slice(0, 100); } catch (e) { /* no body */ } return true; }
       const body = await r.text().catch(() => '');
       let msg = body; try { msg = JSON.parse(body).message || body; } catch (e) { /* not JSON */ }
       sendEmail.lastError = `Resend ${r.status}: ${String(msg).slice(0, 200)}`;

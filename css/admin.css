@@ -473,3 +473,15 @@ a.feed__it:hover { background: #f7f6f2; margin: 0 -20px; padding-left: 20px; pad
 .ad-probs > div { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line-2); }
 .ad-probs > div:first-child { border-top: 0; }
 .ad-probs__key { overflow-wrap: anywhere; }
+
+/* Contact messages: the emails sent under each message, and the reply form (owner, 30 Nov 2026) */
+.ct-thread { display: grid; gap: 10px; margin-top: 12px; }
+.ct-mail { padding: 14px 16px; border-radius: 12px; background: #f6f5f1; box-shadow: inset 3px 0 0 var(--forest); }
+.ct-mail .t-h3 { margin: 4px 0 6px; }
+.ct-mail__body { white-space: pre-wrap; margin: 0; }
+.ct-form { display: grid; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ct-form__row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+.ct-form textarea { min-height: 200px; resize: vertical; font: inherit; line-height: 1.5; }
+.ct-form .st-msg:empty { display: none; }
+.ct-other { margin-top: 10px; }
+@media (max-width: 699px) { .ct-form__row { grid-template-columns: minmax(0, 1fr); } }
