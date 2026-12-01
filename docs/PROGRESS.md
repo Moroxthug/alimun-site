@@ -2467,3 +2467,11 @@ The launch banner sat under the fixed header with its top cut off: its script ra
 - Backfilled the 12 emails sent by hand from 18 to 30 Nov (exact times from the provider's ids; the unsent reply to the mother of a C1 learner left out).
 - Not covered: replies people write back go to support@alimun.com and are not in Alimun (would need inbound email).
 - Checked: `node --check`, unit tests 296/296, `npm run build`, layout test 88 passed, Contact messages and a learner file looked at at 1600 and 375 px with sample data (reply sent in the sample, shown under the message).
+
+## 29 Nov - 1 Dec 2026 - Denys in the B1 intensive course (owner: "he is a2 not b1 ... fix it")
+
+- Cause: on 23 Nov a session invited Denys Rapiy (A2, the one learner at the free class) to reserve the B1 intensive course, and checkout never compared levels.
+- Checkout now refuses rooms from B1 up to learners below that level or with no level (`levelProblem` in api/_lib/rooms.js, used by the quote and by moving a reservation into a room; message `app_pay_level` in nine languages; unit test). Live.
+- Owner chose to make the intensive group A2 rather than move him: cohort a8f30809 (intensive_en, 7 Dec) level B1 -> A2, his profile level A1 -> A2. His reservation is unchanged (founding monthly, EUR 109 less the Black Friday EUR 54.50, card saved, charged on 7 Dec).
+- `app_ln_upper` no longer points B1+ learners to the intensive course. The Black Friday texts that call it B1 are no longer shown (the deal ended 30 Nov).
+- Black Friday result: 24 learners messaged (23 emails), 0 clicks, 0 bell notes read, 0 new reservations.
