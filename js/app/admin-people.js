@@ -66,6 +66,7 @@
       tutor: { free_seconds: 330, plan_seconds: 2700, plan_granted: 3600, plan_period: new Date().toISOString().slice(0, 7), credit_seconds: 0 },
       tutorLog: [{ seconds: -270, bucket: 'free', reason: 'use', created_at: ago(2) }, { seconds: -900, bucket: 'plan', reason: 'use', created_at: ago(3) }, { seconds: 3600, bucket: 'plan', reason: 'plan_month', note: new Date().toISOString().slice(0, 7), created_at: ago(20) }, { seconds: 600, bucket: 'free', reason: 'free_grant', created_at: ago(21) }],
       sent: [{ id: 'm1', created_at: ago(5), to_email: EMAILS[s.user_id] || 'lukas@example.com', kind: 'personal', subject: 'Your first week of classes', lang: 'en', body: 'Hello Lukas,\n\nThank you for joining the class. Here are two speaking exercises for this week in your dashboard, under Practice.\n\nSee you on Tuesday.' }],
+      received: [{ id: 'r1', received_at: ago(4), from_email: EMAILS[s.user_id] || 'lukas@example.com', subject: 'Re: Your first week of classes', attachments: 0, body: 'Thank you, I did both exercises. See you on Tuesday!' }],
       campaignMails: [{ created_at: ago(9), emailed: true, clicked_at: ago(8), campaigns: { subject: 'Black Friday: half price on your first month of English classes' } }, { created_at: ago(14), emailed: true, clicked_at: null, campaigns: { subject: 'Your first English class is free' } }] };
   }
   function sampleTeachers() {
@@ -250,21 +251,23 @@
       var email = EMAILS[s.user_id] || '';
       return Promise.all([
         s.user_id || email ? window.AlimunData.adminSentEmails({ user: s.user_id, email: email }).catch(function () { return null; }) : Promise.resolve([]),
-        s.user_id ? window.AlimunData.adminCampaignEmails(s.user_id).catch(function () { return null; }) : Promise.resolve([])
-      ]).then(function (x) { f.sent = x[0]; f.campaignMails = x[1]; return f; });
+        s.user_id ? window.AlimunData.adminCampaignEmails(s.user_id).catch(function () { return null; }) : Promise.resolve([]),
+        s.user_id || email ? window.AlimunData.adminReceivedEmails({ user: s.user_id, email: email }).catch(function () { return null; }) : Promise.resolve([])
+      ]).then(function (x) { f.sent = x[0]; f.campaignMails = x[1]; f.received = x[2]; return f; });
     };
   }
   function emailsCard(f) {
     var items = [];
     (f.sent || []).forEach(function (m) { items.push({ at: m.created_at, html: '<article class="ct-mail"><p class="t-small">' + esc(fmtDay(m.created_at) + ' · ' + (m.kind === 'reply' ? 'Reply to their message' : 'Email from Alimun') + ' · ' + m.to_email) + '</p><h3 class="t-h3" dir="auto">' + esc(m.subject) + '</h3><p class="t-body ct-mail__body" dir="auto">' + esc(m.body) + '</p></article>' }); });
+    (f.received || []).forEach(function (m) { items.push({ at: m.received_at, html: '<article class="ct-mail ct-mail--in"><p class="t-small">' + esc(fmtDay(m.received_at) + ' · Written to Alimun by ' + m.from_email + (m.attachments ? ' · ' + A.plural(m.attachments, 'attachment', 'attachments') : '')) + '</p><h3 class="t-h3" dir="auto">' + esc(m.subject || '(no subject)') + '</h3><p class="t-body ct-mail__body" dir="auto">' + esc(m.body || '') + '</p></article>' }); });
     (f.campaignMails || []).forEach(function (c) {
       var cp = c.campaigns || {};
       items.push({ at: c.created_at, html: '<div class="tt-row tt-row--plain"><span><b dir="auto">' + esc(cp.subject || cp.heading || 'Campaign') + '</b><small>' + esc('Campaign · ' + fmtDay(c.created_at) + (c.emailed ? '' : ' · dashboard note only') + (c.clicked_at ? ' · clicked ' + fmtDay(c.clicked_at) : ' · not clicked')) + '</small></span></div>' });
     });
     items.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
-    var failed = f.sent === null || f.campaignMails === null;
+    var failed = f.sent === null || f.campaignMails === null || f.received === null;
     return '<section class="card span-12" style="--i:6" aria-labelledby="h-mails" data-mails><div class="panel-h"><h2 class="t-h2" id="h-mails">Emails</h2><span class="t-small">' +
-      esc(A.plural((f.sent || []).length, 'personal email', 'personal emails') + ' and ' + A.plural((f.campaignMails || []).length, 'campaign email', 'campaign emails') + '. Replies they write back arrive at support@alimun.com.') + '</span></div>' +
+      esc(A.plural((f.sent || []).length, 'personal email', 'personal emails') + ', ' + A.plural((f.campaignMails || []).length, 'campaign email', 'campaign emails') + ' and ' + A.plural((f.received || []).length, 'email from them', 'emails from them') + ', newest first.') + '</span></div>' +
       (failed ? '<p class="t-small st-msg is-bad">Some emails could not be loaded.</p>' : '') +
       (items.length ? '<div class="ct-thread">' + items.map(function (x) { return x.html; }).join('') + '</div>' : '<p class="t-body" style="margin-top:6px">No email sent to them yet.</p>') + '</section>';
   }

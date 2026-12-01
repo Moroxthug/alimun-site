@@ -9,7 +9,7 @@
    Signed out or ?sample=1: a sample where nothing is sent. */
 (function () {
   'use strict';
-  var A = null, root = null, ROWS = [], SENT = [], Q = '', OPEN = null, no = 0;
+  var A = null, root = null, ROWS = [], SENT = [], RECV = [], Q = '', OPEN = null, no = 0;
   var LANG = { en: 'English', es: 'Spanish', fr: 'French', ma: 'French (Morocco)', de: 'German', pt: 'Portuguese', zh: 'Chinese', ar: 'Arabic', it: 'Italian' };
   var SEND_LANG = { en: 'English', es: 'Spanish', fr: 'French', de: 'German', pt: 'Portuguese', it: 'Italian', ar: 'Arabic', zh: 'Chinese' };
   var SUBJECT = { en: 'Your message to Alimun', es: 'Tu mensaje a Alimun', fr: 'Votre message à Alimun', de: 'Deine Nachricht an Alimun', pt: 'A tua mensagem para a Alimun', it: 'Il tuo messaggio ad Alimun', ar: 'رسالتك إلى ألمون', zh: '你给 Alimun 的留言' };
@@ -27,7 +27,9 @@
         { id: 's2', created_at: new Date(n - 86400000).toISOString(), first_name: 'Omar', last_name: '', email: 'omar@example.com', phone: '+212 600 000000', message: 'Can my daughter join a trial class?', locale: 'en', page: '/contact' }
       ],
       sent: [{ id: 'm1', created_at: new Date(n - 80000000).toISOString(), to_email: 'omar@example.com', contact_message_id: 's2', kind: 'reply', subject: 'Your message to Alimun', lang: 'en',
-        body: 'Hello Omar,\n\nThank you for writing. Yes, your daughter is welcome at our next free class on Monday at 19:00 Paris time.\n\nYou can save her place from her dashboard, under Plans.' }]
+        body: 'Hello Omar,\n\nThank you for writing. Yes, your daughter is welcome at our next free class on Monday at 19:00 Paris time.\n\nYou can save her place from her dashboard, under Plans.' }],
+      recv: [{ id: 'i1', received_at: new Date(n - 70000000).toISOString(), from_email: 'omar@example.com', from_name: 'Omar', subject: 'Re: Your message to Alimun', attachments: 0,
+        body: 'Thank you! She will be there. Does she need a camera?\n\nOn 30 Nov 2026, at 02:50, Alimun <no-reply@alimun.com> wrote:\n> Hello Omar,\n> Thank you for writing.' }]
     };
   }
   /* The emails that belong under a message: those sent as its reply, and the others to the same address after it and
@@ -35,15 +37,28 @@
   function mailsOf(r) {
     var mine = ROWS.filter(function (x) { return low(x.email) === low(r.email); }).sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; });
     var i = mine.indexOf(r), next = mine[i + 1], first = i === 0;
-    return SENT.filter(function (m) {
+    var inWindow = function (at) { return (first || at >= r.created_at) && (!next || at < next.created_at); };
+    var out = SENT.filter(function (m) {
       if (m.contact_message_id) return m.contact_message_id === r.id;
-      if (low(m.to_email) !== low(r.email)) return false;
-      return (first || m.created_at >= r.created_at) && (!next || m.created_at < next.created_at);
-    }).sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; });
+      return low(m.to_email) === low(r.email) && inWindow(m.created_at);
+    });
+    /* What they wrote back, by the address (a reply can come from the same person without naming the message) */
+    var inc = RECV.filter(function (m) { return low(m.from_email) === low(r.email) && inWindow(m.received_at); }).map(asIn);
+    return out.concat(inc).sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; });
   }
+  function asIn(m) { return { id: m.id, dir: 'in', created_at: m.received_at, from_email: m.from_email, from_name: m.from_name, to_email: m.to_email, subject: m.subject || '(no subject)', body: m.body || '', attachments: m.attachments || 0 }; }
+  /* Their own words first; what their mail app quoted below (an earlier email) is folded */
+  var QUOTE = /^(On .+wrote:|El .+escribi[oó]:|Le .+a [ée]crit ?:|Am .+schrieb .+:|Em .+escreveu:|Il .+ha scritto:|-{2,} ?(Original|Forwarded) message|From: .+|De: .+|>)/m;
+  function splitQuote(text) { var m = QUOTE.exec(text); return m && m.index > 0 ? [text.slice(0, m.index).trim(), text.slice(m.index).trim()] : [text, '']; }
   function mailHtml(m) {
-    var head = when(m.created_at) + ' · ' + (m.kind === 'reply' ? 'Reply' : 'Email') + ' from Alimun to ' + m.to_email + (m.cc ? ', copy to ' + m.cc : '');
-    return '<article class="ct-mail"><p class="t-small">' + esc(head) + '</p><h3 class="t-h3" dir="auto">' + esc(m.subject) + '</h3>' +
+    if (m.dir === 'in') {
+      var parts = splitQuote(m.body), head = when(m.created_at) + ' · Written to Alimun by ' + (m.from_name ? m.from_name + ', ' : '') + m.from_email + (m.attachments ? ' · ' + A.plural(m.attachments, 'attachment', 'attachments') + ' (open them in the inbox)' : '');
+      return '<article class="ct-mail ct-mail--in"><p class="t-small">' + esc(head) + '</p><h3 class="t-h3" dir="auto">' + esc(m.subject) + '</h3>' +
+        '<p class="t-body ct-mail__body" dir="auto">' + esc(parts[0] || '(empty message)') + '</p>' +
+        (parts[1] ? '<details class="ad-details ct-quote"><summary>The earlier email they quoted</summary><p class="t-small ct-mail__body" dir="auto">' + esc(parts[1]) + '</p></details>' : '') + '</article>';
+    }
+    var head2 = when(m.created_at) + ' · ' + (m.kind === 'reply' ? 'Reply' : 'Email') + ' from Alimun to ' + m.to_email + (m.cc ? ', copy to ' + m.cc : '');
+    return '<article class="ct-mail"><p class="t-small">' + esc(head2) + '</p><h3 class="t-h3" dir="auto">' + esc(m.subject) + '</h3>' +
       '<p class="t-body ct-mail__body" dir="auto">' + esc(m.body) + '</p></article>';
   }
   function form(r) {
@@ -62,15 +77,16 @@
   function card(r, i) {
     var name = ((r.first_name || '') + ' ' + (r.last_name || '')).trim();
     var meta = [r.email, r.phone, LANG[r.locale] || r.locale, r.page].filter(Boolean).join(' · ');
-    var mails = mailsOf(r);
-    var state = mails.length ? A.plural(mails.length, 'email sent', 'emails sent') + ', last on ' + when(mails[mails.length - 1].created_at) : 'Not answered yet';
+    var mails = mailsOf(r), sent = mails.filter(function (m) { return m.dir !== 'in'; }), last = mails[mails.length - 1];
+    var waiting = !sent.length || (last && last.dir === 'in');
+    var state = !sent.length ? 'Not answered yet' : last.dir === 'in' ? 'They wrote back on ' + when(last.created_at) + ', not answered yet' : A.plural(sent.length, 'email sent', 'emails sent') + ', last on ' + when(last.created_at);
     var canReply = EMAIL_RE.test(r.email || '');
     return '<section class="card span-12 ct-card" style="--i:' + Math.min(i, 8) + '" data-ct="' + esc(r.id) + '"><div class="panel-h"><h2 class="t-h3" dir="auto">' + esc(name || r.email) + '</h2>' +
-      '<span class="t-small"><span class="dot' + (mails.length ? '' : ' dot--warn') + '"></span>' + esc(state) + '</span></div>' +
+      '<span class="t-small"><span class="dot' + (waiting ? ' dot--warn' : '') + '"></span>' + esc(state) + '</span></div>' +
       '<p class="t-small">' + esc(when(r.created_at)) + '</p><p class="t-small" dir="auto">' + esc(meta) + '</p>' +
       '<p class="t-body" dir="auto" style="white-space:pre-wrap;margin:10px 0">' + esc(r.message) + '</p>' +
       (mails.length ? '<div class="ct-thread">' + mails.map(mailHtml).join('') + '</div>' : '') +
-      (canReply ? (OPEN === r.id ? form(r) : '<div class="btn-row" style="margin-top:12px"><button class="btn btn--primary btn--sm" type="button" data-ct-reply="' + esc(r.id) + '">' + (mails.length ? 'Write again' : 'Reply') + '</button></div>') : '') +
+      (canReply ? (OPEN === r.id ? form(r) : '<div class="btn-row" style="margin-top:12px"><button class="btn btn--primary btn--sm" type="button" data-ct-reply="' + esc(r.id) + '">' + (sent.length && !waiting ? 'Write again' : 'Reply') + '</button></div>') : '') +
       '</section>';
   }
   function list() {
@@ -85,21 +101,21 @@
   /* Emails sent to people who never used the contact form (personal emails), so nothing sent is out of sight */
   function others() {
     var known = {}; ROWS.forEach(function (r) { known[low(r.email)] = 1; });
-    var rest = SENT.filter(function (m) { return !m.contact_message_id && !known[low(m.to_email)]; });
+    var rest = SENT.filter(function (m) { return !m.contact_message_id && !known[low(m.to_email)]; }).concat(RECV.filter(function (m) { return !known[low(m.from_email)]; }).map(asIn));
     if (!rest.length) return '';
     var by = {};
-    rest.forEach(function (m) { (by[low(m.to_email)] = by[low(m.to_email)] || []).push(m); });
-    return '<section class="card span-12"><div class="panel-h"><h2 class="t-h2">Other emails from Alimun</h2><span class="t-small">To people who did not use the contact form</span></div>' +
+    rest.forEach(function (m) { var k = low(m.dir === 'in' ? m.from_email : m.to_email); (by[k] = by[k] || []).push(m); });
+    return '<section class="card span-12"><div class="panel-h"><h2 class="t-h2">Other emails</h2><span class="t-small">With people who did not use the contact form, both ways</span></div>' +
       Object.keys(by).map(function (k) {
         var ms = by[k].sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; });
         return '<details class="ad-details ct-other"><summary>' + esc(k + ' · ' + A.plural(ms.length, 'email', 'emails') + ', last ' + when(ms[ms.length - 1].created_at)) + '</summary><div class="ct-thread">' + ms.map(mailHtml).join('') + '</div></details>';
       }).join('') + '</section>';
   }
   function view() {
-    var answered = ROWS.filter(function (r) { return mailsOf(r).length; }).length;
+    var answered = ROWS.filter(function (r) { return mailsOf(r).some(function (m) { return m.dir !== 'in'; }); }).length;
     return '<div class="grid rise"><section class="card span-12" style="--i:0"><label class="t-small" for="ct-q">Search by name, email, or words in the message or the replies</label>' +
       '<input id="ct-q" class="st-in" type="search" value="' + esc(Q) + '" autocomplete="off"><p class="t-small" style="margin-top:8px">' +
-      esc(A.num(ROWS.length) + ' saved, newest first; ' + A.num(answered) + ' answered from here. Replies people write back arrive at support@alimun.com. Messages are saved from 17 Nov 2026.') + '</p></section>' +
+      esc(A.num(ROWS.length) + ' saved, newest first; ' + A.num(answered) + ' answered from here. What people write to support@ and info@ appears in each conversation once the inbox forwarding is set up. Messages are saved from 17 Nov 2026.') + '</p></section>' +
       '<div data-ct-list class="span-12" style="display:contents">' + list() + '</div>' + others() + (real() ? '' : '<p class="t-tiny span-12">This is sample data; nothing is sent.</p>') + '</div>';
   }
   function redraw() { var l = root.querySelector('[data-ct-list]'); if (l) l.innerHTML = list(); else root.innerHTML = view(); }
@@ -121,10 +137,11 @@
   function mount(v, parts, helpers) {
     var my = ++no;
     A = helpers; root = v; root.innerHTML = loading();
-    var get = real() ? Promise.all([window.AlimunData.adminContactMessages(), window.AlimunData.adminSentEmails().catch(function () { return []; })]).then(function (x) { return { rows: x[0], sent: x[1] }; }) : Promise.resolve(sample());
+    var get = real() ? Promise.all([window.AlimunData.adminContactMessages(), window.AlimunData.adminSentEmails().catch(function () { return []; }), window.AlimunData.adminReceivedEmails().catch(function () { return []; })])
+      .then(function (x) { return { rows: x[0], sent: x[1], recv: x[2] }; }) : Promise.resolve(sample());
     return get.then(function (d) {
       if (my !== no) return { stale: true };
-      ROWS = d.rows || []; SENT = d.sent || []; root.innerHTML = view();
+      ROWS = d.rows || []; SENT = d.sent || []; RECV = d.recv || []; root.innerHTML = view();
       var box = root.querySelector('#ct-q');
       box.addEventListener('input', function () { Q = box.value; redraw(); });
       if (!root.__ct) {

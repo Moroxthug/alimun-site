@@ -485,3 +485,6 @@ a.feed__it:hover { background: #f7f6f2; margin: 0 -20px; padding-left: 20px; pad
 .ct-form .st-msg:empty { display: none; }
 .ct-other { margin-top: 10px; }
 @media (max-width: 699px) { .ct-form__row { grid-template-columns: minmax(0, 1fr); } }
+.ct-mail--in { background: #fff; box-shadow: inset 3px 0 0 var(--lime), 0 0 0 1px var(--line); }
+.ct-quote { margin-top: 8px; }
+.ct-quote .ct-mail__body { margin-top: 6px; }
