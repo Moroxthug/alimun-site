@@ -7,10 +7,12 @@
 // 25 since 25 Nov 2026 (deploy gate): api/help.js (Help and Support, 16 Nov), api/account.js (deleting one's own
 // account, 17 Nov) and api/onboarding.js (teacher onboarding, 19 Nov) are separate features; the check had been
 // failing since 16 Nov because the number was not raised with them.
+// 26 since 1 Dec 2026: api/webhooks/resend.js (incoming emails, docs/PROGRESS.md 1 Dec) is separate because Resend
+// signs the raw request body, which a shared JSON handler cannot check.
 const fs = require('fs');
 const path = require('path');
 
-const MAX = Number(process.env.MAX_FUNCTIONS || 25);
+const MAX = Number(process.env.MAX_FUNCTIONS || 26);
 const apiDir = path.resolve(__dirname, '..', '..', 'api');
 
 function walk(dir, out = []) {
