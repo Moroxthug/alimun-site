@@ -55,7 +55,7 @@ test('launch email: only the ticked learners, English learners, each once', asyn
   const ROOM = { starts_on: '2026-11-16', schedule_time: '19:00:00', timezone: 'Europe/Paris', min_learners: 8 };
   const profiles = [
     { user_id: 'a1', full_name: 'Ana', level: 'A1', timezone: 'Europe/Paris', ui_lang: 'fr', language: 'English' },
-    { user_id: 'b2', full_name: 'Bo', level: 'B2', timezone: 'Europe/Istanbul', ui_lang: null, language: 'English' },
+    { user_id: 'a2', full_name: 'Bo', level: 'A2', timezone: 'Europe/Istanbul', ui_lang: null, language: 'English' },
     { user_id: 'c1', full_name: 'Cy', level: 'C1', timezone: 'Europe/Paris', ui_lang: null, language: 'English' },
     { user_id: 'c2', full_name: 'Cu', level: 'C1', timezone: 'Europe/Paris', ui_lang: null, language: 'English' },
     { user_id: 'de', full_name: 'Di', level: 'A1', timezone: 'Europe/Berlin', ui_lang: 'de', language: 'German' },
@@ -85,7 +85,7 @@ test('launch email: only the ticked learners, English learners, each once', asyn
   };
   try {
     const p = await LM.run(sb, 'preview', {});
-    assert.deepStrictEqual(p.people.map((x) => x.id).sort(), ['a1', 'b2', 'c1'], 'English learners only; the excluded account and the one who unsubscribed left out');
+    assert.deepStrictEqual(p.people.map((x) => x.id).sort(), ['a1', 'a2'], 'English learners at A1 and A2 only; C1, the excluded account and the one who unsubscribed left out');
     assert.strictEqual((await LM.run(sb, 'send', { only: [], confirm: 0 })).error, 'nobody_chosen');
     assert.strictEqual((await LM.run(sb, 'send', { only: ['a1', 'de'], confirm: 2 })).error, 'count_changed', 'a German learner cannot be slipped in');
     const r = await LM.run(sb, 'send', { only: ['a1'], confirm: 1 });
@@ -96,7 +96,7 @@ test('launch email: only the ticked learners, English learners, each once', asyn
     assert.strictEqual(notes[0].campaign_id, 'camp1');
     assert.strictEqual(camps[0].emailed, 1);
     assert.ok(/action=click&amp;c=camp1&amp;u=a1/.test(bodies[0]) || !mail.linkSig('x'), 'the button is a personal click link (when the signing key is set)');
-    assert.deepStrictEqual((await LM.run(sb, 'preview', {})).people.map((x) => x.id).sort(), ['b2', 'c1'], 'nobody gets it twice');
+    assert.deepStrictEqual((await LM.run(sb, 'preview', {})).people.map((x) => x.id).sort(), ['a2'], 'nobody gets it twice');
   } finally { mail.sendEmail = realSend; }
 });
 

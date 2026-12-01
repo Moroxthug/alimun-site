@@ -34,10 +34,11 @@
   }
   function pack() { return (L.rooms || []).filter(function (r) { return /^level_/.test(r.product_key); })[0] || null; }
   function intensive() { return (L.dealRooms || []).filter(function (r) { return /^intensive_/.test(r.product_key); })[0] || null; }
-  /* Who sees it: sign-ups open, nothing reserved yet, and a class that suits the level */
+  /* Who sees it: sign-ups open, nothing reserved yet, and a class that suits the level. A1 and A2 only (owner, 1 Dec
+     2026: "send offers only to A1 and A2 learners for now"): the open rooms are A1 and A2, B1 and above cannot book them */
   function wanted(l) {
     if (!(l && l.offer && l.offer.active) || (l.mine || []).length) return false;
-    return true;
+    return !upper();
   }
 
   function classLine() {

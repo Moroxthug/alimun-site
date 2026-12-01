@@ -19,6 +19,9 @@ const { isTestAccount } = require('./test-accounts.js');
 
 const LINK = 'https://alimun.com/app#/settings/plans/launch';
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+/* Offers go to A1 and A2 learners only (owner, 1 Dec 2026: "send offers only to A1 and A2 learners for now"): the open
+   rooms are A1 and A2, and a B1 learner who got the A2 intensive offer could not book it */
+const OFFER_LEVELS = ['A1', 'A2'];
 /* notifications.params.launch = the offer's code: who has been sent this launch's email (a new launch, with a new code,
    goes to everyone again; 18 Nov 2026 the second launch, code launch-en-2) */
 const LOCALE = { en: 'en-GB', fr: 'fr-FR', ma: 'fr-FR', es: 'es-ES', de: 'de-DE' };
@@ -157,9 +160,9 @@ async function context(sb) {
 /** English learners (not staff), not sent yet */
 async function recipients(sb, exclude, kind) {
   const skip = new Set(exclude || []);
-  // English learners at A1, A2, B1 and B2 only (owner, 12 Nov 2026: "only a1 and a2 english for now, also b2 b1 english")
+  // English learners at A1 and A2 only (owner, 1 Dec 2026; was A1 to B2 from 12 Nov)
   const { data: people, error } = await sb.from('student_profiles').select('user_id, full_name, level, timezone, ui_lang, language').eq('language', 'English')
-    .in('level', LEVELS).limit(500);
+    .in('level', OFFER_LEVELS).limit(500);
   if (error) throw new Error('recipients: ' + error.message);
   const { data: sent } = await sb.from('notifications').select('user_id').eq('kind', 'offer').eq('params->>launch', kind);
   const done = new Set((sent || []).map((x) => x.user_id));
@@ -490,7 +493,7 @@ async function bfAudience(sb, ctx, last) {
   const kind = ctx.offer.code + (last ? '-bf-last' : '-bf');
   const rooms = ctx.offer.rooms.concat(ctx.offer.deal.rooms);
   const [{ data: people, error }, { data: done }, { data: off }, { data: reserved }] = await Promise.all([
-    sb.from('student_profiles').select('user_id, full_name, level, timezone, ui_lang').eq('language', 'English').in('level', LEVELS).limit(1000),
+    sb.from('student_profiles').select('user_id, full_name, level, timezone, ui_lang').eq('language', 'English').in('level', OFFER_LEVELS).limit(1000),
     sb.from('notifications').select('user_id').eq('kind', 'offer').eq('params->>launch', kind),
     sb.from('marketing_consent_current').select('user_id').eq('granted', false).eq('source', 'unsubscribe'),
     sb.from('entitlements').select('user_id').in('cohort_id', rooms).in('status', ['pending_room', 'active', 'paused'])
@@ -577,7 +580,7 @@ async function stepAudience(sb, ctx, which) {
     sb.from('marketing_consent_current').select('user_id').eq('granted', false).eq('source', 'unsubscribe'),
     sb.from('entitlements').select('user_id').eq('session_id', ctx.offer.intro_session).eq('status', 'active'),
     sb.from('entitlements').select('user_id').in('cohort_id', ctx.offer.rooms).in('status', ['pending_room', 'active', 'paused']),
-    sb.from('student_profiles').select('id, user_id, full_name, level, timezone, ui_lang').in('user_id', ids)
+    sb.from('student_profiles').select('id, user_id, full_name, level, timezone, ui_lang').in('user_id', ids).in('level', OFFER_LEVELS)
   ]);
   const skip = new Set([...(done || []), ...(off || [])].map((x) => x.user_id).concat(ctx.offer.exclude || []));
   const hasPass = new Set((passes || []).map((x) => x.user_id)), hasRoom = new Set((reserved || []).map((x) => x.user_id));
@@ -633,4 +636,4 @@ async function steps(sb, opts) {
   return out;
 }
 
-module.exports = { build, buildStep, buildBf, run, steps, recipients, TX, STEP_TX, BF_TX };
+module.exports = { build, buildStep, buildBf, run, steps, recipients, TX, STEP_TX, BF_TX, OFFER_LEVELS };

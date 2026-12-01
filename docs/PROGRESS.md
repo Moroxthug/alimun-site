@@ -2498,3 +2498,7 @@ The launch banner sat under the fixed header with its top cut off: its script ra
 ### 1 Dec 2026: help request answered (B1 learner could not book)
 
 A French learner at B1 asked why no English class accepts her. Cause: the only open English rooms are A1 (beginner pack and open class) and A2 (intensive), all from 7 Dec, and the server refuses a level mismatch; no B1 room exists (4 English learners are B1). Replied in French from Alimun (dashboard conversation, bell and email, same template as the admin reply), marked answered, and put her on the notify list at B1 for intensive_en, level_en and open_en (her old entry said C1, from the level test before the scoring fix). She had also received the Black Friday offer for the A2 intensive, which she cannot book at B1: the offer emails do not check the learner's level.
+
+### 1 Dec 2026: offers to A1 and A2 learners only
+
+Owner: "send offers only to A1 and A2 learners for now". api/_lib/launch-email.js OFFER_LEVELS = A1, A2 for the launch email, its reminder/today/follow-up steps and the Black Friday steps; the dashboard corner card (js/app/launch-pop.js) is no longer shown to B1 and above. Unit test updated. B1 check: English learners at B1 are 2 real accounts (one active), at B2 3 real accounts (one has clicked and written to us); the other B1/B2 rows are the owner's own accounts. Not enough for a B1 class yet.
