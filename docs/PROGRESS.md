@@ -2502,3 +2502,7 @@ A French learner at B1 asked why no English class accepts her. Cause: the only o
 ### 1 Dec 2026: offers to A1 and A2 learners only
 
 Owner: "send offers only to A1 and A2 learners for now". api/_lib/launch-email.js OFFER_LEVELS = A1, A2 for the launch email, its reminder/today/follow-up steps and the Black Friday steps; the dashboard corner card (js/app/launch-pop.js) is no longer shown to B1 and above. Unit test updated. B1 check: English learners at B1 are 2 real accounts (one active), at B2 3 real accounts (one has clicked and written to us); the other B1/B2 rows are the owner's own accounts. Not enough for a B1 class yet.
+
+### 2 Dec 2026: B1–B2 interest emails and an A2 invitation
+
+Owner: "ok go on, send emails". Sent from Alimun (reply-to support@) in each learner's language and recorded in sent_emails (kind personal): 7 English learners at B1–B2 (3 B1, 4 B2) asked whether they would join a B1–B2 class and which days and times suit them; it opens when four say yes, price and schedule sent before anything is booked. One A2 learner invited to the English intensive (Mon–Fri 10:00 Dublin, from 7 Dec), price left to the pick page because it depends on the country band. Replies arrive at support@ in Google; they show in Admin only once Google forwards a copy to Resend.
