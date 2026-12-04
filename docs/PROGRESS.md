@@ -2506,3 +2506,7 @@ Owner: "send offers only to A1 and A2 learners for now". api/_lib/launch-email.j
 ### 2 Dec 2026: B1–B2 interest emails and an A2 invitation
 
 Owner: "ok go on, send emails". Sent from Alimun (reply-to support@) in each learner's language and recorded in sent_emails (kind personal): 7 English learners at B1–B2 (3 B1, 4 B2) asked whether they would join a B1–B2 class and which days and times suit them; it opens when four say yes, price and schedule sent before anything is booked. One A2 learner invited to the English intensive (Mon–Fri 10:00 Dublin, from 7 Dec), price left to the pick page because it depends on the country band. Replies arrive at support@ in Google; they show in Admin only once Google forwards a copy to Resend.
+
+### 4 Dec 2026: replies to two B1–B2 learners
+
+A French B1 learner said yes to the B1–B2 class by contact form (hours known end of December); replied from Alimun, recorded in sent_emails. A Portuguese learner asked by Help for B1/B2 evening classes (from 19:00 Lisbon, speaking and business English, budget EUR 50); the owner approved the reply: no B1/B2 class yet, a group forms at four, Portugal prices (open class EUR 24/month, level course EUR 64/month), his level test said C2 and he can change his level in Settings. Sent through the Help reply template (dashboard, bell, email), request answered, notify list at B2 for open_en and level_en. Demand: English B1–B2 8 learners (7 active in 10 days), German A1 11 (6 active, no German teacher approved), English A1 18 (6 active, no reservations for the 7 Dec rooms).
