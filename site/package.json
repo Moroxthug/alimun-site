@@ -8,6 +8,6 @@
     "dev": "node scripts/sync-assets.mjs && astro dev"
   },
   "dependencies": {
-    "astro": "5.18.2"
+    "astro": "7.4.13"
   }
 }
