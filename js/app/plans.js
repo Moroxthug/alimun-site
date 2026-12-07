@@ -24,8 +24,7 @@
   function P() { return A.data().profile; }
   /* Photos for the checkout page (the homepage's own) */
   var PHOTO = { group: '/images/pexels-katerina-holmes-5905749-p-1080.jpg', tutor: '/images/pexels-6599010-tool.jpg' };
-  /* The order on the page, and what each product is called and says */
-  var ORDER = ['level_en', 'intensive_en', 'level_de', 'exam_en', 'exam_de', 'open_en', 'open_de', 'app', 'help_class', 'trial'];
+  /* What each product is called and says */
   function lang(k) { return '⁨' + t(/_de$/.test(k) ? 'app_pp_lang_de' : 'app_pp_lang_en') + '⁩'; }
   function nameOf(k) {
     if (/^intensive_/.test(k)) return t('app_pp_intensive_h', { lang: lang(k) });
@@ -66,28 +65,66 @@
   }
 
   /* ---------- The page ---------- */
-  function card(k, i) {
-    var cadences = { app: ['month', 'year'], help_class: ['once'], trial: ['once'] }[k] || (/^open_/.test(k) ? ['month'] : ['month', 'upfront']);
-    var offers = cadences.map(function (c) { return { c: c, o: offer(k, c) }; }).filter(function (x) { return x.o; });
-    if (!offers.length) return '';
-    var founding = offers.filter(function (x) { return x.o.founding; })[0];
-    var pack = /^(level|exam|intensive)_/.test(k);
-    return '<section class="card span-6" style="--i:' + i + '"><h2 class="t-h2"><bdi>' + esc(nameOf(k)) + '</bdi></h2>' +
-      '<p class="t-body" style="margin-top:8px">' + esc(textOf(k)) + '</p>' +
-      (founding ? '<p class="t-small" style="margin-top:8px">' + esc(t('app_pp_founding', { price: buttonText(k, founding.c, { price: founding.o.list }) })) + '</p>' : '') +
-      (pack ? '<p class="t-small" style="margin-top:8px">' + esc(t('app_pp_room')) + '</p>' : '') +
-      '<div class="btn-row" style="margin-top:14px">' + offers.map(function (x, j) {
-        return '<button class="btn btn--' + (j ? 'ghost' : 'primary') + ' btn--sm" type="button" data-pl="choose" data-k="' + esc(k) + '" data-c="' + esc(x.c) + '">' + esc(buttonText(k, x.c, x.o)) + '</button>';
-      }).join('') + '</div></section>';
+  /* 7 Dec 2026 (owner: "improve the pricing of each tiers design both on mobile and on pc"): the classes grouped by
+     language, the learner's own first, each card with its price large, the founding note, the upfront saving and the
+     room size; the app and the one-off extras in one card of rows below. Room sizes match the rooms (cohorts) and
+     the public pricing page. */
+  var SIZE = { level: 12, intensive: 12 };
+  /* Classes in a month, as on the public pricing page (js/prices.js) */
+  var CLASSES = { level_en: 13, level_de: 13, intensive_en: 22, exam_en: 13, exam_de: 13, open_en: 4, open_de: 4 };
+  var GROUPS = { en: ['level_en', 'intensive_en', 'exam_en', 'open_en'], de: ['level_de', 'exam_de', 'open_de'] };
+  var EXTRAS = ['app', 'help_class', 'trial'];
+  function onSale(k) { return D.onSale.indexOf(k) >= 0; }
+  function factOf(k) {
+    if (/^intensive_/.test(k)) return t('app_pp_fact_int', { n: SIZE.intensive });
+    if (/^level_/.test(k)) return t('app_pp_fact_level', { n: SIZE.level });
+    if (/^exam_/.test(k)) return t('app_pp_fact_exam');
+    return '';
   }
-  function minutesCard(i) {
-    var packs = ['minutes_30', 'minutes_120'].filter(function (k) { return D.onSale.indexOf(k) >= 0 && offer(k, 'once'); });
-    if (!packs.length) return '';
-    return '<section class="card span-12" style="--i:' + i + '"><h2 class="t-h2">' + esc(t('app_pp_min_h')) + '</h2><p class="t-body" style="margin-top:8px">' + esc(t('app_pp_min_p')) + '</p>' +
-      '<div class="btn-row" style="margin-top:14px">' + packs.map(function (k, j) {
-        return '<button class="btn btn--' + (j ? 'ghost' : 'primary') + ' btn--sm" type="button" data-pl="choose" data-k="' + k + '" data-c="once">' +
-          esc(t('app_pp_pay_min', { n: k === 'minutes_30' ? 30 : 120, price: money(offer(k, 'once').price) })) + '</button>';
-      }).join('') + '</div></section>';
+  function cadencesOf(k) { return { app: ['month', 'year'], help_class: ['once'], trial: ['once'] }[k] || (/^open_/.test(k) ? ['month'] : ['month', 'upfront']); }
+  /* Each class gets its colour and its friend from the cast, as on the home screen: the level pack, the main way to
+     learn, in forest; the others in the soft tints */
+  var LOOK = { level: ['forest', 'owl'], intensive: ['leaf', 'dragon'], exam: ['sun', 'parrot'], open: ['coral', 'ghost'] };
+  function lookOf(k) { return LOOK[k.split('_')[0]] || ['mint', 'cat']; }
+  function art(name) { return window.AlimunCast ? '<div class="pp-art">' + window.AlimunCast.drawing(name) + '</div>' : ''; }
+  function card(k, i, span) {
+    var month = offer(k, 'month'), up = offer(k, 'upfront');
+    if (!month) return '';
+    var fact = factOf(k), save = null, look = lookOf(k), dark = look[0] === 'forest';
+    if (up && month.price.currency === up.price.currency && month.price.amount * 3 > up.price.amount) save = { amount: month.price.amount * 3 - up.price.amount, currency: month.price.currency };
+    var unit = t('app_pl_per_month', { price: '' }).trim();
+    return '<section class="card card--' + look[0] + ' pp-card ' + span + '" style="--i:' + i + '">' +
+      '<div class="pp-top"><h3 class="t-h3"><bdi>' + esc(nameOf(k)) + '</bdi></h3>' + art(look[1]) + '</div>' +
+      '<p class="pp-num">' + esc(money(month.price)) + '</p><p class="pp-unit">' + esc(unit) + (month.founding ? ' <s class="pp-was">' + esc(money(month.list)) + '</s>' : '') + '</p>' +
+      (month.founding ? '<p class="t-small pp-note">' + esc(t('app_pp_founding_short')) + '</p>' : '') +
+      (CLASSES[k] ? '<p class="t-small">' + esc(t('app_pp_per_class', { price: money({ amount: Math.round(month.price.amount / CLASSES[k]), currency: month.price.currency }) })) + '</p>' : '') +
+      (up ? '<p class="t-small pp-up">' + esc(t(save ? 'app_pp_up_save' : 'app_pp_up_line', { price: money(up.price), save: save ? money(save) : '' })) + '</p>' : '') +
+      '<p class="pp-fact">' + esc(fact || textOf(k)) + '</p>' +
+      (fact ? '<p class="t-small pp-text">' + esc(textOf(k)) + '</p>' : '') +
+      '<div class="pp-btns"><button class="btn ' + (dark ? 'btn--lime' : 'btn--primary') + '" type="button" data-pl="choose" data-k="' + esc(k) + '" data-c="month">' + esc(t('app_pp_btn_month')) + '</button>' +
+      (up ? '<button class="btn ' + (dark ? 'btn--quiet' : 'btn--ghost') + '" type="button" data-pl="choose" data-k="' + esc(k) + '" data-c="upfront">' + esc(t('app_pp_btn_upfront')) + '</button>' : '') +
+      '</div></section>';
+  }
+  var ROW_ART = { app: 'mug', help_class: 'snail', trial: 'cat', minutes: 'alien' };
+  function row(k, label, text, buttons) {
+    return '<div class="pp-row">' + art(ROW_ART[k] || 'cat') + '<div><h3 class="t-h3"><bdi>' + esc(label) + '</bdi></h3><p class="t-small">' + esc(text) + '</p></div><div class="pp-row__btns">' + buttons + '</div></div>';
+  }
+  function priceBtn(k, c, label, j) {
+    return '<button class="btn btn--' + (j ? 'ghost' : 'primary') + ' btn--sm" type="button" data-pl="choose" data-k="' + esc(k) + '" data-c="' + esc(c) + '">' + esc(label) + '</button>';
+  }
+  function extrasCard(i) {
+    var rows = EXTRAS.filter(onSale).map(function (k) {
+      var offers = cadencesOf(k).map(function (c) { return { c: c, o: offer(k, c) }; }).filter(function (x) { return x.o; });
+      if (!offers.length) return '';
+      return row(k, nameOf(k), textOf(k), offers.map(function (x, j) { return priceBtn(k, x.c, buttonText(k, x.c, x.o), j); }).join(''));
+    });
+    var packs = ['minutes_30', 'minutes_120'].filter(function (k) { return onSale(k) && offer(k, 'once'); });
+    if (packs.length) rows.push(row('minutes', t('app_pp_min_h'), t('app_pp_min_p'), packs.map(function (k, j) {
+      return priceBtn(k, 'once', t('app_pp_pay_min', { n: k === 'minutes_30' ? 30 : 120, price: money(offer(k, 'once').price) }), j);
+    }).join('')));
+    rows = rows.filter(Boolean);
+    if (!rows.length) return '';
+    return '<h2 class="t-h2 span-12 pp-group">' + esc(t('app_pp_extra_h')) + '</h2><section class="card span-12 pp-rows" style="--i:' + i + '">' + rows.join('') + '</section>';
   }
   function view() {
     var p = P(), paying = real() && p.paying && !p.givenUntil;
@@ -95,10 +132,17 @@
       '<div class="view__head"><div><h1 class="t-h1">' + esc(t('app_pp_title')) + '</h1><p class="t-lead">' + esc(t('app_pp_lead')) + '</p></div></div><div class="grid rise">';
     if (paying) html += '<section class="card card--forest span-12" style="--i:0"><p class="t-body">' + esc(t('app_pl_change_p')) + '</p><div class="btn-row" style="margin-top:14px"><button class="btn btn--lime" type="button" data-pl="portal">' + esc(t('app_pl_change')) + '</button></div><p class="t-small st-msg pl-msg" data-plmsg="top" aria-live="polite"></p></section>';
     if (!D || !D.prices) return html + '<section class="card span-12"><p class="t-body">' + esc(t('app_pp_none')) + '</p></section></div>';
-    var i = 1;
-    ORDER.forEach(function (k) { if (D.onSale.indexOf(k) >= 0) html += card(k, i++); });
-    html += minutesCard(i++);
+    var i = 1, mine = /german/i.test((p && p.language) || '') ? 'de' : 'en', packNote = false;
+    [mine, mine === 'de' ? 'en' : 'de'].forEach(function (g) {
+      var keys = GROUPS[g].filter(function (k) { return onSale(k) && offer(k, 'month'); });
+      if (!keys.length) return;
+      var span = 'span-' + Math.max(3, Math.floor(12 / keys.length));
+      html += '<h2 class="t-h2 span-12 pp-group">' + esc(t(g === 'de' ? 'app_pp_group_de' : 'app_pp_group_en')) + '</h2>';
+      keys.forEach(function (k) { html += card(k, i++, keys.length === 1 ? 'span-12' : span); if (/^(level|exam|intensive)_/.test(k)) packNote = true; });
+    });
+    html += extrasCard(i++);
     html += '<p class="t-small st-msg pl-msg span-12" data-plmsg="choose" aria-live="polite"></p>';
+    if (packNote) html += '<p class="t-small span-12">' + esc(t('app_pp_room')) + '</p>';
     html += '<p class="t-small span-12">' + esc(t(D.taxInclusive === false ? 'app_pp_tax_plus' : 'app_pp_tax_in')) + '</p>';
     if (!real()) html += '<p class="t-tiny span-12">' + esc(t('app_pl_sample')) + '</p>';
     return html + '</div>';

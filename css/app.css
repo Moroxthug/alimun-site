@@ -1528,6 +1528,42 @@ a.tt-row:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .pl-note { font-weight: 700; color: var(--forest); }
 .pl-msg { margin-top: 10px; }
 .pl-msg:empty { display: none; }
+/* Plans and prices (#/settings/plans): tinted class cards with a cast friend and the price large, extras as rows */
+.pp-group { margin-top: 22px; }
+.pp-card { display: flex; flex-direction: column; padding: 30px; }
+.pp-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 92px; }
+.pp-top .t-h3 { font-size: 30px; line-height: .95; padding-top: 6px; }
+.pp-art { width: 92px; height: 92px; flex: none; margin: -6px -6px 0 0; }
+.pp-art svg { width: 100%; height: 100%; overflow: visible; }
+.pp-card .pp-num { margin: 18px 0 0; }
+.pp-num { font-family: 'Coolvetica Condensed', Satoshi, sans-serif; font-size: 60px; line-height: .9; letter-spacing: .005em; }
+.pp-card .pp-unit { font-weight: 500; font-size: 16px; margin: 8px 0 12px; }
+.pp-was { margin-inline-start: 6px; opacity: .55; font-weight: 400; }
+.pp-note { font-weight: 500; }
+.pp-up { margin-top: 4px; }
+.pp-fact { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(26, 68, 60, .16); font-weight: 500; }
+.pp-text { margin-top: 8px; }
+.pp-btns { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: auto; padding-top: 24px; }
+.pp-btns .btn { width: 100%; justify-content: center; }
+.card--forest .pp-num { color: var(--lime); }
+.card--forest .pp-fact { border-top-color: rgba(240, 239, 233, .18); color: var(--lime); }
+.card--forest .pp-text { color: var(--on-forest); }
+.card--leaf .pp-fact, .card--sun .pp-fact, .card--coral .pp-fact, .card--mint .pp-fact { color: var(--forest); }
+.pp-rows { padding-top: 10px; padding-bottom: 10px; }
+.pp-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 22px; align-items: center; padding: 18px 0; }
+.pp-row + .pp-row { border-top: 1px solid var(--line); }
+.pp-row .pp-art { width: 64px; height: 64px; margin: 0; }
+.pp-row .t-small { margin-top: 6px; }
+.pp-row__btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+@media (max-width: 899px) {
+  .pp-card { padding: 24px; }
+  .pp-num { font-size: 52px; }
+  .pp-art { width: 80px; height: 80px; }
+  .pp-row { grid-template-columns: 52px minmax(0, 1fr); gap: 12px 16px; }
+  .pp-row .pp-art { width: 52px; height: 52px; }
+  .pp-row__btns { grid-column: 1 / -1; justify-content: flex-start; }
+  .pp-row__btns .btn { flex: 1 1 auto; }
+}
 .rd-listen { display: inline-flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---------- Tutor (js/app/tutor.js; docs/AI_TUTOR_PLAN.md, part 2) ---------- */
