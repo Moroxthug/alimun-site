@@ -1,0 +1,95 @@
+name: Publish to alimun.com
+
+# Owner, 7 Dec 2026: "set up the github task". Since 5 Dec 2026 Vercel builds every push to main but its own
+# "deployment-alias" step fails, so the build stays "Staged" and alimun.com keeps the old version (domain, DNS and
+# auto-assign are all fine; see docs/PROGRESS.md 7 Dec). This waits for the production build of the pushed commit
+# and, if Vercel left it staged, promotes it and points alimun.com and www.alimun.com at it.
+# Needs the repository secret VERCEL_TOKEN (Vercel → Account Settings → Tokens). Without it the job only warns.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push supersedes an older one, so an old build is never published over a newer one.
+concurrency:
+  group: publish-production
+  cancel-in-progress: true
+
+env:
+  TEAM: team_wL0vGmmTFqp9ZfCoCfdQF72Y
+  PROJECT: prj_krHZNcEfOw7ZSbFmwvXd89BaMptb
+  API: https://api.vercel.com
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Wait for the build and publish it
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${VERCEL_TOKEN:-}" ]; then
+            echo "::warning::VERCEL_TOKEN is not set, so nothing was published. Add it under Settings → Secrets → Actions."
+            exit 0
+          fi
+          auth=(-H "Authorization: Bearer $VERCEL_TOKEN")
+          q="teamId=$TEAM"
+
+          # The production build of this commit: wait until it is READY (or failed)
+          dep=""; state=""
+          for i in $(seq 1 120); do
+            row=$(curl -fsS "${auth[@]}" "$API/v6/deployments?projectId=$PROJECT&target=production&limit=20&$q" |
+              jq -r --arg sha "$SHA" '[.deployments[] | select(.meta.githubCommitSha == $sha)][0] // empty | "\(.uid) \(.state) \(.readySubstate // "")"')
+            if [ -n "$row" ]; then
+              read -r dep state sub <<<"$row"
+              case "$state" in
+                READY) break ;;
+                ERROR|CANCELED) echo "::error::The Vercel build of $SHA ended as $state."; exit 1 ;;
+              esac
+            fi
+            sleep 15
+          done
+          [ "$state" = "READY" ] || { echo "::error::No ready production build of $SHA after 30 minutes."; exit 1; }
+          echo "Build $dep is ready."
+
+          # A newer commit's build may already be live or on its way: never go back to an older one
+          latest=$(curl -fsS "${auth[@]}" "$API/v6/deployments?projectId=$PROJECT&target=production&limit=1&$q" | jq -r '.deployments[0].uid')
+          if [ "$latest" != "$dep" ]; then echo "A newer production build ($latest) exists; leaving it to its own run."; exit 0; fi
+
+          # Give Vercel's own step a moment; it sometimes still works
+          for i in $(seq 1 8); do
+            sub=$(curl -fsS "${auth[@]}" "$API/v13/deployments/$dep?$q" | jq -r '.readySubstate // ""')
+            [ "$sub" = "PROMOTED" ] && break
+            sleep 15
+          done
+
+          if [ "$sub" != "PROMOTED" ]; then
+            echo "Vercel left $dep as '$sub'; promoting it."
+            curl -sS -o promote.json -w '%{http_code}\n' -X POST "${auth[@]}" "$API/v10/projects/$PROJECT/promote/$dep?$q" | tee code.txt
+            cat promote.json; echo
+          fi
+
+          # Make sure both domains point at this build (promotion alone has not always moved them)
+          for host in alimun.com www.alimun.com; do
+            now=$(curl -fsS "${auth[@]}" "$API/v13/deployments/$host?$q" | jq -r '.id')
+            if [ "$now" != "$dep" ]; then
+              echo "Pointing $host at $dep (was $now)."
+              curl -fsS -X POST "${auth[@]}" -H 'Content-Type: application/json' -d "{\"alias\":\"$host\"}" "$API/v2/deployments/$dep/aliases?$q" >/dev/null
+            fi
+          done
+
+          # Check
+          live=$(curl -fsS "${auth[@]}" "$API/v13/deployments/alimun.com?$q" | jq -r '.id')
+          [ "$live" = "$dep" ] || { echo "::error::alimun.com still serves $live, not $dep."; exit 1; }
+          echo "alimun.com now serves $dep ($SHA)."
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Smoke test alimun.com (IMPLEMENTATION_PLAN.md §5)
+        run: bash scripts/ci/smoke-prod.sh
