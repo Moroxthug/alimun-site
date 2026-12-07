@@ -46,7 +46,7 @@
   function loadCourse(id) {
     if (!id) return Promise.resolve(null);
     if (courses[id]) return Promise.resolve(courses[id]);
-    return fetch('/data/classes/' + encodeURIComponent(id) + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    return window.AlimunData.classCourse(id)
       .then(function (c) { courses[id] = c; return c; }, function () { return null; });
   }
   function rid() { return Math.random().toString(36).slice(2, 9); }

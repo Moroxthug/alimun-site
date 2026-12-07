@@ -8,7 +8,7 @@
  *  signed-in learner with an active plan, an approved teacher or an admin. The app keeps it on the device for
  *  offline use (js/app/data.js, material()).
  *
- *    GET ?path=books/English-A1.en.json   (Supabase JWT)
+ *    GET ?path=books/English-A1.en.json   (Supabase JWT); classes/<course>.json also for learners with a class place
  *        200 the complete file
  *        401 not signed in, 403 { error: 'plan_required' }, 404 { error: 'not_locked' } when nothing in the file is
  *        locked (the public file is complete), 400 for any other path.
@@ -16,7 +16,7 @@
  */
 
 const { createClient } = require('@supabase/supabase-js');
-const { PATH_RE, readPrivate, fullAccess } = require('./_lib/material.js');
+const { PATH_RE, readPrivate, fullAccess, classAccess } = require('./_lib/material.js');
 
 function getSupabaseAdmin() {
   const url = process.env.SUPABASE_URL;
@@ -37,7 +37,8 @@ module.exports = async function handler(req, res) {
   const { data, error } = await supabase.auth.getUser(h.slice(7));
   if (error || !data || !data.user) return res.status(401).json({ error: 'sign_in' });
   try {
-    if (!(await fullAccess(supabase, data.user))) return res.status(403).json({ error: 'plan_required' });
+    const allowed = rel.startsWith('classes/') ? classAccess : fullAccess;
+    if (!(await allowed(supabase, data.user))) return res.status(403).json({ error: 'plan_required' });
   } catch (e) {
     console.error('[material] access check failed', e && e.message);
     return res.status(500).json({ error: 'server_error' });

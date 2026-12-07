@@ -61,7 +61,20 @@ function lockTest(x) {
   return locked;
 }
 
-const KINDS = { books: lockBook, library: lockShelf, practice: lockSet, tests: lockTest };
+// Class lessons (data/classes/<course>.json): only the course order stays public; each lesson keeps its id, kind, book
+// and title so a free account sees what the course holds. Teachers and learners with a class place get the complete
+// file from api/material.js (owner, 7 Dec 2026).
+function lockCourse(c) {
+  let locked = 0;
+  c.lessons = (c.lessons || []).map((l, i) => {
+    if (l.planned || i < FREE.classLessons) return l;
+    locked++;
+    return { id: l.id, kind: l.kind, book: l.book, title: l.title, locked: true, planned: true };
+  });
+  return locked;
+}
+
+const KINDS = { books: lockBook, library: lockShelf, practice: lockSet, tests: lockTest, classes: lockCourse };
 const SKIP = new Set(['index.json', 'preview.json', 'pictures.json']);
 
 if (!fs.existsSync(data)) {

@@ -16,7 +16,7 @@
   function paras(s) { return String(s || '').split(/\n\s*\n/).map(function (p) { return '<p>' + md(p.trim()) + '</p>'; }).join(''); }
   function loadCourse(id) {
     if (courses[id]) return Promise.resolve(courses[id]);
-    return fetch('/data/classes/' + encodeURIComponent(id) + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    return window.AlimunData.classCourse(id)
       .then(function (c) { courses[id] = c; return c; });
   }
   function loading() { return '<div class="rd-loading"><div class="loader" style="--w:72px" role="img" aria-label="' + esc(t('app_tl_loading')) + '">' + A.loaderInner() + '</div></div>'; }

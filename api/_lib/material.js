@@ -9,7 +9,7 @@ const path = require('path');
 const zlib = require('zlib');
 
 const SITE_URL = (process.env.APP_URL || 'https://alimun.com').replace(/\/+$/, '');
-const PATH_RE = /^(books|library|practice|tests|audio)\/[A-Za-z0-9-]+(\.[a-z]{2})?\.json$/;
+const PATH_RE = /^(books|library|practice|tests|audio|classes)\/[A-Za-z0-9-]+(\.[a-z]{2})?\.json$/;
 const DIR = path.join(process.cwd(), 'private', 'material');
 
 /** The complete file as text, or null when nothing in it is locked (then the public file is complete). */
@@ -42,4 +42,20 @@ async function fullAccess(supabase, user) {
   return planActive(sp.data || null);
 }
 
-module.exports = { PATH_RE, readPrivate, readMaterial, fullAccess };
+/**
+ * The class lessons (classes/<course>.json) are also for learners who are in a class without a plan: an active
+ * enrollment or an active entitlement of any kind (a trial or help class) lets their browser draw the lesson's
+ * board pages in the live class (js/app/board.js). Owner, 7 Dec 2026.
+ */
+async function classAccess(supabase, user) {
+  if (await fullAccess(supabase, user)) return true;
+  const { data: sp } = await supabase.from('student_profiles').select('id').eq('user_id', user.id).maybeSingle();
+  const [enr, ent] = await Promise.all([
+    sp ? supabase.from('enrollments').select('id', { count: 'exact', head: true }).eq('student_id', sp.id).eq('status', 'active') : { count: 0 },
+    supabase.from('entitlements').select('id', { count: 'exact', head: true }).eq('user_id', user.id).in('status', ['active', 'pending_room']),
+  ]);
+  if (enr.error || ent.error) throw new Error('access check');
+  return (enr.count || 0) > 0 || (ent.count || 0) > 0;
+}
+
+module.exports = { PATH_RE, readPrivate, readMaterial, fullAccess, classAccess };

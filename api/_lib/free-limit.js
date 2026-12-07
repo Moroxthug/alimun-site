@@ -5,9 +5,10 @@
  */
 const FREE = {
   bookUnits: 3,       // the first 3 units of every course book
-  libraryPieces: 2,   // the first 2 texts of every library shelf, with their recordings
+  libraryPieces: 0,   // owner, 7 Dec 2026 ("a couple units and exercises, the free minutes of tutor, and that's it"): no library texts
   practiceBlocks: 3,  // the first 3 exercise kinds of every "Every kind of exercise" set
-  testPapers: 1,      // the first paper (section) of every mock test
+  testPapers: 0,      // owner, 7 Dec 2026: no mock test papers
+  classLessons: 0,    // owner, 7 Dec 2026: the class lessons (teachers' plans and board pages) only for teachers and learners with a place
 };
 
 module.exports = { FREE };
