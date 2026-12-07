@@ -77,7 +77,7 @@ export default {
         ]],
         ['Cours en groupe ou cours particuliers', [
           'Les cours particuliers offrent une attention totale, mais coûtent plus cher et vous habituent à un seul interlocuteur. En groupe, vous parlez avec des personnes différentes et **le coût de chaque cours est partagé**.',
-          'Chez Alimun, vous choisissez entre un cours ouvert hebdomadaire jusqu’à 20 personnes et des packs jusqu’à 12 personnes qui se retrouvent trois fois par semaine pendant 12 semaines. Dans tous les cas, les cours ont lieu à jours et heures fixes, pour qu’apprendre devienne une habitude.',
+          'Chez Alimun, vous choisissez entre un cours ouvert hebdomadaire jusqu’à 20 personnes, des packs jusqu’à 12 personnes qui se retrouvent trois fois par semaine pendant 12 semaines, et un pack intensif jusqu’à 12 personnes avec un cours chaque jour de la semaine pendant 12 semaines. Dans tous les cas, les cours ont lieu à jours et heures fixes, pour qu’apprendre devienne une habitude.',
         ]],
         ['Combien on progresse', [
           'Il n’existe pas de nombre de semaines valable pour tout le monde : les progrès dépendent du niveau de départ, de la régularité et du travail entre les cours. **Quelques heures régulières chaque semaine** valent mieux que de longues séances espacées.',

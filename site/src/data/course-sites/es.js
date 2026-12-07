@@ -74,7 +74,7 @@ export default {
         ]],
         ['Clases en grupo o clases particulares', [
           'Las clases particulares ofrecen atención completa, pero cuestan más y te acostumbran a un solo interlocutor. En un grupo hablas con personas distintas, escuchas acentos diferentes y **el coste de cada clase se comparte**.',
-          'En Alimun eliges entre una clase abierta semanal de hasta 20 personas y packs de hasta 12 personas que se reúnen tres veces por semana durante 12 semanas. En todos los casos las clases son en días y horarios fijos, para que aprender se convierta en un hábito.',
+          'En Alimun eliges entre una clase abierta semanal de hasta 20 personas, packs de hasta 12 personas que se reúnen tres veces por semana durante 12 semanas, y un pack intensivo de hasta 12 personas con una clase cada día laborable durante 12 semanas. En todos los casos las clases son en días y horarios fijos, para que aprender se convierta en un hábito.',
         ]],
         ['Cuánto se mejora y de qué depende', [
           'No existe un número de semanas igual para todos: el progreso depende del nivel de partida, de la constancia y de cuánto practiques entre clase y clase. **Unas horas constantes cada semana** funcionan mejor que sesiones largas y ocasionales.',

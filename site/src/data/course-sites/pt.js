@@ -74,7 +74,7 @@ export default {
         ]],
         ['Aulas em grupo ou aulas particulares', [
           'As aulas particulares oferecem atenção total, mas custam mais e acostumam você a um único interlocutor. Em grupo, você fala com pessoas diferentes, ouve sotaques variados e **o custo de cada aula é dividido**.',
-          'Na Alimun você escolhe entre uma aula aberta semanal de até 20 pessoas e pacotes de até 12 pessoas que se encontram três vezes por semana durante 12 semanas. Em todos os casos as aulas acontecem em dias e horários fixos, para que estudar vire um hábito.',
+          'Na Alimun você escolhe entre uma aula aberta semanal de até 20 pessoas, pacotes de até 12 pessoas que se encontram três vezes por semana durante 12 semanas, e um pacote intensivo de até 12 pessoas com uma aula em cada dia útil durante 12 semanas. Em todos os casos as aulas acontecem em dias e horários fixos, para que estudar vire um hábito.',
         ]],
         ['Quanto se melhora e do que depende', [
           'Não existe um número de semanas igual para todos: o progresso depende do nível inicial, da constância e de quanto você pratica entre as aulas. **Algumas horas constantes por semana** funcionam melhor do que sessões longas e esporádicas.',

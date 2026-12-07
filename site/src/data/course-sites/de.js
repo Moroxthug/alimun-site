@@ -65,7 +65,7 @@ export default {
         ]],
         ['Gruppenunterricht oder Einzelunterricht', [
           'Einzelunterricht bietet volle Aufmerksamkeit, kostet aber mehr und gewöhnt Sie an nur einen Gesprächspartner. In der Gruppe sprechen Sie mit verschiedenen Menschen, hören unterschiedliche Akzente, und **die Kosten jeder Stunde werden geteilt**.',
-          'Auf Alimun wählen Sie zwischen einem wöchentlichen offenen Kurs mit bis zu 20 Personen und Paketen mit bis zu 12 Personen, die sich 12 Wochen lang dreimal pro Woche treffen. In jedem Fall finden die Kurse an festen Tagen und Uhrzeiten statt, damit Lernen zur Gewohnheit wird.',
+          'Auf Alimun wählen Sie zwischen einem wöchentlichen offenen Kurs mit bis zu 20 Personen, Paketen mit bis zu 12 Personen, die sich 12 Wochen lang dreimal pro Woche treffen, und einem Intensiv-Paket mit bis zu 12 Personen und einem Kurs an jedem Werktag, 12 Wochen lang. In jedem Fall finden die Kurse an festen Tagen und Uhrzeiten statt, damit Lernen zur Gewohnheit wird.',
         ]],
         ['Wie schnell Sie Fortschritte machen', [
           'Eine für alle gleiche Zahl von Wochen gibt es nicht: Fortschritte hängen vom Ausgangsniveau, von der Regelmäßigkeit und vom Üben zwischen den Stunden ab. **Ein paar feste Stunden pro Woche** bringen mehr als lange, seltene Einheiten.',

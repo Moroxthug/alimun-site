@@ -17,8 +17,8 @@
     "approved": "2026-10-19 hero ok; 2026-10-23 video replaced on owner request (Pexels 3252922, group talking by a window)"
   },
   "src/blocks/tiers/head.html": {
-    "sha256": "5d825efc81b3885a352a67767071eb4c079089d5e77a222894c1b669f0c808be",
-    "approved": "2026-10-20 tiers nav ok; 2026-10-23 search descriptions and structured data made accurate (owner: yes); 2026-10-24 Alimun book icon as favicon (owner request); 2026-11-12 title, descriptions and structured data for the new price list (owner: \"2 yes\")"
+    "sha256": "d4588366b0fbe8386c1652f67e71b9bc67e63af5348ec217f2bec905a25190f3",
+    "approved": "2026-10-20 tiers nav ok; 2026-10-23 search descriptions and structured data made accurate (owner: yes); 2026-10-24 Alimun book icon as favicon (owner request); 2026-11-12 title, descriptions and structured data for the new price list (owner: \"2 yes\"); 2026-12-07 intensive pack added to the descriptions and structured data (owner: \"yes change both\")"
   },
   "src/blocks/tiers/after.html": {
     "sha256": "82cd633a9696c7dfacd44bee29dfb2576e94b25a48757041ff25deee4665a1da",

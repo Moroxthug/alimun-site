@@ -77,7 +77,7 @@ export default {
         ]],
         ['Group classes or private lessons', [
           'Private lessons give you full attention, but they cost more and get you used to one person. In a group you speak with different people, hear different accents, and **the cost of each class is shared**.',
-          'At Alimun you choose between a weekly open class of up to 20 people and packs of up to 12 people that meet three times a week for 12 weeks. In every case classes are on fixed days and times, so learning becomes a habit.',
+          'At Alimun you choose between a weekly open class of up to 20 people, packs of up to 12 people that meet three times a week for 12 weeks, and an intensive pack of up to 12 people with a class every weekday for 12 weeks. In every case classes are on fixed days and times, so learning becomes a habit.',
         ]],
         ['How fast you improve, and what it depends on', [
           'There is no number of weeks that is right for everyone: progress depends on your starting level, how regular you are and how much you practice between classes. **A few regular hours every week** work better than long sessions far apart.',
