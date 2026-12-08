@@ -284,7 +284,7 @@ function ctxOf(tables, rpcs, extra) {
   return { ctx, told, calls };
 }
 const ev = (type, object) => ({ id: 'evt_' + Math.random(), type, data: { object } });
-const SUB = (status, extra) => Object.assign({ id: 'sub_1', status, customer: 'cus_1', current_period_start: 1794000000, current_period_end: 1796600000,
+const SUB = (status, extra) => Object.assign({ id: 'sub_1', status, customer: 'cus_1', current_period_start: 4094000000, current_period_end: 4096600000,
   metadata: { type: 'pricing_v2', quote_id: null }, latest_invoice: 'in_s' }, extra || {});
 
 async function boughtApp() {
@@ -321,15 +321,15 @@ test('events: only the new checkout\'s events are taken; old plan events go to t
 
 test('renewal: a paid month moves the end date and adds the amount once; a failed one holds the seat and tells the learner', async () => {
   const { tables, rpcs } = await boughtApp();
-  const sub = SUB('active', { current_period_end: 1799200000 });
+  const sub = SUB('active', { current_period_end: 4099200000 });
   const { ctx, told } = ctxOf(tables, rpcs, { subs: { sub_1: sub } });
   const inv = { id: 'in_2', subscription: 'sub_1', amount_paid: 5490, subscription_details: { metadata: { type: 'pricing_v2' } },
-    lines: { data: [{ period: { start: 1796600000, end: 1799200000 } }] }, hosted_invoice_url: 'https://invoice.stripe.com/i/x' };
+    lines: { data: [{ period: { start: 4096600000, end: 4099200000 } }] }, hosted_invoice_url: 'https://invoice.stripe.com/i/x' };
   await E.processEvent(ctx, ev('invoice.paid', inv));
   await E.processEvent(ctx, ev('invoice.paid', inv));
   const ent = tables.entitlements[0];
   assert.strictEqual(ent.amount_paid, 499 + 5490);
-  assert.strictEqual(ent.ends_at, new Date(1799200000 * 1000).toISOString());
+  assert.strictEqual(ent.ends_at, new Date(4099200000 * 1000).toISOString());
 
   await E.processEvent(ctx, ev('invoice.payment_failed', Object.assign({}, inv, { id: 'in_3' })));
   assert.ok(ent.payment_failed_at);
@@ -343,7 +343,7 @@ test('renewal: a paid month moves the end date and adds the amount once; a faile
 test('cancellation and refunds end access; a dispute pauses it, tells the owner and flags the card', async () => {
   let w = await boughtApp();
   let { ctx } = ctxOf(w.tables, w.rpcs, {});
-  await E.processEvent(ctx, ev('customer.subscription.deleted', SUB('canceled', { ended_at: 1796600000 })));
+  await E.processEvent(ctx, ev('customer.subscription.deleted', SUB('canceled', { ended_at: 4096600000 })));
   assert.strictEqual(w.tables.entitlements[0].status, 'ended');
   assert.strictEqual(w.tables.student_profiles[0].stripe_subscription_status, 'cancelled');
 
@@ -387,7 +387,7 @@ test('audit P4-01: a disputed subscription stays paused through later updates an
   await E.processEvent(d.ctx, ev('customer.subscription.updated', sub));
   assert.strictEqual(ent.status, 'paused', 'an update does not undo the dispute');
   await E.processEvent(d.ctx, ev('invoice.paid', { id: 'in_8', subscription: 'sub_1', amount_paid: 499, subscription_details: { metadata: { type: 'pricing_v2' } },
-    lines: { data: [{ period: { start: 1796600000, end: 1799200000 } }] } }));
+    lines: { data: [{ period: { start: 4096600000, end: 4099200000 } }] } }));
   assert.strictEqual(ent.status, 'paused', 'a renewal does not undo the dispute');
   assert.strictEqual(w.tables.student_profiles[0].stripe_subscription_status, 'past_due');
   dispute.status = 'won';

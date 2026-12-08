@@ -68,6 +68,18 @@ Running list, one section per phase. Format and rules: `docs/audit/2026-11/PLAN.
 | P7-04 | Info | The launch's free first class has no captcha of its own | `api/pricing.js` launch-register | Accepted |
 | P7-05 | Info | A few rows outlive a deleted account: contact messages and visitor help requests by address, `class_presence` and `message_reads` by id | database | Accepted |
 | P7-06 | Info | Daily, recordings, email, captcha, rate limits, SSRF, uploads and push checked | `api/*`, storage, Supabase Auth | Not an issue |
+| P8-01 | Low | Complete course books kept on the phone were readable by another account on the same phone | `native/` offline books | Fixed |
+| P8-02 | Low | The app's sign-in went into Google backups and phone-to-phone transfers | `native/android`, `mobile/*/android` | Fixed (Android); Needs owner (iOS Keychain) |
+| P8-03 | Low | The captcha web view allowed any address containing "challenges.cloudflare.com" | `native/` captcha web view | Fixed |
+| P8-04 | Info | Android release build signed with the debug key | `native/android/app/build.gradle.kts` | Needs owner |
+| P8-05 | Info | iOS has no microphone sentence | `native/ios/Runner/Info.plist` | Needs owner |
+| P8-06 | Info | Secrets, manifest, ATS, token storage, web views, RevenueCat keys, logging checked | `native/`, `mobile/` | Not an issue |
+| P9-01 | Low | A learner's or teacher's class pass could start a cloud recording from the browser console (answers P7-03) | `api/join-session.js` meeting token | Fixed |
+| P9-02 | Medium | Since 7 Dec the "Publish to alimun.com" workflow put every main build live without waiting for the CI Deploy gate | `.github/workflows/publish-production.yml` | Fixed |
+| P9-03 | Low | CI was red on main from 7 Dec: a unit test had a subscription period that ended on 6 Dec | `tests/unit/pricing.test.js:287` | Fixed |
+| P9-04 | Info | `/api/speech?action=status` tells anyone the speech models, voices and bucket name | `api/speech.js:375` | Accepted |
+| P9-05 | Info | CSP stays report-only: public pages are clean, the signed-in classroom and checkout could not be checked | `vercel.json` | Needs owner (closes P6-06 for this audit) |
+| P9-06 | Info | Live pass: every API action anonymous and with forged tokens, every table and function as `anon`, learner and teacher row access, headers, exposure, signed links, fixed findings | production | Not an issue |
 
 ## Phase 1: Secrets, supply chain, CI and hosting config (28 Nov 2026)
 
@@ -482,3 +494,39 @@ Read file by file: the Flutter app (`native/lib`, both Android manifests, `build
 
 ### Handed to later phases
 - Phase 9: nothing new to test live (the app talks to the same `/api` and row rules Phase 9 attacks).
+
+## Phase 9: Live attack pass (1 to 8 Dec 2026)
+
+Against production, non-destructive. Nothing in production was changed: database checks that write ran inside a transaction that ends in an error, so every write was rolled back.
+
+### What was tried
+- **Every API action anonymously.** 150 actions across 25 handlers, each with GET and POST without a token, plus POST with an `alg: none` token and with a token whose signature is wrong (both claiming `app_metadata.role = admin`): 604 requests. All refused (401, 403, 405, or 400 before anything happens) except the public ones that are meant to answer: `pricing?action=display`, `campaigns?action=banner`, `stripe?action=config` (publishable key only) and `prices`, `speech?action=status` (P9-04). Click, banner-click, check-in and trial-rate links with a missing or bad signature redirect to a fixed alimun.com page (no open redirect).
+- **The database as a visitor (publishable key).** Read of all 99 tables and views over REST: only `teachers_public` (name, languages, bio, rating) and `country_bands` return rows; 96 refuse (`42501`). Inserts refused (no `anon` write grant on any table, no `anon` write policy). Functions: `anon` can run only `public_teacher_rows`, `teacher_public` and `is_client_write` (which itself refuses). Storage: no bucket listable, the private buckets list nothing.
+- **Supabase Auth live.** Settings: email the only provider, no anonymous sign-in, `mailer_autoconfirm` off (email must be confirmed). Password sign-in without a captcha token is refused (`captcha_failed`), so a throwaway account could not be signed in from here (by design). Signed-in tests were done instead as below.
+- **As a learner and as a teacher** (real production rows, `request.jwt.claims` set to their ids with role `authenticated`, then rolled back). A learner sees only their own profile, enrolments, tutor time, tutor sessions, messages and notifications (0 of 47 `sent_emails`, 0 contact messages, 0 payouts, 0 webhook logs, 0 app settings); cannot update another learner's profile (0 rows), cannot give themselves a plan or a tier (guard), cannot insert entitlements, tutor-time ledger rows or enrolments for anyone (including themselves, directly), cannot run `admin_matching`, cannot write `auth.users`. A teacher sees one learner (their own class), their own payout row, no emails, and cannot change their rate or status (guard).
+- **Headers and exposure.** HSTS (2 years, preload), `nosniff`, `SAMEORIGIN`, referrer and permissions policies, CSP report-only with the report endpoint, CORS only `https://alimun.com`. `/api/_lib/*.js`, `supabase/`, `docs/`, `tests/`, `native/`, `site/`, `package.json`, `vercel.json`, `.env`, `.git/config`, `serve.log`: 404.
+- **Signed links.** Unsubscribe, teacher approve, check-in with a wrong, short or multi-byte signature: 400 or the "bad link" page, no 500 (P3-06 holds).
+- **Fixed findings re-run.** P2-01: a profile created from the browser with `plan_given_until = 2099-01-01` and `tier = premium` comes out with no plan and `free` (live guard, rolled back); one given plan in production, the owner's test learner. P1-01, P1-03 (Daily SDK loaded with SRI), P3-06, P6-01 to P6-04 (the served `board.js`, `classes.js`, `teach-classes.js`, `bell.js`, `admin-push-sw.js`, `cookies-banner.js` are byte for byte the repository's): closed live. The production deployment is built from the latest `main`, so the server-side fixes of P3, P4, P5 and P7 are live; they need a signed-in session to exercise and are guarded by unit tests.
+
+### P9-01 Low: a class pass could start a recording (Fixed)
+- **Where.** Class rooms have `enable_recording: 'cloud'` so Alimun's server can record (`api/_lib/recordings.js`). Learner and teacher passes set `enable_recording_ui: false` and `is_owner: false`. Daily's guide says room-level "cloud" lets **any participant** start a recording and that the way to restrict it is `enable_recording` on the pass; hiding the button does not stop `callFrame.startRecording()` from the browser console.
+- **Gain.** A learner or teacher could record a class without the others knowing; the file goes to Alimun's Daily account (they cannot download it), so the gain is an unannounced recording of classmates and Daily recording cost. Not tested live (no Daily key or class pass here); the fix follows the documented rule and is harmless if Daily already refused.
+- **Fix.** Every non-admin class pass sets `enable_recording: false`; the 1:1 pass too (its room already has recording off). Server recordings use the REST API and are unaffected. Guard: `tests/unit/live-audit.test.js` (any file that opens a room with cloud recording must turn it off on its passes).
+
+### P9-02 Medium: production publishing went around the deploy gate (Fixed)
+- **Where.** On 7 Dec `.github/workflows/publish-production.yml` was added because Vercel left builds "Staged". It promotes the build of every push to main and points alimun.com at it, without looking at CI. Vercel's Deployment Check (owner, 27 Nov) holds a build until CI's "Deploy gate" passes; promoting by API skips that. Since then `e3e4a00` and `de6374c` went live with a failing gate.
+- **Gain.** Unit tests, Semgrep rules, gitleaks, npm audit and the row-security suite (the guards for every finding of this audit) no longer stopped anything reaching production. A regression of P2-01, P6-04 and the like would have gone live.
+- **Fix.** The workflow first waits for the "Deploy gate" check run of the same commit and publishes only on success (fails on any other result, or after 30 minutes). Emergency path unchanged: Force Promote in Vercel. Guard: `tests/unit/live-audit.test.js`.
+
+### P9-03 Low: CI red since 7 Dec (Fixed)
+- `tests/unit/pricing.test.js` built Stripe subscriptions whose period ended on 6 Dec 2026 (1796600000); from that day the entitlement was already over and one test failed, so every CI run on main failed. Moved the test dates to 2099. All 301 unit tests pass.
+
+### P9-04 Info: speech status is public (Accepted)
+- `GET /api/speech?action=status` returns whether the Google key is set, the TTS model names, the voice list and the bucket name (`course-audio`, public on purpose). No key or private data; used by the admin voices screen. Accepted.
+
+### P9-05 Info: CSP stays report-only (Needs owner)
+- The Vercel API only streams live logs, so the `[csp]` lines of the past week could not be read. Instead 15 public pages (home, pricing, about, sign-in, sign-up, blog, contact, French and Spanish homes, help, the dashboard shells, legal) were opened in Chromium against production, with analytics accepted: no violation (the check was proved to catch one by loading a script from another host). The classroom (Daily), checkout (Stripe) and signed-in dashboards could not be opened here. With `script-src 'unsafe-inline'` enforcing would add little against XSS, and a mistake would break classes or payments, so it stays report-only. Owner: watch Vercel → Logs for `[csp]` during a class and a purchase; if nothing appears, change `Content-Security-Policy-Report-Only` to `Content-Security-Policy` in `vercel.json`.
+
+### P9-06 Info: what held (Not an issue)
+- Everything listed under "What was tried" above. Guards in CI for each class of bug found in this audit: Semgrep `.semgrep/alimun.yml` (innerHTML without escaping, service-role key in the browser, role from `user_metadata`, secrets not compared in constant time), unit tests (`api-authz`, `money-audit`, `browser-audit`, `integrations-audit`, `native-audit`, `secret-auth`, `live-audit`), row-security suite (`supabase/tests/rls.sql`, 164 checks, in the gate), gitleaks over the full history, npm audit. All part of the "Deploy gate", which now also gates publishing (P9-02).
+

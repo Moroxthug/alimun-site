@@ -50,7 +50,7 @@ async function roomAndToken(roomName, expEpoch, displayName, userId, isOwner) {
   if (!url) return null;
   const tok = await dailyFetch('/meeting-tokens', {
     method: 'POST',
-    body: JSON.stringify({ properties: { room_name: roomName, user_name: String(displayName).slice(0, 60), user_id: userId, is_owner: isOwner, exp: expEpoch } }),
+    body: JSON.stringify({ properties: { room_name: roomName, user_name: String(displayName).slice(0, 60), user_id: userId, is_owner: isOwner, enable_recording: false, exp: expEpoch } }),
   });
   if (!tok.ok || !tok.body?.token) return null;
   return { url, token: tok.body.token };
@@ -271,6 +271,9 @@ module.exports = async function handler(req, res) {
           // cannot start a recording (owner, 13 Nov 2026: only admins record). The board recognises either (board.js).
           is_owner: isAdmin,
           ...(isTeacher && !isAdmin ? { permissions: { canAdmin: ['participants'] } } : {}),
+          // The room allows cloud recording (for the server); Daily lets any participant start one unless their pass
+          // says otherwise, and hiding the button does not stop startRecording() from the console (audit P9-01)
+          ...(isAdmin ? {} : { enable_recording: false }),
           enable_recording_ui: false,
           exp: expEpoch,
         },

@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  checks: read
 
 # A newer push supersedes an older one, so an old build is never published over a newer one.
 concurrency:
@@ -27,8 +28,29 @@ env:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
+      # Security audit P9-02: publishing must not skip the deploy gate (tests, Semgrep, gitleaks, row security).
+      # Vercel's Deployment Check holds builds until "Deploy gate" passes; promoting by API would go around it.
+      # Emergency: Force Promote in Vercel.
+      - name: Wait for the CI deploy gate of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 120); do
+            row=$(gh api "repos/$REPO/commits/$SHA/check-runs?check_name=Deploy%20gate&per_page=100" \
+              --jq '[.check_runs[]] | sort_by(.started_at) | last // empty | "\(.status) \(.conclusion)"')
+            case "$row" in
+              "completed success") echo "Deploy gate passed for $SHA."; exit 0 ;;
+              completed*) echo "::error::Deploy gate for $SHA ended '$row': not publishing. Fix CI (or Force Promote in Vercel in an emergency)."; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::No finished Deploy gate for $SHA after 30 minutes: not publishing."; exit 1
+
       - name: Wait for the build and publish it
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
