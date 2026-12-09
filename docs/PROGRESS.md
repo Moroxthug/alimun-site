@@ -2543,3 +2543,7 @@ Owner: "put a time that is good for me and good for europe, so we can also invit
 - CSP stays report-only (P9-05): the classroom and checkout could not be checked signed in; owner to watch `[csp]` log lines during a class and a purchase.
 - Final report: `docs/audit/2026-11/REPORT.md` (76 findings: 3 High, 3 Medium, 34 Low, 36 Info; every High fixed and live). What the owner must do is listed there; most important: an authenticator app on the admin account (P2-04), Preview secrets in Vercel (P1-02), confirm the second Stripe webhook (P4-12), the newsletter double opt-in decision (P3-02).
 - Checked: unit tests 301/301, `node --check` on the changed function, `npm run build`, workflow YAML parses. No screen changed, so no layout test or screenshots.
+
+## 9 Dec 2026
+- English intensive starting 14 Dec (cohort a8f30809): min_learners raised from 1 to 4 at the owner's request (migration 202612090900). With 1 learner signed up it will be cancelled at 14 Dec 04:00 UTC unless 3 more join; the learner is told automatically and nothing is charged.
+- Denys (help request cd262d45) told the 14 Dec start depends on the group filling, with an apology; use the app until then.
