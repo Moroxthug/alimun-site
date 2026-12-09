@@ -2547,3 +2547,4 @@ Owner: "put a time that is good for me and good for europe, so we can also invit
 ## 9 Dec 2026
 - English intensive starting 14 Dec (cohort a8f30809): min_learners raised from 1 to 4 at the owner's request (migration 202612090900). With 1 learner signed up it will be cancelled at 14 Dec 04:00 UTC unless 3 more join; the learner is told automatically and nothing is charged.
 - Denys (help request cd262d45) told the 14 Dec start depends on the group filling, with an apology; use the app until then.
+- Room cancelled email (all 8 languages): now says nothing was charged and that once a class is available we will enrol the learner and let them know; the 'Choose another time' button is gone (owner, 9 Dec).

@@ -784,7 +784,7 @@ function roomCtx(sb) {
       learner: async (userId, kind, room) => {
         const p = await learnerOf(userId), k = kind, vars = roomText(room, p.lang);
         const href = `${mail.SITE}/app#/settings/plans` + (k === 'room_published' ? `/pick/${room.product_key}/month` : '');
-        await send(p.to, L.say(p.lang, `${k}.subject`, vars), email(p.lang, k, vars, { label: L.say(p.lang, `${k}.button`), href }, p.name));
+        await send(p.to, L.say(p.lang, `${k}.subject`, vars), email(p.lang, k, vars, k === 'room_cancelled' ? null : { label: L.say(p.lang, `${k}.button`), href }, p.name));
       },
       teacher: async (teacherId, kind, room, extra) => {
         if (!teacherId) return;

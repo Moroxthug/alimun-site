@@ -246,7 +246,7 @@
     "preheader": "Rien n'a été débité.",
     "heading": "Votre salle ne commencera pas",
     "body": "Trop peu d'apprenants ont rejoint **{room}**, qui devait commencer le {start} ({days} à {time}, {zone}) ; elle n'ouvrira donc pas.",
-    "body2": "Rien n'a été débité et votre réservation a pris fin. Vous pouvez choisir un autre horaire ou la prochaine date de début, et votre prix fondateur vous reste acquis.",
+    "body2": "Rien n'a été débité. Dès qu'une classe sera disponible, nous vous y inscrirons et vous préviendrons.",
     "button": "Choisir un autre horaire"
   },
   "room_merged": {

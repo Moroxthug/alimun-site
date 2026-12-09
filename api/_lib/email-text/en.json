@@ -246,7 +246,7 @@
     "preheader": "Nothing has been charged.",
     "heading": "Your room will not start",
     "body": "Not enough learners joined **{room}** starting on {start} ({days} at {time}, {zone}), so it will not open.",
-    "body2": "Nothing has been charged and your reservation has ended. You can choose another time or the next start date, and your founding price stays yours.",
+    "body2": "Nothing has been charged. Once we have a class available, we will enrol you and let you know.",
     "button": "Choose another time"
   },
   "room_merged": {

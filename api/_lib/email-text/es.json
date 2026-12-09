@@ -246,7 +246,7 @@
     "preheader": "No se ha cobrado nada.",
     "heading": "Tu aula no empezará",
     "body": "No se apuntaron suficientes estudiantes a **{room}**, que empezaba el {start} ({days} a las {time}, {zone}), así que no abrirá.",
-    "body2": "No se ha cobrado nada y tu reserva ha terminado. Puedes elegir otro horario o la próxima fecha de inicio, y tu precio fundador sigue siendo tuyo.",
+    "body2": "No se ha cobrado nada. En cuanto tengamos una clase disponible, te inscribiremos y te avisaremos.",
     "button": "Elegir otro horario"
   },
   "room_merged": {

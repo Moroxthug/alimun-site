@@ -246,7 +246,7 @@
     "preheader": "Non è stato addebitato nulla.",
     "heading": "La tua aula non partirà",
     "body": "Non si sono iscritti abbastanza studenti a **{room}**, che doveva partire il {start} ({days} alle {time}, {zone}), quindi non aprirà.",
-    "body2": "Non è stato addebitato nulla e la tua prenotazione è terminata. Puoi scegliere un altro orario o la prossima data di inizio, e il tuo prezzo fondatore resta tuo.",
+    "body2": "Non è stato addebitato nulla. Appena avremo una classe disponibile, ti iscriveremo e ti avviseremo.",
     "button": "Scegli un altro orario"
   },
   "room_merged": {

@@ -246,7 +246,7 @@
     "preheader": "Não foi cobrado nada.",
     "heading": "A sua sala não vai começar",
     "body": "Não se inscreveram alunos suficientes em **{room}**, que começava a {start} ({days} às {time}, {zone}), por isso não vai abrir.",
-    "body2": "Não foi cobrado nada e a sua reserva terminou. Pode escolher outro horário ou a próxima data de início, e o seu preço de fundador continua a ser seu.",
+    "body2": "Não foi cobrado nada. Assim que tivermos uma turma disponível, vamos inscrevê-lo e avisá-lo.",
     "button": "Escolher outro horário"
   },
   "room_merged": {

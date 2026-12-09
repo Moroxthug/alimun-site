@@ -246,7 +246,7 @@
     "preheader": "Es wurde nichts abgebucht.",
     "heading": "Ihr Raum startet nicht",
     "body": "Für **{room}** ab dem {start} ({days} um {time}, {zone}) haben sich nicht genug Lernende angemeldet, daher startet er nicht.",
-    "body2": "Es wurde nichts abgebucht und Ihre Reservierung ist beendet. Sie können eine andere Uhrzeit oder den nächsten Starttermin wählen; Ihr Gründungspreis bleibt Ihnen.",
+    "body2": "Es wurde nichts abgebucht. Sobald eine Klasse verfügbar ist, melden wir Sie an und geben Ihnen Bescheid.",
     "button": "Andere Uhrzeit wählen"
   },
   "room_merged": {
