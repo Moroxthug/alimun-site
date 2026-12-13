@@ -81,6 +81,10 @@ begin
   lines := lines || ('Country: ' || coalesce(public.hub_country(m->>'country'), 'unknown'));
   lines := lines || ('Dashboard language: ' || coalesce(public.hub_ui_lang(m->>'ui_lang'), 'unknown'));
   lines := lines || ('Email: ' || public.hub_email(new.email));
+  -- The title carries the language and country too, as the Telegram message shows only the title.
+  title := title || coalesce(' | ' || case when role = 'teacher' then 'Teaches ' else 'Learning ' end
+      || learning || case when role = 'teacher' then '' else coalesce(' ' || nullif(p->>'level', ''), '') end, '')
+    || ' | ' || coalesce(public.hub_country(m->>'country'), 'country unknown');
   perform public.hub_post('signup', title, array_to_string(lines, E'\n'));
   return new;
 exception when others then
@@ -104,7 +108,10 @@ begin
   lines := lines || ('Country: ' || coalesce(public.hub_country(coalesce(new.country, m->>'country')), 'unknown'));
   lines := lines || ('Dashboard language: ' || coalesce(public.hub_ui_lang(coalesce(new.ui_lang, m->>'ui_lang')), 'unknown'));
   lines := lines || ('Email: ' || public.hub_email(u.email));
-  perform public.hub_post('signup', 'New learner: ' || public.hub_email(u.email), array_to_string(lines, E'\n'));
+  perform public.hub_post('signup', 'New learner: ' || public.hub_email(u.email)
+    || ' | Learning ' || coalesce(new.language, '?') || coalesce(' ' || new.level, '')
+    || ' | ' || coalesce(public.hub_country(coalesce(new.country, m->>'country')), 'country unknown'),
+    array_to_string(lines, E'\n'));
   return null;
 exception when others then
   raise warning 'notify_hub_learner failed: %', sqlerrm;

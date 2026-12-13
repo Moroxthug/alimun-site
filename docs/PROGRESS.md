@@ -2557,3 +2557,4 @@ Owner: "put a time that is good for me and good for europe, so we can also invit
 
 ### 13 Dec 2026 — Telegram alerts: full email address
 - The hub (ops-hub) masks anything written as an email address with ****. Alerts now write the address with a full-width ＠ (`name＠gmail.com`; first tried `name (at) gmail.com`) through `public.hub_email()`, so the whole address is readable. Changed in `202612131500_hub_signup_alerts.sql`; `notify_hub_account` and `notify_hub_learner` recreated in production; test event accepted (200). Showing it with a real @ would need a change in the ops-hub code, which this repo cannot reach.
+- The alert title now also carries the language and country (`New learner: name＠gmail.com | Learning English B1 | Spain (ES)`), because the Telegram message shows only the title. Both trigger functions recreated in production.
