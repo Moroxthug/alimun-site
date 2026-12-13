@@ -37,6 +37,13 @@ returns text language sql stable security definer set search_path = '' as $$
     else coalesce((select b.name || ' (' || b.country || ')' from public.country_bands b where b.country = upper(trim(p_code))), upper(trim(p_code))) end;
 $$;
 
+-- The full email address, written "name (at) gmail.com": the hub hides addresses written with @ as ****
+-- (owner, 13 Dec 2026: "show the whole address not with ****").
+create or replace function public.hub_email(p_email text)
+returns text language sql immutable set search_path = '' as $$
+  select coalesce(replace(p_email, '@', ' (at) '), '?');
+$$;
+
 -- The dashboard languages (js/translations.js)
 create or replace function public.hub_ui_lang(p_code text)
 returns text language sql immutable set search_path = '' as $$
@@ -56,13 +63,13 @@ declare
   learning text; title text; lines text[] := '{}';
 begin
   if role = 'teacher' then
-    title := 'New teacher application: ' || coalesce(new.email, '?');
+    title := 'New teacher application: ' || public.hub_email(new.email);
     learning := nullif(m->'teacher_application'->>'language', '');
     if learning is not null then lines := lines || ('Teaches: ' || learning); end if;
   elsif role = 'admin' then
-    title := 'New admin account: ' || coalesce(new.email, '?');
+    title := 'New admin account: ' || public.hub_email(new.email);
   else
-    title := case when new.email_confirmed_at is null then 'New account, email not confirmed yet: ' else 'New account: ' end || coalesce(new.email, '?');
+    title := case when new.email_confirmed_at is null then 'New account, email not confirmed yet: ' else 'New account: ' end || public.hub_email(new.email);
     learning := nullif(p->>'language', '');
     if learning is not null then
       lines := lines || ('Learning: ' || learning || coalesce(' ' || nullif(p->>'level', ''), '')
@@ -72,7 +79,7 @@ begin
   if nullif(m->>'full_name', '') is not null then lines := lines || ('Name: ' || left(m->>'full_name', 100)); end if;
   lines := lines || ('Country: ' || coalesce(public.hub_country(m->>'country'), 'unknown'));
   lines := lines || ('Dashboard language: ' || coalesce(public.hub_ui_lang(m->>'ui_lang'), 'unknown'));
-  lines := lines || ('Email: ' || coalesce(new.email, '?'));
+  lines := lines || ('Email: ' || public.hub_email(new.email));
   perform public.hub_post('signup', title, array_to_string(lines, E'\n'));
   return new;
 exception when others then
@@ -95,8 +102,8 @@ begin
   if nullif(new.full_name, '') is not null then lines := lines || ('Name: ' || left(new.full_name, 100)); end if;
   lines := lines || ('Country: ' || coalesce(public.hub_country(coalesce(new.country, m->>'country')), 'unknown'));
   lines := lines || ('Dashboard language: ' || coalesce(public.hub_ui_lang(coalesce(new.ui_lang, m->>'ui_lang')), 'unknown'));
-  lines := lines || ('Email: ' || coalesce(u.email, '?'));
-  perform public.hub_post('signup', 'New learner: ' || coalesce(u.email, '?'), array_to_string(lines, E'\n'));
+  lines := lines || ('Email: ' || public.hub_email(u.email));
+  perform public.hub_post('signup', 'New learner: ' || public.hub_email(u.email), array_to_string(lines, E'\n'));
   return null;
 exception when others then
   raise warning 'notify_hub_learner failed: %', sqlerrm;
