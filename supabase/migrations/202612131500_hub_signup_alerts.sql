@@ -37,11 +37,12 @@ returns text language sql stable security definer set search_path = '' as $$
     else coalesce((select b.name || ' (' || b.country || ')' from public.country_bands b where b.country = upper(trim(p_code))), upper(trim(p_code))) end;
 $$;
 
--- The full email address, written "name (at) gmail.com": the hub hides addresses written with @ as ****
+-- The full email address with a full-width ＠ (U+FF20): the hub hides addresses written with a plain @ as ****,
+-- The owner picked this over "name (at) gmail.com" and a zero-width space around @ (13 Dec 2026).
 -- (owner, 13 Dec 2026: "show the whole address not with ****").
 create or replace function public.hub_email(p_email text)
 returns text language sql immutable set search_path = '' as $$
-  select coalesce(replace(p_email, '@', ' (at) '), '?');
+  select coalesce(replace(p_email, '@', U&'\FF20'), '?');
 $$;
 
 -- The dashboard languages (js/translations.js)
