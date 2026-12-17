@@ -2600,3 +2600,15 @@ Owner: "put a time that is good for me and good for europe, so we can also invit
 - Phone layout: the four-option columns of the multiple-choice tables were merged into one "Options" column so they fit on a phone.
 - Checks: site build passes (locked blocks unchanged, built in the LF-line-ending copy), `layout.spec.js` 92/92 passed, all four pages screenshotted at 1600 and 375 px, all 12 photos load, no sideways page scrolling.
 - Still open from the content plan: items 7-10. Owner items still open: the privacy-page line about the visit counter, and an optional Search Console re-index request for the new pages.
+
+## 17 Dec 2026 — Content plan items 7 and 8: German prepositions (fr) and Spanish B1/B2 level rewrites
+
+- `/fr/blog/prepositions-allemand-datif-accusatif`: added a summary table near the top covering six cases: dative always, accusative always, wo? and wohin?, dates, and the genitive. Added three sets of exercises, 24 original sentences, each with an answer table explaining every answer: fixed-case prepositions; wo? or wohin?; nach, zu, in, bei and an. The rules applied are the ones already checked in the article on 18 Nov (Goethe-Institut, DWDS, Duden). New search title "Prépositions allemandes : datif, accusatif, exercices".
+- `/es/blog/nivel-b1-ingles-examen` and `/es/blog/nivel-b2-ingles`: each article has a new section, "Qué nota pide la universidad", taken from the CRUE certificate table of 6 July 2026 (tables 1 to 4).
+  - B1: IELTS 4-5, TOEFL iBT 3-3,5 on the 1-6 band scale, PTE Academic 43, LanguageCert Academic 40-59, Pearson English International Certificate Nivel 2.
+  - B2: IELTS 5,5-6,5, TOEFL iBT 4-4,5, PTE Academic 59, LanguageCert Academic 60-74, Pearson English International Certificate Nivel 3, Michigan ECCE or MET B2.
+  - TOEIC: the CRUE table lists only the four-skills TOEIC, with a minimum per skill: B1 Listening 275, Reading 275, Speaking 120, Writing 120; B2 Listening 400, Reading 385, Speaking 160, Writing 150. A TOEIC Listening and Reading total is not in the table, and the articles say so.
+  - Other CRUE rules now explained: Cambridge general exams count only at the level sat, so a B2 First grade A counts as B2; the lowest skill decides the level; only exams taken in person count; recommended exemptions (Filología/Traducción up to C1 for postgraduate study, native speakers with a Bachillerato from B2).
+  - Both articles also got new titles and descriptions, a TOEIC/IELTS/TOEFL FAQ and new quiz questions. The B1 article now links to the new B1 exercises.
+- Checks: site build passes (locked blocks unchanged), `layout.spec.js` 92/92 passed, the new sections screenshotted at 1600 and 375 px. On a phone the French summary table squeezed three columns, so it became two. No sideways page scrolling.
+- Content plan items 9 (IELTS band scores) and 10 (nurses in Germany, ma) still open.

@@ -22,6 +22,9 @@
 // Horas de aprendizaje guiado de Cambridge (B1 350-400, B2 500-600), tomadas del artículo english-b2-level ya verificado.
 // No verificado y por tanto omitido: precios de los exámenes, rangos numéricos del Oxford Test of English
 // (la web de OUP bloquea la lectura automática), requisito B1 de grado fuera de Andalucía como norma general.
+// Añadido el 17 dic 2026 (plan Search Console, punto 8), de la tabla de la CRUE del 6 jul 2026 (tablas 1 a 4): fila B1 = IELTS 4-5,
+// TOEFL iBT 3-3,5 (bandas 1-6), TOEIC cuatro destrezas L275 R275 S120 W120, PTE Academic 43, LanguageCert Academic 40-59,
+// Pearson English International Certificate Nivel 2, Aptis B1, Linguaskill B1, ISE I, telc B1; solo exámenes presenciales.
 export default {
   key: 'english-b1-level',
   site: 'es',
@@ -29,18 +32,18 @@ export default {
   section: 'levels',
   course: 'English',
   published: '2026-11-18',
-  updated: '2026-11-18',
-  title: 'Nivel B1 de inglés: qué significa, qué examen hacer y para qué te lo piden',
-  metaTitle: 'Nivel B1 de inglés: examen, certificados y test – Alimun',
-  desc: 'Qué es el B1 de inglés según el MCER, qué exámenes oficiales lo acreditan en España (Cambridge, Trinity, Aptis, EOI) y en qué se diferencia de un test online.',
-  lead: 'El B1 es el nivel de inglés que muchas universidades españolas piden para darte el título de grado, y el primer certificado que mucha gente se saca. Aquí ves qué significa según el Consejo de Europa, **qué exámenes oficiales lo acreditan** y por qué un test B1 online no basta para demostrarlo.',
+  updated: '2026-12-17',
+  title: 'Nivel B1 de inglés: qué examen hacer y qué certificados acepta la universidad',
+  metaTitle: 'Nivel B1 de inglés: certificados y notas que valen – Alimun',
+  desc: 'Qué es el B1 de inglés, qué certificados acepta la universidad según la tabla de la CRUE (IELTS, TOEIC, TOEFL, Cambridge, EOI) y qué nota necesitas.',
+  lead: 'El B1 es el nivel de inglés que muchas universidades españolas piden para darte el título de grado, y el primer certificado que mucha gente se saca. Aquí ves qué significa según el Consejo de Europa, **qué certificados acepta la universidad**, qué nota necesitas en cada examen según la tabla de la CRUE y por qué un test B1 online no basta para demostrarlo.',
   photo: 'english-b1-level-library-study',
   sticker: { draw: 'teacup', say: 'En el B1 ya te apañas solo: el reto es demostrarlo.' },
   facts: [
     { label: '140-159', text: 'la puntuación en la Cambridge English Scale que da un certificado B1 en el B1 Preliminary y en Linguaskill' },
     { n: 65, unit: '%', text: 'de la nota total que necesitas para aprobar el Intermedio B1 de una Escuela Oficial de Idiomas' },
     { label: 'Solo presencial', text: 'la tabla de certificados de la CRUE solo da por válidos los exámenes hechos en un centro' },
-    { label: '350-400 horas', text: 'de aprendizaje guiado que indica Cambridge, de forma orientativa, para llegar al B1 desde cero' },
+    { label: 'TOEIC 275', text: 'el mínimo en Listening y en Reading que fija la CRUE para el B1, con 120 en Speaking y en Writing' },
   ],
   blocks: [
     { take: {
@@ -104,6 +107,28 @@ export default {
     } },
     { note: { title: 'Presencial, y con las cuatro destrezas', text: 'La CRUE solo da por válidos los exámenes hechos **de forma presencial**, y ese formato debe constar en el certificado. Antes de reservar una versión online desde casa, comprueba que quien te pide el B1 la acepta.', draw: 'cat' } },
 
+    { h: 'Qué nota pide la universidad para el B1: la tabla de la CRUE' },
+    { p: 'La tabla de certificados de la CRUE, en su versión del 6 de julio de 2026, es la referencia que siguen muchas universidades para decidir qué examen vale como B1. Para los exámenes de varios niveles fija **una nota o un nivel mínimo**, y es ahí donde más dudas hay. Estas son las cifras de la fila del B1 para los exámenes más frecuentes.' },
+    { table: {
+      head: ['Examen', 'Qué cuenta como B1 en la tabla de la CRUE'],
+      rows: [
+        ['IELTS (Academic o General Training)', 'Bandas de 4 a 5'],
+        ['TOEFL iBT', 'De 3 a 3,5 en la escala de bandas de 1 a 6'],
+        ['TOEIC de cuatro destrezas', 'Al menos 275 en Listening, 275 en Reading, 120 en Speaking y 120 en Writing'],
+        ['PTE Academic', '43'],
+        ['LanguageCert Academic', 'De 40 a 59 (B1 Breakthrough)'],
+        ['Linguaskill', 'Nivel B1 (de 140 a 159, según Cambridge)'],
+        ['Aptis', 'Nivel B1'],
+        ['Pearson English International Certificate', 'Nivel 2'],
+        ['Cambridge, exámenes generales', 'B1 Preliminary: solo el nivel al que te presentas'],
+        ['Trinity College London', 'ISE I'],
+        ['telc', 'telc B1'],
+      ],
+      note: 'Fuente: CRUE, Certificados para la acreditación de niveles de inglés, tablas 1 a 4 (6 de julio de 2026). Solo exámenes presenciales. Tu universidad puede tener su propia lista: consúltala antes de pagar.',
+    } },
+    { p: 'El **TOEIC** es el examen sobre el que más cifras equivocadas circulan. La tabla de la CRUE recoge el TOEIC de cuatro destrezas y fija un mínimo en cada una: para el B1, 275 en Listening y en Reading, y 120 en Speaking y en Writing. Una nota total del TOEIC Listening and Reading, sin las pruebas de Speaking y Writing, no aparece en la tabla, así que no la des por válida sin preguntar antes en tu universidad.' },
+    { p: 'Con el **TOEFL iBT** conviene fijarse en la escala. La tabla expresa la nota en bandas de 1 a 6, de modo que el B1 va de 3 a 3,5 y el B2 de 4 a 4,5. Si tu certificado da una puntuación de 0 a 120, pregunta en tu universidad cómo la convierte. Y recuerda la recomendación general de la CRUE: cuando el certificado desglosa las destrezas, el nivel que cuenta es **el de la destreza más baja**.' },
+
     { h: 'Por qué te piden un B1: el requisito para el título de grado' },
     { p: 'La razón más frecuente por la que alguien en España busca «examen B1 inglés» es la universidad. No hay una norma estatal única: cada universidad fija sus requisitos de idiomas, y en algunos grados el nivel exigido figura en la memoria de verificación del título. Pero en muchos casos **sin el B1 no hay título**, aunque hayas aprobado todas las asignaturas.' },
     { p: 'Las universidades públicas andaluzas son el ejemplo más claro. Comparten un Convenio de Colaboración para la Acreditación de Lenguas Extranjeras, firmado el 21 de junio de 2022 y actualizado en mayo de 2025, con una lista común de certificados. El reglamento de la Universidad de Huelva de 2026, por ejemplo, regula la acreditación del B1 en una lengua extranjera para obtener el título de grado. Según esa lista, los certificados recogidos tienen **validez indefinida** a efectos de los requisitos lingüísticos en las universidades andaluzas, se exige haber superado las cuatro destrezas y solo se aceptan exámenes hechos de forma presencial en una sede autorizada.' },
@@ -142,16 +167,19 @@ export default {
     { q: '¿Qué necesitas para aprobar el Intermedio B1 de una EOI?', options: ['El 50 % del total', 'El 60 % en cada destreza', 'El 65 % del total y al menos el 50 % en cada parte', 'Aprobar solo la parte escrita'], a: 2, why: 'El Real Decreto 1/2019 exige el 65 % de la puntuación total y un mínimo del 50 % en cada una de las cinco partes.' },
     { q: '¿En cuántos módulos se divide el Trinity ISE I?', options: ['Uno', 'Dos', 'Cuatro', 'Cinco'], a: 1, why: 'El ISE I tiene un módulo de Reading & Writing y otro de Speaking & Listening.' },
     { q: '¿Qué formato de examen acepta la CRUE en su tabla de certificados?', options: ['Solo online desde casa', 'Solo presencial', 'Cualquiera', 'Solo en papel'], a: 1, why: 'La CRUE solo considera válidos los exámenes hechos de forma presencial, y ese formato debe constar en el certificado.' },
+    { q: 'Según la tabla de la CRUE, ¿qué bandas de IELTS corresponden al B1?', options: ['De 3 a 3,5', 'De 4 a 5', 'De 5,5 a 6,5', 'De 7 a 8'], a: 1, why: 'La CRUE sitúa el IELTS de 4 a 5 en el B1 y el de 5,5 a 6,5 en el B2.' },
+    { q: '¿Qué versión del TOEIC recoge la tabla de la CRUE?', options: ['Solo Listening and Reading', 'La de cuatro destrezas, con un mínimo en cada una', 'Cualquier nota total por encima de 500', 'Ninguna'], a: 1, why: 'La tabla recoge el TOEIC de cuatro destrezas; para el B1 pide 275 en Listening y Reading y 120 en Speaking y Writing.' },
     { q: '¿Qué puntuación de Linguaskill corresponde al B1 según Cambridge?', options: ['De 120 a 139', 'De 140 a 159', 'De 160 a 179', 'De 180 a 199'], a: 1, why: 'En Linguaskill, de 140 a 159 es B1, de 160 a 179 B2 y de 180 a 199 C1.' },
   ],
   faq: [
     ['¿Un test de inglés B1 online sirve para acreditar el nivel?', 'No. Los tests gratuitos sirven para orientarte, pero no son exámenes oficiales y ninguna universidad ni administración los acepta. Para acreditar el B1 necesitas un certificado de un examen oficial, como el B1 Preliminary, el ISE I, Aptis, Linguaskill, el Oxford Test of English, el Intermedio B1 de la EOI o un CertAcles B1.'],
+    ['¿Qué nota de TOEIC, IELTS o TOEFL necesito para el B1?', 'Según la tabla de la CRUE de julio de 2026, el B1 es un IELTS de 4 a 5, un TOEFL iBT de 3 a 3,5 en la escala de bandas de 1 a 6 y, en el TOEIC de cuatro destrezas, al menos 275 en Listening, 275 en Reading, 120 en Speaking y 120 en Writing. Solo valen exámenes presenciales, y tu universidad puede tener su propia lista.'],
     ['¿Qué examen B1 de inglés es el más fácil?', 'No hay un examen fácil: todos evalúan el mismo nivel del MCER. Lo que cambia es el formato. Elige el que acepte tu universidad o tu convocatoria, haz un simulacro oficial de cada opción y quédate con aquel cuyo formato te resulte más cómodo.'],
     ['¿El B1 de Cambridge caduca?', 'Según Cambridge English, sus certificados no caducan, aunque cada organismo decide cuánta antigüedad acepta. En las universidades públicas andaluzas, los certificados de su lista tienen validez indefinida a efectos de los requisitos lingüísticos.'],
     ['¿Necesito el B1 para obtener mi título de grado?', 'Depende de tu universidad y de tu grado. En las universidades públicas andaluzas, por ejemplo, el B1 en una lengua extranjera es requisito para el título. Consulta la normativa de tu universidad o pregunta en la secretaría de tu facultad.'],
     ['¿Puedo presentarme directamente al B2 si me piden un B1?', 'Sí: un B2 acredita también el B1. Pero si no tienes asegurado el B2, ten en cuenta que en los exámenes generales de Cambridge la CRUE solo reconoce el nivel al que te presentas, así que un B2 First suspendido no te da un B1 en esas universidades.'],
   ],
-  related: ['english-b2-level', 'b2-first', 'cefr-english', 'ielts-or-cambridge', 'how-long-english'],
+  related: ['english-b2-level', 'english-b1-exercises', 'b2-first', 'cefr-english', 'ielts-or-cambridge', 'how-long-english'],
   sources: [
     ['Consejo de Europa, MCER: niveles comunes de referencia, escala global', 'https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale'],
     ['Consejo de Europa, Volumen complementario del MCER (2020)', 'https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-companion-volume'],

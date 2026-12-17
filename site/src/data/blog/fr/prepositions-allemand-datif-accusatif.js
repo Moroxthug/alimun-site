@@ -8,6 +8,8 @@
 // au nominatif reprend la déclinaison standard ; les colonnes accusatif et datif suivent la fiche du Goethe-Institut.
 // Non retenu faute de source officielle : la liste des prépositions exigées par niveau au Goethe-Zertifikat, toute statistique
 // sur les erreurs des apprenants, les formes fürs, durchs et ums.
+// Réécrit le 17 décembre 2026 (plan Search Console, point 7) : tableau récapitulatif en tête et 24 exercices corrigés,
+// tous originaux ; les règles appliquées sont celles déjà vérifiées ci-dessus.
 export default {
   key: 'german-prepositions',
   site: 'fr',
@@ -15,11 +17,11 @@ export default {
   section: 'grammar',
   course: 'German',
   published: '2026-11-18',
-  updated: '2026-11-18',
-  title: "Prépositions allemandes : datif ou accusatif ? Le guide complet",
-  metaTitle: "Prépositions allemandes : datif ou accusatif ? – Alimun",
-  desc: "Datif ou accusatif après une préposition allemande ? Les listes, le tableau des articles, wo ? et wohin ?, le génitif et les erreurs typiques des Français.",
-  lead: "Mit dem ou mit den ? In der ou in die ? En allemand, c'est la préposition qui décide du cas, et c'est le cas qui décide de l'article. La bonne nouvelle, c'est que **la plupart des prépositions ont un cas fixe**, et que les autres obéissent à une seule question. Voici tout ce qu'il faut savoir, avec le tableau des articles et les pièges que rencontrent les francophones.",
+  updated: '2026-12-17',
+  title: "Prépositions allemandes : datif ou accusatif ? Tableau, règles et exercices",
+  metaTitle: "Prépositions allemandes : datif, accusatif, exercices – Alimun",
+  desc: "Datif ou accusatif après une préposition allemande ? Tableau récapitulatif, wo ? et wohin ?, génitif, erreurs des Français et 24 exercices corrigés.",
+  lead: "Mit dem ou mit den ? In der ou in die ? En allemand, c'est la préposition qui décide du cas, et c'est le cas qui décide de l'article. La bonne nouvelle, c'est que **la plupart des prépositions ont un cas fixe**, et que les autres obéissent à une seule question. Voici tout ce qu'il faut savoir, avec **un tableau récapitulatif**, les pièges que rencontrent les francophones et 24 exercices corrigés.",
   photo: 'german-prepositions-fr-bookshelf',
   sticker: { draw: 'croissant', say: 'Das Croissant liegt auf dem Teller. Wo ? Datif !' },
   facts: [
@@ -30,6 +32,21 @@ export default {
   ],
   blocks: [
     { take: { title: "L'essentiel", text: "Chaque préposition allemande impose un cas au groupe nominal qui la suit. **Aus, bei, mit, nach, seit, von et zu** demandent toujours le datif. **Durch, für, gegen, ohne et um** demandent toujours l'accusatif. Neuf prépositions de lieu, an, auf, hinter, in, neben, über, unter, vor et zwischen, prennent le datif pour une position (wo ?) et l'accusatif pour un déplacement vers un lieu (wohin ?). Wegen, trotz, während et statt prennent le génitif à l'écrit. Retiens chaque préposition avec un article, jamais toute seule.", draw: 'owl' } },
+
+    { h: 'Le tableau récapitulatif' },
+    { p: "Voici toutes les règles de cette page en un seul tableau. Il tient sur un écran de téléphone : **fais-en une capture ou imprime-le**, et garde-le à côté de toi quand tu fais tes exercices. Les sections suivantes expliquent chaque ligne, avec des exemples et les pièges propres aux francophones." },
+    { table: {
+      head: ['Cas', 'Prépositions et exemples'],
+      rows: [
+        ['Datif, toujours', 'aus, bei, mit, nach, seit, von, zu (et gegenüber) : mit dem Zug, zur Schule'],
+        ['Accusatif, toujours', 'durch, für, gegen, ohne, um (et entlang placé après le nom) : für dich, durch den Park'],
+        ['Datif pour une position (wo ?)', 'an, auf, hinter, in, neben, über, unter, vor, zwischen : im Kino, auf dem Tisch'],
+        ['Accusatif pour un déplacement (wohin ?)', 'les mêmes neuf prépositions : ins Kino, auf den Tisch'],
+        ['Datif pour une date (wann ?)', 'an, in, vor : am Montag, im Mai, vor einer Woche'],
+        ['Génitif à l’écrit', 'wegen, trotz, während, statt : wegen des Wetters'],
+      ],
+      note: "Règles reprises des sections ci-dessous : fiche du Goethe-Institut pour les prépositions mixtes, DWDS et Duden pour les autres. Le tableau des articles (der, den, dem) se trouve un peu plus bas.",
+    } },
 
     { h: 'Pourquoi le français ne t’aide pas ici' },
     { p: "En français, la préposition est un mot invariable qui ne touche pas au reste de la phrase. On dit « avec le train », « pour le train », « dans le train », et l'article ne bouge pas. Cette habitude est précisément ce qui piège les francophones en allemand, car là-bas **la préposition commande un cas** : mit dem Zug, für den Zug, in dem Zug. Changer de préposition, c'est souvent changer d'article." },
@@ -173,6 +190,99 @@ export default {
       ['Ich gehe bei meiner Oma.', 'Ich gehe **zu** meiner Oma.', '« Aller chez » se dit zu ; bei sert pour être chez quelqu’un.'],
       ['Das ist für mir.', 'Das ist für **mich**.', "Für prend l'accusatif, donc le pronom mich."],
     ] },
+
+    { h: 'Exercices : datif ou accusatif ?' },
+    { p: "Trois séries de huit phrases pour vérifier que les règles sont acquises. Écris tes réponses avant de regarder le corrigé, qui suit juste après. Pour les deux premières séries, complète avec la bonne forme de l'article ou du possessif ; le nom est donné au nominatif pour que tu connaisses son genre." },
+    { h3: 'Série 1 : les prépositions à cas fixe' },
+    { table: {
+      head: ['Phrase', 'Nom'],
+      rows: [
+        ['Nach ___ Unterricht gehe ich ins Café.', 'der Unterricht'],
+        ['Ich mache das für ___ Schwester.', 'meine Schwester'],
+        ['Wir wohnen seit ___ Jahr in Lyon.', 'ein Jahr'],
+        ['Sie fährt mit ___ Fahrrad zur Arbeit.', 'das Fahrrad'],
+        ['Er läuft jeden Morgen durch ___ Wald.', 'der Wald'],
+        ['Das Paket ist von ___ Eltern.', 'meine Eltern'],
+        ['Ohne ___ Pass kannst du nicht fliegen.', 'dein Pass'],
+        ['Kommst du heute Abend zu ___ Party?', 'die Party'],
+      ],
+      note: 'Datif ou accusatif selon la préposition, sans exception.',
+    } },
+    { h3: 'Série 2 : wo ? ou wohin ?' },
+    { table: {
+      head: ['Phrase', 'Nom'],
+      rows: [
+        ['Ich lege das Handy auf ___ Tisch.', 'der Tisch'],
+        ['Das Handy liegt auf ___ Tisch.', 'der Tisch'],
+        ['Heute Abend gehen wir in ___ Oper.', 'die Oper'],
+        ['Das Bild hängt an ___ Wand.', 'die Wand'],
+        ['Er stellt die Flasche neben ___ Kühlschrank.', 'der Kühlschrank'],
+        ['Die Katze schläft unter ___ Bett.', 'das Bett'],
+        ['Ich setze mich zwischen ___ Kinder.', 'die Kinder'],
+        ['Der Bus hält direkt vor ___ Bahnhof.', 'der Bahnhof'],
+      ],
+      note: 'Pose-toi la question : est-ce que l’on change d’endroit ?',
+    } },
+    { h3: 'Série 3 : nach, zu, in, bei, an' },
+    { table: {
+      head: ['Phrase', 'Au choix'],
+      rows: [
+        ['Im Sommer fliegen wir ___ Spanien.', 'nach / in / zu'],
+        ['Morgen fahre ich ___ Schweiz.', 'nach der / in die / zur'],
+        ['Ich habe Zahnschmerzen, ich gehe heute ___ Zahnarzt.', 'beim / zum / im'],
+        ['Mein Bruder ist gerade ___ Friseur.', 'beim / zum / am'],
+        ['Es ist schon spät, ich gehe jetzt ___.', 'nach Hause / zu Hause'],
+        ['Am Sonntag bleiben wir ___.', 'nach Hause / zu Hause'],
+        ['Sie fährt jeden Morgen mit dem Bus ___ Uni.', 'zur / zum / in der'],
+        ['Wir sehen uns ___ Freitag.', 'am / im / um'],
+      ],
+      note: 'Une seule réponse correcte par phrase.',
+    } },
+
+    { h: 'Corrigé des exercices' },
+    { p: "Compte un point par bonne réponse. Si tu as plus de deux erreurs dans une série, relis la section correspondante, puis refais la série quelques jours plus tard sans regarder le corrigé." },
+    { h3: 'Corrigé de la série 1' },
+    { table: {
+      head: ['Phrase complète', 'Pourquoi'],
+      rows: [
+        ['Nach **dem** Unterricht gehe ich ins Café.', 'Nach prend toujours le datif ; Unterricht est masculin.'],
+        ['Ich mache das für **meine** Schwester.', "Für prend l'accusatif ; au féminin, l'accusatif garde la forme du nominatif."],
+        ['Wir wohnen seit **einem** Jahr in Lyon.', 'Seit prend le datif ; Jahr est neutre, donc einem.'],
+        ['Sie fährt mit **dem** Fahrrad zur Arbeit.', 'Mit prend toujours le datif ; Fahrrad est neutre.'],
+        ['Er läuft jeden Morgen durch **den** Wald.', "Durch prend l'accusatif ; seul le masculin change : den."],
+        ['Das Paket ist von **meinen** Eltern.', 'Von prend le datif ; au pluriel, le possessif devient meinen.'],
+        ['Ohne **deinen** Pass kannst du nicht fliegen.', "Ohne prend l'accusatif ; Pass est masculin."],
+        ['Kommst du heute Abend zu **der** Party?', 'Zu prend le datif ; Party est féminin. On dit presque toujours zur Party.'],
+      ],
+    } },
+    { h3: 'Corrigé de la série 2' },
+    { table: {
+      head: ['Phrase complète', 'Pourquoi'],
+      rows: [
+        ['Ich lege das Handy auf **den** Tisch.', "Legen : on pose l'objet quelque part, wohin ? Accusatif."],
+        ['Das Handy liegt auf **dem** Tisch.', "Liegen : l'objet est posé, wo ? Datif."],
+        ['Heute Abend gehen wir in **die** Oper.', "On va à l'opéra, wohin ? Accusatif ; Oper est féminin."],
+        ['Das Bild hängt an **der** Wand.', 'Hängen (hing, gehangen) décrit une position : datif ; Wand est féminin.'],
+        ['Er stellt die Flasche neben **den** Kühlschrank.', "Stellen : on place l'objet, wohin ? Accusatif."],
+        ['Die Katze schläft unter **dem** Bett.', 'Dormir quelque part est une position : datif ; Bett est neutre.'],
+        ['Ich setze mich zwischen **die** Kinder.', "Sich setzen : on change de place, wohin ? Accusatif pluriel."],
+        ['Der Bus hält direkt vor **dem** Bahnhof.', "Le bus s'arrête à un endroit, wo ? Datif."],
+      ],
+    } },
+    { h3: 'Corrigé de la série 3' },
+    { table: {
+      head: ['Phrase complète', 'Pourquoi'],
+      rows: [
+        ['Im Sommer fliegen wir **nach** Spanien.', 'Pays employé sans article : nach.'],
+        ['Morgen fahre ich **in die** Schweiz.', 'Pays avec article : in et l’accusatif.'],
+        ['Ich gehe heute **zum** Zahnarzt.', 'Aller chez quelqu’un : zu, contracté avec dem en zum.'],
+        ['Mein Bruder ist gerade **beim** Friseur.', 'Être chez quelqu’un : bei, contracté en beim.'],
+        ['Ich gehe jetzt **nach Hause**.', 'Mouvement vers la maison : nach Hause.'],
+        ['Am Sonntag bleiben wir **zu Hause**.', 'Rester chez soi est une position : zu Hause.'],
+        ['Sie fährt jeden Morgen mit dem Bus **zur** Uni.', 'Destination précise : zu der Uni, contracté en zur.'],
+        ['Wir sehen uns **am** Freitag.', 'Les jours de la semaine : an et le datif, contracté en am.'],
+      ],
+    } },
 
     { h: 'Comment apprendre tout cela pour de bon' },
     { p: "Connaître les règles ne suffit pas à les appliquer quand tu parles. Ce qui fonctionne, c'est d'**apprendre des groupes de mots entiers** : mit dem Zug, zum Bahnhof, seit einem Jahr, für dich, ins Kino, im Büro, nach Hause. Ce sont ces blocs qui te viennent quand tu parles vite, pas la règle. Pour les deux groupes fixes, répète-les à voix haute jusqu'à ce qu'ils sortent tout seuls, aus, bei, mit, nach, seit, von, zu, puis durch, für, gegen, ohne, um." },

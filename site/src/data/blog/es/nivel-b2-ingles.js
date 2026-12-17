@@ -19,6 +19,11 @@
 // IELTS 5,5-6,5, Linguaskill 160-179, Oxford Test of English 111-140, entre otros).
 // No verificado y por tanto omitido: requisitos B1/B2 generales para obtener títulos de grado (dependen de cada
 // universidad), requisitos actuales de C1 para docentes bilingües en otras comunidades, precios de los exámenes.
+// Añadido el 17 dic 2026 (plan Search Console, punto 8), de la tabla de la CRUE del 6 jul 2026 (tablas 1 a 4): fila B2 = IELTS 5,5-6,5,
+// TOEFL iBT 4-4,5 (bandas 1-6), TOEIC cuatro destrezas L400 R385 S160 W150, PTE Academic 59, LanguageCert Academic 60-74,
+// Pearson English International Certificate Nivel 3, Aptis B2, Linguaskill B2, ISE II, ECCE / MET B2, telc B2, EOI Intermedio B2
+// o Certificado de Nivel Avanzado (RD 1629/2006), CertAcles B2; Cambridge general: solo el nivel presentado; destreza más
+// baja si se desglosan; exenciones recomendadas (Filología / Traducción hasta C1 para posgrado; nativos con Bachillerato, B2).
 export default {
   key: 'english-b2-level',
   site: 'es',
@@ -26,18 +31,18 @@ export default {
   section: 'levels',
   course: 'English',
   published: '2026-11-11',
-  updated: '2026-11-11',
-  title: 'Nivel B2 de inglés: qué significa, cómo se acredita y cómo saber si lo tienes',
-  metaTitle: 'Nivel B2 de inglés: qué es, certificados y test gratis – Alimun',
-  desc: 'Qué significa tener un B2 de inglés según el MCER, qué exámenes lo acreditan en España (Cambridge, IELTS, EOI, CertAcles) y cómo hacerte un test B2 gratis.',
-  lead: 'El B2 es el nivel de inglés que más se pide en España: en la universidad, en las bolsas de profesorado bilingüe y en muchas ofertas de empleo. Aquí ves qué significa según el Consejo de Europa, **qué certificados lo acreditan** y cómo comprobar si ya lo tienes con un test gratuito y un simulacro oficial.',
+  updated: '2026-12-17',
+  title: 'Nivel B2 de inglés: qué es, qué certificados valen y qué nota necesitas',
+  metaTitle: 'Nivel B2 de inglés: certificados y notas que valen – Alimun',
+  desc: 'Qué es el B2 de inglés, qué certificados acepta la universidad según la CRUE (IELTS, TOEIC, TOEFL, Cambridge, EOI), qué nota necesitas y un test B2 gratis.',
+  lead: 'El B2 es el nivel de inglés que más se pide en España: en la universidad, en las bolsas de profesorado bilingüe y en muchas ofertas de empleo. Aquí ves qué significa según el Consejo de Europa, **qué certificados lo acreditan y con qué nota** según la tabla de la CRUE, y cómo comprobar si ya lo tienes con un test gratuito y un simulacro oficial.',
   photo: 'english-b2-level-es-reading',
   sticker: { draw: 'parrot', say: 'En el B2 ya no sobrevives en inglés: discutes.' },
   facts: [
     { label: '160-179', text: 'la puntuación del B2 First que da un certificado de nivel B2 en la Cambridge English Scale' },
     { label: 'IELTS 5,5-6,5', text: 'las bandas que el propio IELTS hace corresponder al B2' },
     { n: 65, unit: '%', text: 'de la nota total que necesitas para aprobar la prueba de certificación de una Escuela Oficial de Idiomas' },
-    { label: '500-600 horas', text: 'de aprendizaje guiado que indica Cambridge, de forma orientativa, para llegar al B2 desde cero' },
+    { label: 'TOEIC 400', text: 'el mínimo en Listening que fija la CRUE para el B2, con 385 en Reading, 160 en Speaking y 150 en Writing' },
   ],
   blocks: [
     { take: {
@@ -106,6 +111,32 @@ export default {
       note: 'Fuentes: cambridgeenglish.org, ielts.org, BOE (Real Decreto 1/2019), acles.es y BOJA. Precios y fechas cambian: consulta la página oficial o tu centro examinador.',
     } },
 
+    { h: 'Qué nota pide la universidad para el B2: la tabla de la CRUE' },
+    { p: 'Para las universidades, la referencia más usada es la tabla de certificados de la Conferencia de Rectores (CRUE), cuya versión del 6 de julio de 2026 recoge decenas de exámenes. En los que tienen un examen por nivel basta con aprobar el del B2; en los de varios niveles, la tabla fija **una nota o un nivel mínimo**. Estas son las cifras de la fila del B2.' },
+    { table: {
+      head: ['Examen', 'Qué cuenta como B2 en la tabla de la CRUE'],
+      rows: [
+        ['IELTS (Academic o General Training)', 'Bandas de 5,5 a 6,5'],
+        ['TOEFL iBT', 'De 4 a 4,5 en la escala de bandas de 1 a 6'],
+        ['TOEIC de cuatro destrezas', 'Al menos 400 en Listening, 385 en Reading, 160 en Speaking y 150 en Writing'],
+        ['PTE Academic', '59'],
+        ['LanguageCert Academic', 'De 60 a 74 (B2 Vantage)'],
+        ['Linguaskill', 'Nivel B2 (de 160 a 179, según Cambridge)'],
+        ['Aptis', 'Nivel B2'],
+        ['Pearson English International Certificate', 'Nivel 3'],
+        ['Cambridge, exámenes generales', 'B2 First: solo el nivel al que te presentas'],
+        ['Trinity College London', 'ISE II'],
+        ['Michigan Language Assessment', 'ECCE o MET de nivel B2'],
+        ['telc', 'telc B2'],
+        ['Escuela Oficial de Idiomas', 'Intermedio B2, o el antiguo Certificado de Nivel Avanzado'],
+        ['CertAcles', 'CertAcles B2'],
+      ],
+      note: 'Fuente: CRUE, Certificados para la acreditación de niveles de inglés, tablas 1 a 4 (6 de julio de 2026). Solo exámenes presenciales. Tu universidad puede tener su propia lista: consúltala antes de pagar.',
+    } },
+    { p: 'Tres detalles de esta tabla cambian decisiones reales. El primero es el **TOEIC**: la CRUE recoge la versión de cuatro destrezas y pide un mínimo en cada una, 400 en Listening, 385 en Reading, 160 en Speaking y 150 en Writing. Una nota total del TOEIC Listening and Reading, sin Speaking ni Writing, no aparece en la tabla. El segundo es el **TOEFL iBT**, que la tabla expresa en bandas de 1 a 6: el B2 va de 4 a 4,5, y si tu certificado da una puntuación de 0 a 120, pregunta cómo la convierten.' },
+    { p: 'El tercero afecta al **B2 First**. Aunque Cambridge da un certificado de nivel C1 con una puntuación de 180 a 190, la CRUE indica que en sus exámenes generales solo se reconoce el nivel al que te presentaste: para esas universidades, ese certificado acredita un B2. Además, cuando un certificado desglosa las destrezas, la CRUE recomienda tomar como nivel **el de la destreza más baja**, con independencia del nivel global que figure en el documento.' },
+    { p: 'La misma tabla recoge dos recomendaciones sobre exenciones. Los titulados en Filología en una lengua extranjera, o en Traducción para su lengua B, que quieran acceder a un posgrado quedarían exentos de acreditar esa lengua hasta el C1 incluido. Y los hablantes nativos que tengan el Bachillerato o un título afín de su país podrían quedar exentos de acreditar el B2 de esa lengua, igual que los estudiantes españoles con un Bachillerato hecho en lengua extranjera según un sistema educativo europeo, como el Bachillerato Internacional.' },
+
     { h: 'Dónde se pide el B2 en España' },
     { p: 'El B2 aparece en requisitos de universidades, programas de movilidad, procesos de selección y ofertas de empleo. No hay una regla única para todo el país: cada universidad fija sus requisitos de idiomas y cada administración los suyos en cada convocatoria. Por eso el consejo es siempre el mismo: lee **la normativa o la convocatoria** que te afecta y mira qué nivel y qué certificados aceptan antes de pagar un examen.' },
     { p: 'Un buen ejemplo de cómo se concreta esto es el profesorado bilingüe en Andalucía. En la convocatoria extraordinaria de bolsas de trabajo publicada en el BOJA el 20 de marzo de 2024, para los puestos bilingües de inglés se pedía, entre otras opciones, el **certificado de Intermedio B2 o de Avanzado B2** de una EOI, un nivel superior, o uno de los certificados del anexo de la convocatoria. Para el B2 de inglés, ese anexo incluía el First Certificate de Cambridge, el ISE II de Trinity, Aptis, el IELTS de 5,5 a 6,5, Linguaskill de 160 a 179 y el Oxford Test of English, entre otros.' },
@@ -150,13 +181,15 @@ export default {
     { q: '¿Con qué puntuación en la Cambridge English Scale da el B2 First un certificado de nivel B2?', options: ['De 122 a 139', 'De 140 a 159', 'De 160 a 179', 'De 180 a 190'], a: 2, why: 'De 160 a 179 obtienes el B2 (grado C hasta 172, grado B desde 173); de 180 a 190 el certificado es de nivel C1.' },
     { q: 'Según el IELTS, ¿qué bandas corresponden al B2?', options: ['De 4 a 5', 'De 5,5 a 6,5', 'De 7 a 8', 'Solo la 9'], a: 1, why: 'El IELTS hace corresponder las bandas de 5,5 a 6,5 con el B2 y las de 7 a 8 con el C1.' },
     { q: '¿Qué necesitas para aprobar la prueba de certificación de Intermedio B2 de una EOI?', options: ['El 50 % del total, sin mínimos por parte', 'El 65 % del total y al menos el 50 % en cada parte', 'El 60 % en cada destreza', 'Aprobar solo la parte escrita'], a: 1, why: 'El Real Decreto 1/2019 exige el 65 % de la puntuación total y un mínimo del 50 % en cada una de las cinco partes.' },
+    { q: 'Según la tabla de la CRUE, ¿qué nota mínima de TOEIC Listening pide el B2?', options: ['275', '400', '490', '785'], a: 1, why: 'Para el B2, la CRUE pide en el TOEIC de cuatro destrezas al menos 400 en Listening, 385 en Reading, 160 en Speaking y 150 en Writing.' },
     { q: '¿Quién ha reconocido el modelo de exámenes CertAcles?', options: ['El British Council', 'La CRUE y CercleS', 'El Instituto Cervantes', 'Cambridge English'], a: 1, why: 'Según ACLES, su modelo de exámenes está reconocido por la CRUE y por la confederación europea CercleS.' },
     { q: '¿Cuántas horas de aprendizaje guiado indica Cambridge, aproximadamente, para llegar al B2 desde cero?', options: ['De 180 a 200', 'De 350 a 400', 'De 500 a 600', 'De 1.000 a 1.200'], a: 2, why: 'Cambridge indica unas 500 a 600 horas guiadas acumuladas para el B2, solo como orientación.' },
   ],
   faq: [
     ['¿Un test de inglés B2 online gratis sirve como certificado?', 'No. Los tests gratuitos, incluido el de Cambridge y nuestro quiz B2, sirven para orientarte, pero no son exámenes oficiales. Para demostrar el B2 ante una universidad, una empresa o una administración necesitas un certificado de una entidad que ellas acepten, como el B2 First, el IELTS, la EOI o un examen CertAcles.'],
     ['¿Qué vale más, el B2 de la EOI o el B2 First?', 'Los dos acreditan un B2. El de la EOI es un título oficial con validez en todo el territorio nacional y el B2 First es un certificado internacional que no caduca. Lo importante es cuál acepta quien te lo pide: mira la lista de su convocatoria o normativa.'],
-    ['Si saco 180 en el B2 First, ¿tengo un C1?', 'Con una puntuación de 180 a 190 el B2 First te da el grado A y un certificado de nivel C1. Aun así, si necesitas demostrar plenamente un C1, el examen pensado para ese nivel es el C1 Advanced.'],
+    ['Si saco 180 en el B2 First, ¿tengo un C1?', 'Con una puntuación de 180 a 190 el B2 First te da el grado A y un certificado de nivel C1. Pero la tabla de la CRUE solo reconoce en los exámenes generales de Cambridge el nivel al que te presentaste, así que las universidades que la siguen lo cuentan como B2. Si necesitas un C1, el examen pensado para ese nivel es el C1 Advanced.'],
+    ['¿Qué nota de TOEIC, IELTS o TOEFL necesito para el B2?', 'Según la tabla de la CRUE de julio de 2026, el B2 es un IELTS de 5,5 a 6,5, un TOEFL iBT de 4 a 4,5 en la escala de bandas de 1 a 6 y, en el TOEIC de cuatro destrezas, al menos 400 en Listening, 385 en Reading, 160 en Speaking y 150 en Writing. Solo valen exámenes presenciales, y tu universidad puede tener su propia lista.'],
     ['¿Puedo presentarme al B2 de la EOI sin haber estudiado allí?', 'Sí. Según el Real Decreto 1/2019, puedes matricularte por libre en las pruebas de cualquier nivel sin tener los certificados de los niveles anteriores. Las fechas, la matrícula y las tasas las fija cada comunidad autónoma.'],
     ['¿Cuánto se tarda en pasar de B1 a B2?', 'Depende de cuánto estudies y de cuánto uses el inglés. Como referencia, Cambridge indica unas 350 a 400 horas guiadas acumuladas para el B1 y unas 500 a 600 para el B2, empezando desde cero.'],
   ],
@@ -172,6 +205,7 @@ export default {
     ['IELTS y el MCER', 'https://ielts.org/news-and-insights/everything-you-need-to-know-about-ielts-and-the-cefr'],
     ['BOE, Real Decreto 1041/2017 (niveles de las Escuelas Oficiales de Idiomas)', 'https://www.boe.es/eli/es/rd/2017/12/22/1041/con'],
     ['BOE, Real Decreto 1/2019 (pruebas de certificación de las EOI)', 'https://www.boe.es/boe/dias/2019/01/12/pdfs/BOE-A-2019-317.pdf'],
+    ['CRUE, certificados para la acreditación de niveles de inglés (julio de 2026)', 'https://proyectos.crue.org/acreditacion/wp-content/uploads/sites/3/2026/07/tabla_equivalencias_ingles_06_07_2026-1.pdf'],
     ['ACLES, modelo de acreditación de exámenes CertAcles', 'https://www.acles.es/uploads/archivos/examenes/certacles-modelo-acreditacion-examenes-acles.pdf'],
     ['BOJA núm. 56, 20 de marzo de 2024: bolsas de trabajo con perfil bilingüe (Junta de Andalucía)', 'https://cdn.juntadeandalucia.es/boja/2024/56/BOJA24-056-00023-42020-01_00298815.pdf'],
     ['Alimun: Quiz de inglés B2 gratis', 'https://alimun.com/es/recursos/quiz-ingles-b2'],
