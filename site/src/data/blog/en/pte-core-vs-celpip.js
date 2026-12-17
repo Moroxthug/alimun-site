@@ -8,7 +8,9 @@
 // in 2 to 4 business days, read from its guidebook and results page via search, since celpip.ca blocks automated page
 // loads) and ielts.org (General Training timings, computer results usually within 1 to 2 days). Fees left out: Pearson
 // shows prices only per country through its price finder. Complements celpip-vs-ielts.js. Alimun is not affiliated
-// with Pearson, Paragon (CELPIP) or IELTS.
+// with Pearson, Paragon (CELPIP) or IELTS. 16 Dec 2026: retake, rescore and technical review rules read on
+// pearsonpte.com (rescore policy, updated 25 Aug 2026; PTE Core Test Taker Handbook) and celpip.ca (policies and forms,
+// results page, opened in a browser). CELPIP re-evaluation fee amounts are not shown there, so none is given.
 export default {
   key: 'pte-core-canada',
   site: 'en',
@@ -16,17 +18,17 @@ export default {
   section: 'exams',
   course: 'English',
   published: '2026-11-17',
-  updated: '2026-11-17',
-  title: 'PTE Core vs CELPIP: which English test for Canada PR, and PTE scores to CLB',
-  metaTitle: 'PTE Core vs CELPIP for Canada PR, and PTE Core to CLB – Alimun',
-  desc: 'PTE Core vs CELPIP (and IELTS General) for Express Entry, PR and citizenship: format, duration, results, the official PTE Core to CLB table, how to choose.',
+  updated: '2026-12-16',
+  title: 'PTE Core vs CELPIP: format, CLB scores, retakes and rescoring compared',
+  metaTitle: 'PTE Core vs CELPIP for Canada PR: scores and retakes – Alimun',
+  desc: 'PTE Core vs CELPIP for Canada PR: test length, results time, retake and rescore rules, the official PTE Core to CLB table, and when switching makes sense.',
   lead: "Since 2024, Canada has a third English test for permanent residence: **PTE Core**, from Pearson. It is shorter than CELPIP and IELTS and works very differently, but it leads to the same Canadian Language Benchmark levels. Here is what it looks like, how its scores convert to CLB, and when it is the better pick.",
   photo: 'pte-core-canada-laptop-headphones',
   sticker: { draw: 'suitcase', say: 'Three tests, one CLB scale.' },
   facts: [
     { n: 2, unit: 'hours', text: 'roughly how long PTE Core takes, in three parts, at a computer in a test center' },
     { n: 90, text: 'the top PTE Core score in each skill, on a scale that starts at 10' },
-    { n: 2, unit: 'years', text: 'how old your results can be when you create your Express Entry profile and when you apply for PR' },
+    { n: 5, unit: 'days', text: 'the window in which CELPIP lets you register for only one test; PTE Core makes you wait for your last scores' },
     { label: '42 and 28', text: 'the PTE Core speaking and listening scores IRCC lists for citizenship' },
   ],
   blocks: [
@@ -75,7 +77,7 @@ export default {
       note: 'PTE Core skill scores and the CLB level IRCC gives them, from the IRCC Express Entry language test page (the table lists CLB 10 and above as 89+, 89+, 88+ and 90). Check the page before you apply, as tables can change.',
     } },
     { p: "Two things stand out. First, the ranges are not the same across skills: **CLB 7 starts at 60** in listening and reading, but at 68 in speaking and 69 in writing. Second, the top of the writing column is very tight. CLB 9 in writing needs 88 or 89, and CLB 10 needs a perfect 90, while reading reaches CLB 10 at 88. If you are chasing the highest Express Entry points, writing is usually the skill to watch." },
-    { p: "With CELPIP-General the conversion is simpler: from level 4 upward, **your CELPIP level is your CLB level** in each skill. With IELTS General Training, each skill has its own band table; for example, CLB 9 needs 8.0 in listening but 7.0 in the other three. Our guide to **CLB levels** explains what each benchmark means, and our article on Express Entry language points shows how the levels turn into points." },
+    { p: "With CELPIP-General the conversion is simpler: from level 4 upward, **your CELPIP level is your CLB level** in each skill. So you can read the table as a PTE Core to CELPIP comparison too: 84 in PTE Core speaking is CLB 9, worth the same to IRCC as CELPIP 9 in speaking. With IELTS General Training, each skill has its own band table; for example, CLB 9 needs 8.0 in listening but 7.0 in the other three. Our guide to **CLB levels** explains what each benchmark means, and our article on Express Entry language points shows how the levels turn into points." },
     { p: "Remember what the minimums are. The Federal Skilled Worker Program asks for CLB 7 in all four abilities. The Canadian Experience Class asks for CLB 7 for TEER 0 or 1 jobs and CLB 5 for TEER 2 or 3. The Federal Skilled Trades Program asks for CLB 5 in speaking and listening and CLB 4 in reading and writing. Those are entry levels; higher CLB levels bring more points." },
 
     { cta: true },
@@ -104,6 +106,33 @@ export default {
     { p: "IELTS is the only one of the three with a human examiner in front of you. CELPIP and PTE Core both record you at a computer, but in different ways. CELPIP asks for eight fuller answers, such as giving advice or persuading someone. PTE Core mixes reading aloud, repeating sentences, describing an image and responding to a situation, so pronunciation and **smooth, steady delivery** count a lot, and the answers are short." },
     { figure: { photo: 'pte-core-canada-checking-results', alt: 'A man sitting at a cafe window counter looking at his phone', caption: 'PTE Core and CELPIP results usually arrive online within a few business days, and IELTS on computer within one or two.' } },
 
+    { h: 'Retakes and rescoring: PTE Core vs CELPIP' },
+    { p: "Few people plan for a second attempt, yet the rules are quite different and they matter when a deadline is close. Neither test lets you **repeat a single skill**. CELPIP says plainly that it does not offer single components, and with PTE Core you book the whole test again." },
+    { table: {
+      head: ['', 'PTE Core', 'CELPIP-General'],
+      rows: [
+        ['When you can retake', 'Once you have the scores from your last test; one booking at a time', 'No more than one test session within five calendar days'],
+        ['Limit on attempts', 'Up to 12 tests in 12 months, more only with permission', 'No yearly limit given in the retake policy'],
+        ['Score review', 'Rescore by a human expert', 'Re-evaluation of the components you choose'],
+        ['Deadline to ask', '14 calendar days after your score is available, by phone', '6 months after the test date, in your CELPIP account'],
+        ['What is reviewed', 'Spoken answers and open-ended written answers', 'Any component, once each; a change in Listening or Reading is unlikely, as they are scored by computer'],
+        ['Fee', '160 US dollars', 'Depends on the components; shown when you apply'],
+        ['If the score changes', 'It can go up or down and replaces the old one; the fee is refunded', 'The fee for Speaking or Writing is refunded if that level goes up'],
+        ['How long it takes', 'Not stated on the rescore page', 'About one to two weeks'],
+      ],
+      note: "From Pearson's rescore policy (updated 25 August 2026) and PTE Core Test Taker Handbook, and CELPIP's policies and results pages, read on 16 December 2026. Rules and fees change, so check before you pay.",
+    } },
+    { h3: 'Should you ask for a PTE Core rescore?' },
+    { p: "Think about the risk first. Pearson warns that in most cases the score stays the same, and that it **can also go down**. The new score replaces the old one at once, so a lower result cannot be undone. You can ask only once per test, only for your most recent test, and not if you have already booked another one. Ask before you send your score to anyone." },
+    { p: "If you think the microphone or the recording failed, there is a separate service. A **technical review** costs 50 US dollars and checks your audio for technical problems. It never changes your score, but if a problem is found, Pearson refunds both the review and the test fee. You have 15 business days from receiving your results to request it." },
+    { h3: 'Should you ask for a CELPIP re-evaluation?' },
+    { p: "It makes most sense when you are **one level short in Speaking or Writing**, the two parts rated by people. You can pick only the component you need, and you have six months from the test date. Requests are final once sent. If your Express Entry plans cannot wait one to two weeks, a new test may be quicker, since normal results arrive in two to four business days." },
+
+    { h: 'Switching from PTE Core to CELPIP, or the other way' },
+    { p: "People usually think about switching after a disappointing result. A switch helps when **the format was the problem**, not your English. If PTE Core dictation and gap fills cost you points because of spelling, CELPIP's multiple choice listening and reading may show your understanding better. If CELPIP's longer speaking answers left you with nothing to say, PTE Core's shorter tasks may suit you." },
+    { p: "It helps less when the same skill is weak on both. Someone at CLB 6 in writing will still have to produce clear, correct English for the CELPIP email and survey, or for the PTE Core summary and email. Look at your four CLB levels, find the lowest, and ask whether **the task or the language** held you back. If you honestly cannot tell, take a free practice test in the other format before you pay for it." },
+    { p: "Your old result does not disappear when you switch. Any accepted test under two years old can still be used, so keep it until the new one is better. Test centers and free dates differ a lot from one country to another, and in India, for example, from one city to another, so **search for real dates** on pearsonpte.com and celpip.ca before you decide." },
+
     { h: 'Who tends to prefer which test' },
     { p: "There is no easiest test in general, because IRCC maps all three to the same benchmarks. There are, however, clear patterns in what each format rewards. The best choice is the one where your real level shows on the day." },
     { panels: [
@@ -126,7 +155,7 @@ export default {
     { p: "Practice speaking into a microphone and listen back. Read short texts aloud at a steady pace, describe charts and photos in 40 seconds, and repeat sentences you hear in podcasts. Aim for **clear, continuous speech** rather than long pauses while you search for a better word." },
     { p: "Train your spelling and typing. Dictation, gap fills and short summaries all depend on writing words correctly, quickly. Ten minutes of dictation a day from any clear audio source is simple and effective. For the email task, practice short, polite replies that answer every point in the prompt." },
     { p: "Finally, sit at least one full practice test under real timing. Two hours goes fast, but the Speaking and Writing part comes first and sets the tone. A full run shows you where you lose time. If you would like a teacher's help with the language side, Alimun runs **live English classes in small groups**, with speaking in every lesson and writing your teacher corrects; the free level test tells you where to start. Our classes are not official PTE Core preparation, and Alimun is not affiliated with Pearson." },
-    { note: { title: 'Switching from IELTS or CELPIP?', text: "If you already have a result from another approved test, you do not need to start again for the CLB scale: all three convert to the same levels. What changes is the format. Give yourself time to get used to PTE Core's short timed items before you book, and keep your old result until the new one is in.", draw: 'cat' } },
+    { note: { title: 'Coming from IELTS?', text: "The CLB scale stays the same, but the tasks do not. Give yourself time to get used to PTE Core's short timed items before you book, and keep your IELTS result until the new one is in.", draw: 'cat' } },
 
     { h: 'Common mistakes' },
     { p: "The costliest mistake is **booking the wrong test**: PTE Academic instead of PTE Core, IELTS Academic instead of General Training, or CELPIP-General LS when Express Entry needs all four abilities. Check the IRCC page for your program before paying." },
@@ -135,7 +164,7 @@ export default {
   ],
   quiz: [
     { q: 'Which Pearson test does IRCC accept for Express Entry?', options: ['PTE Academic', 'PTE Core', 'PTE Home', 'Any PTE test'], a: 1, why: 'IRCC lists PTE Core as the approved Pearson test; you must take the PTE Core option.' },
-    { q: 'From when could candidates first take PTE Core, according to Pearson?', options: ['January 2023', 'February 12, 2024', 'September 2024', 'January 2025'], a: 1, why: 'Pearson says IRCC approved the test in 2023 and the first tests could be taken from February 12, 2024.' },
+    { q: 'What can happen to your score after a PTE Core rescore?', options: ['It can only go up', 'It can go up or down, and replaces the old one', 'You choose which score to keep', 'It is averaged with the old one'], a: 1, why: 'Pearson says the score can go up or down, and a changed score replaces the old one immediately.' },
     { q: 'What is the PTE Core score scale for each skill?', options: ['0 to 9', '1 to 12', '10 to 90', '0 to 120'], a: 2, why: 'PTE Core reports an overall score and four skill scores, all from 10 to 90.' },
     { q: 'Using the IRCC table, what CLB does a PTE Core listening score of 62 give?', options: ['CLB 6', 'CLB 7', 'CLB 8', 'CLB 9'], a: 1, why: 'Listening scores from 60 to 70 convert to CLB 7.' },
     { q: 'Which PTE Core writing score does IRCC list for CLB 10?', options: ['80', '85', '88', '90'], a: 3, why: 'CLB 10 in writing needs 90, the top of the scale; CLB 9 is 88 to 89.' },
@@ -147,7 +176,7 @@ export default {
     ['Is PTE Core accepted for Canada PR?', 'Yes. IRCC lists PTE Core with CELPIP-General and IELTS General Training as the approved English tests for Express Entry and the other economic programs that need a language test, such as the Atlantic Immigration Program and the caregiver programs. You must take PTE Core, not PTE Academic.'],
     ['How do I convert my PTE Core score to CLB?', 'Use the IRCC table, one skill at a time. For example, CLB 7 is 68 to 75 in speaking, 60 to 70 in listening, 60 to 68 in reading and 69 to 78 in writing. The overall score is not converted.'],
     ['Is PTE Core easier than CELPIP?', 'Neither is easier on paper, because IRCC converts both to the same CLB levels. PTE Core is shorter, with many short timed tasks and a strong focus on typing and spelling; CELPIP is longer, with fuller tasks set in Canadian daily life. The easier test is the one whose format suits you.'],
-    ['Can I take PTE Core online at home?', 'No. Pearson says PTE Core is only available at PTE test centers, on a computer.'],
+    ['How soon can I retake PTE Core or CELPIP?', 'You can book PTE Core again once you have the scores from your last test, up to 12 tests in 12 months. CELPIP allows one test session within five calendar days. In both cases you repeat the whole test, not one skill.'],
     ['How long are PTE Core results valid for Canada?', 'For Express Entry, results must be less than two years old when you create your profile and when you submit your PR application. Pearson also says a PTE Core score is valid for two years from the test date.'],
   ],
   related: ['celpip-or-ielts', 'celpip-to-ielts', 'clb-levels', 'express-entry-language', 'toefl-or-ielts'],
@@ -160,6 +189,9 @@ export default {
     ['Pearson: PTE Core Speaking and Writing format', 'https://www.pearsonpte.com/pte-core/test-format/speaking-writing'],
     ['Pearson: PTE Core Reading format', 'https://www.pearsonpte.com/pte-core/test-format/reading'],
     ['Pearson: PTE Core Listening format', 'https://www.pearsonpte.com/pte-core/test-format/listening'],
+    ['Pearson: requesting a rescore or technical review', 'https://www.pearsonpte.com/policy-center/rescore-policy/'],
+    ['Pearson: PTE Core Test Taker Handbook (PDF)', 'https://www.pearsonpte.com/content/dam/ELL/pte/pearsonpte/pdfs/pte-core-test-taker-handbook.pdf'],
+    ['CELPIP: policies and forms (retakes and re-evaluation)', 'https://www.celpip.ca/take-celpip/policies-forms/'],
     ['Pearson: PTE Core FAQs', 'https://www.pearsonpte.com/help-center/general-faqs/pte-core/'],
     ['Pearson: bookings open for PTE Core (January 2024)', 'https://www.pearsonpte.com/news/pte-core-new-english-proficiency-test-for-canadian-migration/'],
     ['CELPIP-General', 'https://www.celpip.ca/celpip-general/'],

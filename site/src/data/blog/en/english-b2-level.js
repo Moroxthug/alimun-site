@@ -14,7 +14,9 @@
 // tests count). Cambridge guided learning hours (support.cambridgeenglish.org blocks automated reading; B2 First
 // about 500-600 hours and about 200 hours per level confirmed through search, B1 350-400 and C1 700-800 as in the
 // checked how-long-english article). Not verified and left out: exam fees, university-specific requirements,
-// a start date for the Skilled Worker B2 rule, B1 bands for IELTS.
+// a start date for the Skilled Worker B2 rule, B1 bands for IELTS. 16 Dec 2026: B2+ section added from the CEFR
+// Companion Volume, Appendix 1 (salient features of the levels, "strong Vantage" B2+), paraphrased from the copy on
+// slo.nl because coe.int blocks automated reading. No exam score is given for B2+: no board read here publishes one.
 export default {
   key: 'english-b2-level',
   site: 'en',
@@ -22,11 +24,11 @@ export default {
   section: 'levels',
   course: 'English',
   published: '2026-11-11',
-  updated: '2026-11-11',
-  title: 'B2 level English: what it means and how to know if you have it',
-  metaTitle: 'B2 level English: what it means, exam scores and tests – Alimun',
-  desc: 'What B2 (upper intermediate) English means on the CEFR, the B2 scores in B2 First, IELTS, TOEFL and Duolingo, where B2 is required and how to check yours.',
-  lead: 'B2 is the level that shows up most often on visa rules, university pages and job ads. Here is what it means in practice, **how each major exam reports it**, and how to find out honestly whether you are there yet.',
+  updated: '2026-12-16',
+  title: 'B2 and B2+ English level: what they mean, scores and how to check yours',
+  metaTitle: 'B2 and B2+ English level: meaning and exam scores – Alimun',
+  desc: 'What B2 and B2+ English mean, whether B2 is a good level, the B2 scores in IELTS, B2 First, TOEFL and Duolingo, where B2 is required and how to check yours.',
+  lead: 'B2 is a level you meet again and again on visa rules, university pages and job ads. Here is what B2 and B2+ mean in practice, **how each major exam reports B2**, and how to find out honestly whether you are there yet.',
   photo: 'english-b2-level-en-discussion',
   sticker: { draw: 'parrot', say: 'At B2 you stop getting by and start arguing back.' },
   facts: [
@@ -38,7 +40,7 @@ export default {
   blocks: [
     { take: {
       title: 'The short answer',
-      text: "B2, or **upper intermediate**, means you can follow the main ideas of complex texts, including technical discussion in your own field, and hold a conversation with native speakers without strain on either side. You prove it with an exam such as B2 First (160 to 179), IELTS (5.5 to 6.5), the new TOEFL iBT (4 or 4.5) or the Duolingo English Test (100 to 125). To check where you are, start with a free level check and then sit **an official sample test under real timing**.",
+      text: "B2, or **upper intermediate**, means you can follow the main ideas of complex texts, including technical discussion in your own field, and hold a conversation with native speakers without strain on either side. **B2+** is the top half of the same level: you also steer the discussion and link your ideas smoothly. You prove B2 with an exam such as B2 First (160 to 179), IELTS (5.5 to 6.5), the new TOEFL iBT (4 or 4.5) or the Duolingo English Test (100 to 125). To check where you are, start with a free level check and then sit **an official sample test under real timing**.",
       draw: 'owl',
     } },
 
@@ -46,7 +48,26 @@ export default {
     { p: "B2 is the fourth of the six levels of the **Common European Framework of Reference for Languages** (CEFR), the scale the Council of Europe published in 2001 and that most exams, schools and governments now use. Together with B1 it makes up the independent user stage, and its official English name is Vantage. In everyday English, schools and course books usually call it upper intermediate." },
     { p: "The CEFR does not count words or grammar rules. It describes what you **can do** with the language. On the global scale, a B2 user understands the main ideas of complex text on both concrete and abstract topics, including technical discussions in their own field. They interact with enough fluency and spontaneity that regular conversation with native speakers works without strain for either party. And they can write clear, detailed text on a wide range of subjects and explain a viewpoint on a topical issue, giving the advantages and disadvantages of different options." },
     { p: "That last part is the heart of B2. At B1 you can describe what happened and say what you think in simple terms. At B2 you can **build an argument**: weigh options, defend a position, push back politely and keep going when the conversation moves somewhere you did not plan. You still make mistakes, and you still search for words sometimes, but the mistakes rarely stop the other person from understanding you." },
-    { p: "In 2020 the Council of Europe published the CEFR Companion Volume, which describes the plus levels in more detail. If a teacher tells you that you are B2+, it means you are solidly B2 and already doing some things that belong to C1, though not yet consistently across every skill." },
+
+    { h: 'What B2+ means, and how it differs from B2 and C1' },
+    { p: "B2+ is a real part of the framework, not a school's invention. The Council of Europe's CEFR Companion Volume describes it as **a strong Vantage performance**: everything that makes someone B2, done more skillfully, before the jump to C1. You may also see it written as upper B2 or B2.2 in course names, although each school draws that line in its own way." },
+    { p: "The document says what is new at B2+. The first thing is managing a conversation: you respond to what others say, build on it and connect your own point to theirs. The second is the way you link ideas, with a wider choice of connectors and an argument that develops step by step and highlights what matters. The third is **negotiating**: asking for compensation persuasively, for example, or saying clearly how far you are prepared to go." },
+    { table: {
+      head: ['Level', 'In a discussion', 'Linking ideas'],
+      rows: [
+        ['B2', 'You explain and defend your opinion and keep the conversation going.', 'You connect sentences with a limited set of linking words.'],
+        ['B2+', 'You also pick up on what others say and tie your point to theirs.', 'You use a variety of linking words to show how ideas relate.'],
+        ['C1', 'You speak fluently, almost without effort, with a phrase ready to take the floor.', 'Your speech is smooth and well structured, with controlled use of connectors.'],
+      ],
+      note: 'Simplified from the level descriptions in the CEFR Companion Volume, Appendix 1.',
+    } },
+    { p: "Here is the same idea in practice. A B2 speaker says: “I don't agree, because it's too expensive.” A B2+ speaker says: “I see why you'd want that, and it would save us time. **What worries me is the cost**, so could we try it with one team first?” The grammar is not much harder. The difference is that the second speaker heard the other person, answered them and moved the talk forward." },
+    { h3: 'Is there a B2+ exam score?' },
+    { p: "None of the four exams in this article reports a separate B2+ result. They place you at B2 or at C1. A score near the top of a B2 range, such as IELTS 6.5 or 179 on the Cambridge English Scale, shows that you are close to the border, but **the certificate still says B2**. If a job ad or a course asks for B2+, ask which test and score they accept." },
+
+    { h: 'Is B2 a good level of English?' },
+    { p: "Yes. It is the level at which English stops being a subject and becomes a tool. At B2 you can follow a degree taught in English at many universities, take part in meetings, and travel or live abroad without planning your sentences first. It is also the level **GOV.UK asks for** on a Student visa for degree-level study and on a Skilled Worker visa." },
+    { p: "It is not the finish line for everyone. Competitive degrees, and jobs where your words are the product, such as law, teaching or writing, often ask for C1. At B2 you will still miss jokes, take longer over dense texts and now and then look for a word. Whether B2 is enough depends on **what you need to do in English**, so start from that and not from the letter." },
 
     { h: 'What you can do at B2, skill by skill' },
     { p: "The CEFR self-assessment grid breaks each level into listening, reading, speaking and writing. It is written in the first person, so you can read it as a set of honest questions about yourself. Here is the B2 column in plain terms, with a real-life example of what each one looks like." },
@@ -141,7 +162,7 @@ export default {
   ],
   quiz: [
     { q: 'In which CEFR stage does B2 sit?', options: ['Basic user', 'Independent user', 'Proficient user', 'Native user'], a: 1, why: 'B1 and B2 make up the independent user stage; A1 and A2 are basic users, C1 and C2 proficient users.' },
-    { q: 'Which of these is a B2 descriptor in the CEFR?', options: ['Introducing yourself with simple phrases', 'Explaining a viewpoint with the advantages and disadvantages of different options', 'Understanding virtually everything heard or read with ease', 'Filling in a form with your name and address'], a: 1, why: 'Explaining a viewpoint on a topical issue and weighing the options is part of the B2 description.' },
+    { q: 'What does B2+ mean in the CEFR?', options: ['A pass with honors in B2 First', 'A strong B2 performance, below C1', 'The same as C1', 'A B2 certificate that never expires'], a: 1, why: 'The CEFR Companion Volume describes B2+ as a strong Vantage performance: still B2, with better conversation management and linking.' },
     { q: 'Which B2 First score earns a B2 certificate?', options: ['122 to 139', '140 to 159', '160 to 179', '180 to 190'], a: 2, why: 'From 160 to 179 you get a B2 certificate (grade C or B); 180 to 190 earns grade A and a C1 certificate.' },
     { q: 'Which IELTS bands does IELTS place at B2?', options: ['4 to 5', '5.5 to 6.5', '7 to 8', 'Only 9'], a: 1, why: 'IELTS says 5.5 to 6.5 is equivalent to B2, while 7 to 8 corresponds to C1.' },
     { q: 'On the TOEFL iBT 1 to 6 scale introduced in January 2026, which scores correspond to B2?', options: ['3 and 3.5', '4 and 4.5', '5 and 5.5', '6'], a: 1, why: 'On ETS’s table, 4 and 4.5 correspond to B2, overall and in each section.' },
@@ -153,8 +174,8 @@ export default {
     ['Is B2 the same as upper intermediate?', 'Yes, in practice. The CEFR calls B2 Vantage, but schools, course books and job ads in English usually call it upper intermediate. B1 is usually called intermediate and C1 advanced.'],
     ['Does a free online level test prove I am B2?', 'No. Free level checks, including the one from Cambridge English, are only a guide. Cambridge says so on the test page itself. To prove B2 to a university, an employer or a visa officer, you need a recognized exam, and for UK visas it must be a test on the SELT list.'],
     ['Can I use B2 First for a UK visa?', 'Not as a Secure English Language Test, because it is not on the government’s SELT list. For a Student visa at degree level, though, your university can assess your English itself, so ask what it accepts. For other routes, take one of the listed SELTs.'],
-    ['If I score 180 on B2 First, do I have C1?', 'A score from 180 to 190 earns grade A and a certificate at C1 level. If you need to show C1 fully, for example for a university that asks for C1, the exam designed for that level is C1 Advanced, or check which other results the university accepts.'],
-    ['How long does it take to go from B1 to B2?', 'It depends on how much you study and use English. As a guide, Cambridge gives about 350 to 400 guided hours for B1 and about 500 to 600 for B2, and around 200 guided hours to move up one level, with your own study on top.'],
+    ['What is the difference between B2 and B2+?', 'B2+ is the stronger half of B2. The CEFR Companion Volume says a B2+ speaker manages conversation better, links ideas with more variety and can negotiate. It is still below C1, and the exams in this article report B2 or C1, not B2+.'],
+    ['What is B2 English in IELTS?', 'IELTS places bands 5.5 to 6.5 at B2, and 7 to 8 at C1. Universities and employers often set their own minimum for each skill, so check the exact band they ask for.'],
   ],
   related: ['cefr-english', 'b2-first', 'ielts-band-scores', 'how-long-english', 'c1-advanced-or-ielts', 'ielts-or-cambridge', 'toefl-or-ielts', 'duolingo-english-test'],
   sources: [
