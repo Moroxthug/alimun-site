@@ -93,7 +93,7 @@ function fakeStripe(calls, opts) {
       retrieve: async () => ({ id: 'seti_12345678', customer: 'cus_1', status: 'succeeded', payment_method: pm }),
     },
     paymentMethods: { retrieve: async () => pm },
-    subscriptions: { create: async (p) => { calls.push(['subscriptions.create', p]); return { id: 'sub_1', status: 'active', current_period_end: 1797000000, latest_invoice: { id: 'in_s', amount_paid: 499 } }; }, cancel: async () => ({}) },
+    subscriptions: { create: async (p) => { calls.push(['subscriptions.create', p]); return { id: 'sub_1', status: 'active', current_period_end: 4096600000, latest_invoice: { id: 'in_s', amount_paid: 499 } }; }, cancel: async () => ({}) },
     invoices: {
       create: async (p) => { calls.push(['invoices.create', p]); return { id: 'in_1' }; },
       finalizeInvoice: async () => ({}),
