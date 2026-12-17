@@ -25,6 +25,7 @@
  *   POST ?action=trial-mine | trial-answer | trial-rate (the learner); GET ?action=trial-rate-link (signed, one tap from the email);
  *   cron-class-watch closes trial classes after their end and asks learners to rate them (trial-ratings)
  *   POST ?action=email-send (admin) { to, subject, body, lang?, cc?, contact_message?, user? }: an email to one person, kept in sent_emails
+ *   POST ?action=visit  (anyone, no sign-in) the cookieless visit counter: one arrival on alimun.com, counted (api/_lib/visits.js)
  * Every automated action goes through api/_lib/automation.js (switch, dry run, once only, daily cap, log, pause).
  */
 const { createClient } = require('@supabase/supabase-js');
@@ -38,6 +39,7 @@ const TR = require('./_lib/trials.js');
 const ENT = require('./_lib/entitlements.js');
 const { dailyFetch } = require('./_lib/daily.js');
 const { recordRun } = require('./_lib/cron-log.js');
+const VISITS = require('./_lib/visits.js');
 const { isTestAccount } = require('./_lib/test-accounts.js');
 const ALERTS = require('./_lib/alerts.js');
 const adminPush = require('./_lib/admin-push.js');
@@ -975,6 +977,8 @@ module.exports = async function handler(req, res) {
   /* CSP violation reports from browsers (security audit P6-06): anonymous, log only, no database */
   if (action === 'csp-report') return CSP.handler(req, res);
   const sb = sbAdmin();
+  /* The cookieless visit counter (api/_lib/visits.js): anonymous, counts only */
+  if (action === 'visit') return VISITS.handler(req, res, sb);
   if (!sb) return res.status(500).json({ error: 'not configured' });
   try {
     if (action === 'cron-class-watch') {

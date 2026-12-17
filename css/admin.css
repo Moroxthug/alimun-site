@@ -488,3 +488,8 @@ a.feed__it:hover { background: #f7f6f2; margin: 0 -20px; padding-left: 20px; pad
 .ct-mail--in { background: #fff; box-shadow: inset 3px 0 0 var(--lime), 0 0 0 1px var(--line); }
 .ct-quote { margin-top: 8px; }
 .ct-quote .ct-mail__body { margin-top: 6px; }
+
+/* Growth (js/app/admin-growth.js): the source table's rows pick the people below; the total row stands out */
+.gr-table tr[data-gr-ch] { cursor: pointer; }
+.gr-table tr[data-gr-ch]:focus-visible td { outline: 2px solid var(--forest); outline-offset: -2px; }
+.gr-table tr.gr-total td { font-weight: 700; border-top: 1px solid var(--line); background: #f7f6f2; }

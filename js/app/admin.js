@@ -6,7 +6,7 @@
    today's classes, the automatic jobs, tutor use and the latest accounts.
    Only an admin (app_metadata.role, checked again by the database's is_admin()) sees real data; signed out, or with
    ?sample=1, a sample; any other account is told the page is not for them.
-   Sections: js/app/admin-people.js (students, teachers), admin-activity.js, admin-campaigns.js, admin-classes.js and
+   Sections: js/app/admin-people.js (students, teachers), admin-activity.js, admin-growth.js, admin-campaigns.js, admin-classes.js and
    admin-teaching.js (classes, schedule, waiting list, messages), admin-matching.js (engine js/match.js),
    admin-figures.js, admin-system.js (payouts, AI spend, system). */
 (function () {
@@ -79,6 +79,7 @@
   var ROUTES = [
     { id: 'overview', label: 'Overview', icon: 'home', group: 'Console' },
     { id: 'activity', label: 'Activity', icon: 'activity', group: 'Console', text: 'Who is active, who is slipping away, where new students stop, and countries.' },
+    { id: 'growth', label: 'Growth', icon: 'activity', group: 'Console', text: 'Where learners come from, from the first visit to paying: visits, sign-ups and money by source.' },
     { id: 'students', label: 'Students', icon: 'students', group: 'People', part: 2, text: 'Every student: search, their file, plan, class and progress, and view their dashboard as they see it.' },
     { id: 'teachers', label: 'Teachers', icon: 'teachers', group: 'People', part: 2, text: 'Applications to approve or reject, and each teacher’s file, classes and availability.' },
     { id: 'onboarding', label: 'Teacher onboarding', icon: 'teachers', group: 'People', text: 'Who went through the dashboard tour and who tried the practice classroom.' },
@@ -536,7 +537,7 @@
   function hideLoader() { loadingScreen.classList.add('is-done'); loadingScreen.setAttribute('aria-hidden', 'true'); }
   function setSheet(open) { document.body.classList.toggle('is-sheet-open', open); app.querySelector('[data-more]').setAttribute('aria-expanded', String(open)); if (open) { var a = sheet.querySelector('a'); if (a) a.focus(); } }
   function routeFromHash() { var id = (location.hash.match(/^#\/([a-z]+)/) || [])[1]; return byId[id] ? id : 'overview'; }
-  var MODULES = { activity: function () { return window.AlimunAdminActivity; }, campaigns: function () { return window.AlimunAdminCampaigns; }, help: function () { return window.AlimunAdminHelp; }, contact: function () { return window.AlimunAdminContact; }, onboarding: function () { return window.AlimunAdminOnboarding; }, students: function () { return window.AlimunAdminStudents; }, teachers: function () { return window.AlimunAdminTeachers; },
+  var MODULES = { activity: function () { return window.AlimunAdminActivity; }, growth: function () { return window.AlimunAdminGrowth; }, campaigns: function () { return window.AlimunAdminCampaigns; }, help: function () { return window.AlimunAdminHelp; }, contact: function () { return window.AlimunAdminContact; }, onboarding: function () { return window.AlimunAdminOnboarding; }, students: function () { return window.AlimunAdminStudents; }, teachers: function () { return window.AlimunAdminTeachers; },
     classes: function () { return window.AlimunAdminClasses; }, schedule: function () { return window.AlimunAdminSchedule; },
     matching: function () { return window.AlimunAdminMatching; }, waiting: function () { return window.AlimunAdminWaiting; }, messages: function () { return window.AlimunAdminMessages; },
     classlog: function () { return window.AlimunAdminClassLog; }, automations: function () { return window.AlimunAdminAutomations; },

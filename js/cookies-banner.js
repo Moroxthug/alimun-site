@@ -553,3 +553,12 @@
     init();
   }
 })();
+
+/* The cookieless visit counter (js/visit.js, owner 17 Dec 2026): counts arrivals from outside the site, stores
+   nothing in the browser and identifies nobody, so it runs whatever the analytics choice. Loaded from here because
+   every public page loads this file. */
+(function () {
+  if (document.querySelector('script[src="/js/visit.js"]')) return;
+  var s = document.createElement('script'); s.src = '/js/visit.js'; s.async = true;
+  (document.head || document.documentElement).appendChild(s);
+})();
