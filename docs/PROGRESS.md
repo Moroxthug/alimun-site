@@ -2585,3 +2585,18 @@ Owner: "put a time that is good for me and good for europe, so we can also invit
 - `/ma/blog/prix-toeic-toefl-ielts-maroc`: prices re-checked on 16 Dec on the official pages. TOEIC L&R 1 243,12 DH (was 1 272,79), 4 Skills 1 553,90 DH (was 1 595,88), TOEFL iBT voucher 2 261,78 DH (was 2 183,33). ETS 260 USD and IELTS 3 080 / UKVI 3 310 / Life Skills 2 200 MAD are unchanged. All January–April 2027 TOEIC sessions are now in Rabat and Casablanca only, with no partner cities listed. The prices are now in the search title and description.
 - `/blog/pte-core-vs-celpip`: new retake and rescoring comparison table. Sources: Pearson rescore policy (25 Aug 2026), PTE Core handbook, CELPIP policies and results pages. New guidance on rescoring vs technical review vs CELPIP re-evaluation, a section on switching tests, and PTE Core to CELPIP read through the CLB table. CELPIP re-evaluation fees are not published, so the article gives none.
 - Checks: site build passes (locked blocks unchanged, built in a copy with LF line endings because a Windows checkout with autocrlf fails the hash check), `layout.spec.js` 92/92 passed, the changed sections screenshotted at 1600 and 375 px, no sideways page scrolling. Not committed yet; waiting for the owner.
+
+## 17 Dec 2026 — Content plan items 5 and 6: PTE Core to CELPIP chart and three B1 exercise pages
+
+- `/blog/pte-core-to-celpip-score-conversion` (new, English): the PTE Core score ranges for each CELPIP level (= CLB) in each skill. The IRCC table was re-read on 16 Dec 2026 (page modified 16 Oct 2026). Also a table of the lowest PTE Core score for each level, worked examples, and Express Entry CRS points for matching scores. IRCC does not use the PTE overall score, and the page says so.
+- English B1 exercises with answers, one page for each of the Italian, Spanish and French sites: `/it/blog/esercizi-inglese-b1-con-soluzioni`, `/es/blog/ejercicios-ingles-b1-con-soluciones`, `/fr/blog/exercices-anglais-b1-avec-corrige`. Each page has 42 original sentences in seven sets.
+  - Sets 1 and 2 follow the B1 Preliminary Reading Parts 5 and 6: six gaps each, a multiple-choice cloze and an open cloze. The exam format was checked on cambridgeenglish.org on 16 Dec.
+  - Sets 3 to 7 cover the trouble spots of speakers of each language. Every answer is explained in the page's language.
+  - The three pages use different sentences, so they are not duplicates of each other.
+  - Scoring facts used: 140-159 on the Cambridge English Scale = B1, 160-170 = grade A with a B2 certificate, 120-139 = A2 certificate.
+  - Each page links to that site's free B1 quiz and its exercise on present perfect or past simple.
+  - Plan item 6 also listed Italian B2 First exercises; that page already existed (`/it/blog/esercizi-inglese-b2-con-soluzioni`), so nothing new was written for it.
+- Photos: 12 new CC0 photos from StockSnap, 3 per article, none used before. Each is a 960 px preview resized to 600 px and saved in `images/blog/`, with its source recorded in `photos.js`. The Italian coffee-cup photo was a portrait, so it was cropped to 16:9 to fit the figure frame. The alt texts were rewritten to describe what each photo actually shows.
+- Phone layout: the four-option columns of the multiple-choice tables were merged into one "Options" column so they fit on a phone.
+- Checks: site build passes (locked blocks unchanged, built in the LF-line-ending copy), `layout.spec.js` 92/92 passed, all four pages screenshotted at 1600 and 375 px, all 12 photos load, no sideways page scrolling.
+- Still open from the content plan: items 7-10. Owner items still open: the privacy-page line about the visit counter, and an optional Search Console re-index request for the new pages.
