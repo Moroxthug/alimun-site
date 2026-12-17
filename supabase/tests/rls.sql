@@ -411,7 +411,7 @@ from (
                           'can_read_set', 'can_see_thread', 'session_cohort', 'my_threads', 'open_thread',
                           'complete_material_homework', 'set_cohort_lesson_start', 'set_session_lesson',
                           'submit_welcome_poll', 'admin_activity_overview', 'admin_activity_timeline',
-                          'admin_signup_sources',
+                          'admin_signup_sources', 'admin_growth',  -- admin_growth checks is_admin() (17 Dec 2026)
                           -- Reviewed in the Nov 2026 audit (Phase 2): admin_* check is_admin(); the others
                           -- act on auth.uid() only.
                           'admin_matching', 'admin_test_users', 'touch_online', 'was_in_session', 'was_in_cohort')
