@@ -1,6 +1,9 @@
 // Third design (docs/BLOG_PLAN.md). Facts checked 1 Nov 2026 against ielts.org (band descriptors, overall band rounding
 // and its worked examples, raw score tables, Writing and Speaking criteria, IELTS and the CEFR, IELTS for UKVI, One Skill
 // Retake), ielts.idp.com (two-year validity) and gov.uk (SELT rules). Alimun is not affiliated with IELTS.
+// Rewritten 19 Dec 2026 around score requirements (“6.5 with no band less than 6”). Rounding rule and CEFR notes re-read on
+// ielts.org; requirement examples read on leeds.ac.uk, liverpool.ac.uk and reading.ac.uk the same day. The totals (19, 21, 23,
+// 25, 27, 29, 31) are our arithmetic from the official rounding rule: overall band minus 0.25, times four.
 export default {
   key: 'ielts-band-scores',
   site: 'en',
@@ -8,21 +11,46 @@ export default {
   section: 'exams',
   course: 'English',
   published: '2026-11-01',
-  updated: '2026-11-01',
-  title: 'IELTS band scores explained: what each band means and how it is calculated',
-  metaTitle: 'IELTS band scores explained: the 0 to 9 scale, step by step – Alimun',
-  desc: 'What each IELTS band from 0 to 9 means, how the overall band is rounded, how many correct answers you need and how to gain half a band.',
-  lead: 'An IELTS result is five numbers: one band for each skill and an overall band. Once you know **how those numbers are built**, you can read any score requirement, see where your result comes from and work out exactly where the next half band is hiding.',
+  updated: '2026-12-19',
+  title: 'IELTS overall 6.5 with no band less than 6: what it means and the scores you need',
+  metaTitle: 'IELTS 6.5 with no band less than 6: what you need – Alimun',
+  desc: 'What “6.5 overall, no band less than 6” means, the lowest four scores that pass for 6, 6.5, 7 and 7.5, and how IELTS rounds the overall band.',
+  lead: 'A requirement such as “6.5 overall with no band less than 6” contains two separate conditions, and **you can meet one and still fail the other**. This guide shows the lowest set of scores that passes for each common requirement, then explains how the bands are built and where the next half band is hiding.',
   photo: 'ielts-band-scores-reading-at-table',
   sticker: { draw: 'snail', say: 'Half a band at a time still gets you there.' },
   facts: [
-    { n: 9, text: 'the top IELTS band, called Expert, on a scale from 0 that moves in whole and half bands' },
+    { n: 25, unit: 'points', text: 'the total your four skill bands must reach for an overall 6.5' },
     { n: 40, unit: 'questions', text: 'in both Listening and Reading, each correct answer worth one mark' },
     { n: 4, unit: 'criteria', text: 'equally weighted in Writing, and four more in Speaking' },
     { n: 60, unit: 'days', text: 'after a full test on computer to sit IELTS One Skill Retake' },
   ],
   blocks: [
-    { take: { title: 'The short answer', text: "IELTS reports a band from 0 to 9 for Listening, Reading, Writing and Speaking, in whole or half bands. **The overall band is the average of the four**, rounded to the nearest half or whole band, with averages ending in .25 and .75 rounded up. Listening and Reading are marked out of 40 and converted to a band; Writing and Speaking are marked by examiners on four criteria each.", draw: 'owl' } },
+    { take: { title: 'The short answer', text: "“6.5 overall with no band less than 6” means an overall band of 6.5 or higher **and** at least 6 in each of Listening, Reading, Writing and Speaking. The overall band is the average of the four, with averages ending in .25 and .75 rounded up, so your four bands must add up to **at least 25**. The lowest results that pass are 7, 6, 6, 6 or 6.5, 6.5, 6, 6, in any order. One skill at 5.5 fails the requirement, whatever your overall band is.", draw: 'owl' } },
+
+    { h: 'What “6.5 overall, no band less than 6” means' },
+    { p: "Read the sentence in two halves. “6.5 overall” is about the average of your four results. “No band less than 6” is about **each skill on its own**. Universities word the second half in different ways: no component below 6.0, no element less than 6.0, 6.0 in each component, minimum 6 in all skills. They all mean the same thing." },
+    { p: "A strong average does not rescue a weak skill. Take 8 in Listening, 8 in Reading, 7 in Speaking and 5.5 in Writing. The average is 7.125, so the overall band is 7, comfortably above 6.5. **The application still does not meet the requirement**, because Writing is below 6." },
+    { p: "The opposite happens too. Someone with 6 in every skill has no band less than 6, but the overall band is 6, not 6.5. They are missing one whole band in one skill, or half a band in two." },
+
+    { h: 'The lowest scores that pass each requirement' },
+    { p: "Because the overall band is an average of four numbers, every target has **a minimum total**. Add your four bands together: for an overall 6.5 the total must be at least 25, since 25 divided by four is 6.25, which IELTS rounds up to 6.5. With a total of 24.5 you get 6." },
+    { table: {
+      head: ['Requirement', 'Lowest results that pass, in any order'],
+      rows: [
+        ['6 overall, no band less than 5.5', 'A total of 23: 6, 6, 5.5, 5.5 or 6.5, 5.5, 5.5, 5.5'],
+        ['6.5 overall, no band less than 5.5', 'A total of 25: 7, 7, 5.5, 5.5 or 6.5, 6.5, 6.5, 5.5'],
+        ['6.5 overall, no band less than 6', 'A total of 25: 7, 6, 6, 6 or 6.5, 6.5, 6, 6'],
+        ['7 overall, no band less than 6', 'A total of 27: 7.5, 7.5, 6, 6 or 7, 7, 7, 6'],
+        ['7 overall, no band less than 6.5', 'A total of 27: 7, 7, 6.5, 6.5 or 7.5, 6.5, 6.5, 6.5'],
+        ['7.5 overall, no band less than 7', 'A total of 29: 7.5, 7.5, 7, 7 or 8, 7, 7, 7'],
+      ],
+      note: 'Our calculation from the official IELTS rounding rule. Other sets of scores pass too, as long as they reach the total and no skill falls below the minimum.',
+    } },
+    { p: "The same arithmetic gives you the other targets: a total of 19 for an overall 5, 21 for 5.5 and 31 for 8. It also tells you what is left to do. If you expect 7 in Listening, 6.5 in Reading and 6 in Speaking, you have 19.5, so Writing needs 5.5 to bring the total to 25. But with a minimum of 6 in each skill, **the real target for Writing is 6**. Always take the higher of the two numbers." },
+    { h3: 'Where you will meet these requirements' },
+    { p: "These are real wordings, read on the universities’ own pages in December 2026. The University of Leeds asks for 6.0 overall with no less than 5.5 in each component for undergraduate degrees, and 6.5 overall with no less than 6.0 in each component for master’s degrees. The University of Reading describes the same offer as 6.5 with no element less than 6.0. The University of Liverpool lists three usual levels for master’s courses: **6.5 with nothing below 5.5, 6.5 with nothing below 6.0, and 7.0 with nothing below 6.5**." },
+    { p: "Those are general levels, and individual courses can ask for more. Liverpool, for instance, notes that some research courses want at least 6.5 in Writing as well. The figure that counts is the one in your offer letter or on the page of your course, including whether it asks for IELTS Academic or General Training." },
+    { note: { title: 'All four in one test', text: "Do not assume you can combine your best Writing from one test with your best Reading from another. If only one skill is short, ask the university whether it accepts **IELTS One Skill Retake**, explained further down.", draw: 'cat' } },
 
     { h: 'One scale from 0 to 9' },
     { p: "IELTS does not have a pass mark. Everyone who takes it receives a band score that describes how well they use English, from band 1 for a non-user to **band 9 for an expert user**. Band 0 is kept for one case only: a candidate who did not attempt the test. So if you sit IELTS and answer the questions, your result always says something about your English." },
@@ -110,9 +138,8 @@ export default {
     { p: "IELTS comes in two versions. **Listening and Speaking are the same** in both; Reading and Writing are different. IELTS Academic is for study at university level, and General Training is for people who want to migrate to an English-speaking country or to train or study below degree level." },
     { p: "Both versions report on the same 0 to 9 scale, and the overall band is calculated in the same way. What matters is that you take the version the organization asks for. A band 7 in General Training is not a band 7 in Academic for an application that names Academic. If you are still choosing between IELTS and another exam altogether, our comparison of IELTS and Cambridge English covers that decision." },
 
-    { h: 'What score will you be asked for?' },
-    { p: "Every organization sets its own requirement. Universities usually publish an overall band and a minimum for each skill, and the numbers often **differ from course to course** within the same university. Professional bodies and employers set their own targets too. The only reliable figure is the one on the official page of the place you are applying to, so read it closely, including whether it asks for Academic or General Training." },
-    { p: "Pay attention to the wording. “Overall 6.5 with no less than 6 in any component” means four results of at least 6 and an average that rounds to 6.5. “6.5 in each skill” is a much harder target, because **every single band** has to reach 6.5." },
+    { h: 'Requirements written as a visa or CEFR level' },
+    { p: "Universities give you a band. Visa rules and many European organizations give you a CEFR level instead, such as B2, and you have to find out which IELTS result they accept for it. Some requirements also skip the overall band entirely: “6.5 in each skill” is harder than “overall 6.5”, because **every single band** has to reach 6.5." },
     { h3: 'UK visas: SELT and IELTS for UKVI' },
     { p: "For many UK visas, the Home Office asks for a Secure English Language Test, or SELT. The UK government lists IELTS for UKVI and IELTS Life Skills as the IELTS tests approved for this purpose, and they must be taken at an approved test center. The required CEFR level depends on the visa route, and the UK government requires the minimum score **in every component** of the test, not just overall." },
     { table: {
@@ -128,7 +155,7 @@ export default {
 
     { figure: { photo: 'ielts-band-scores-historic-library', alt: "The carved ceiling and tall bookshelves of a historic library", caption: "Universities set their own IELTS requirements, often course by course: check the overall band and the minimum for each skill." } },
 
-    { h: 'IELTS and the CEFR' },
+    { h: 'What IELTS score is B2 or C1?' },
     { p: "Many organizations, especially in Europe, describe language levels with the CEFR, from A1 to C2. IELTS has been mapped to the CEFR, but **the bands were never designed to line up exactly** with the CEFR levels, and IELTS recommends that organizations use the band descriptions themselves when setting requirements." },
     { p: "What IELTS does say is this. Band scores of **8.5 and higher are recognized as C2**, with band 8 on the border. The step into C1 falls between bands 6.5 and 7: many candidates with 6.5 are at C1, some are just below it, so an organization that wants to be sure of C1 may ask for 7. Band 5 is given as an example of a border score, where a candidate may be B1 or B2. For UK visas, the table above shows the minimum results the UK government accepts for B1, B2 and C1." },
     { note: { title: 'Not a simple conversion', text: "A band 6.5 does not automatically mean C1, and band 5 does not automatically mean B2. If an organization asks for a CEFR level and accepts IELTS, it will usually say which band it treats as equivalent. **Use its number, not a conversion chart** from somewhere else.", draw: 'cat' } },
@@ -161,6 +188,8 @@ export default {
     { p: "Real progress takes regular practice with feedback, not only more tests. At Alimun you learn in **live classes with a teacher and the same small group**, and your teacher corrects your homework, so you know which criterion is holding your writing back. Not sure where you are starting from? The level test places you from A1 to C2 in a few minutes." },
   ],
   quiz: [
+    { q: 'A course asks for 6.5 overall with no band less than 6. Which result passes?', options: ['8, 8, 7, 5.5', '6, 6, 6, 6', '7, 6, 6, 6', '6.5, 6.5, 6, 5.5'], a: 2, why: '7, 6, 6, 6 adds up to 25, an average of 6.25, which rounds up to 6.5, and no skill is below 6.' },
+    { q: 'What must your four bands add up to for an overall 7?', options: ['26', '27', '28', '28.5'], a: 1, why: '27 divided by four is 6.75, and an average ending in .75 is rounded up to the next whole band.' },
     { q: 'Your four skill bands average 6.25. What is your overall band?', options: ['6', '6.25', '6.5', '7'], a: 2, why: 'An average ending in .25 is rounded up to the next half band, so 6.25 becomes 6.5.' },
     { q: 'An average of 6.125 gives which overall band?', options: ['6', '6.5', '6.125', '7'], a: 0, why: '6.125 is closer to 6 than to 6.5, so it is rounded down to 6, as in the IELTS worked example.' },
     { q: 'How many marks is each correct answer worth in Listening and Reading?', options: ['Half a mark', 'One mark', 'Two marks', 'It depends on the question'], a: 1, why: 'Both tests have 40 questions, and each correct answer is worth one mark.' },
@@ -171,19 +200,25 @@ export default {
     { q: 'Within how many days of a full test on computer can you sit One Skill Retake?', options: ['14', '30', '60', '365'], a: 2, why: 'One Skill Retake must be taken within 60 days of the full IELTS test.' },
   ],
   faq: [
+    ['What does “no band less than 6” mean in IELTS?', 'It means you need at least 6 in each of the four skills: Listening, Reading, Writing and Speaking. It is a separate condition from the overall band, so 5.5 in one skill fails the requirement even if your overall band is 7.'],
+    ['What is the lowest score for an overall 6.5 in IELTS?', 'Your four bands must add up to at least 25, because 6.25 is rounded up to 6.5. With a minimum of 6 in each skill, the lowest results that pass are 7, 6, 6, 6 and 6.5, 6.5, 6, 6, in any order.'],
+    ['What IELTS score is B2?', 'It depends on who is asking. For UK visas, B2 means at least 5.5 in each skill in IELTS for UKVI. IELTS itself treats band 5 as borderline between B1 and B2. Check which band your organization accepts as B2.'],
     ['Is there a pass mark in IELTS?', 'No. IELTS has no pass or fail. You receive a band from 1 to 9 for each skill and overall, and each organization decides which band it requires. Band 0 is only given when a candidate did not attempt the test.'],
     ['How is the IELTS overall band rounded?', 'It is the average of the four skill bands, rounded to the nearest half or whole band. Averages ending in .25 go up to the next half band and averages ending in .75 go up to the next whole band, so 6.25 becomes 6.5 and 6.75 becomes 7.'],
     ['What IELTS score is C1?', 'IELTS says the step into C1 falls between bands 6.5 and 7, so an organization that wants to be sure of C1 may ask for 7. For UK visas, C1 means at least 7.0 in each skill in IELTS for UKVI. Always use the equivalence of the organization you apply to.'],
     ['How long is an IELTS result valid?', 'IELTS results are officially recognized for two years from the test date, and the Test Report Form cannot be extended. Some organizations set their own rules, so check with them.'],
     ['Can I retake only Writing?', 'Yes, with IELTS One Skill Retake, if your full test was taken on computer at a test center within the last 60 days. You can retake one skill once per full test, and the organization you apply to must accept One Skill Retake results.'],
   ],
-  related: ['clb-levels', 'ielts-or-cambridge', 'cefr-english', 'how-long-english'],
+  related: ['ielts-or-cambridge', 'toefl-or-ielts', 'c1-advanced-or-ielts', 'clb-levels', 'english-nurses-us', 'cefr-english'],
   sources: [
     ['IELTS scoring in detail (ielts.org)', 'https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail'],
     ['IELTS and the CEFR (ielts.org)', 'https://ielts.org/organisations/ielts-for-organisations/compare-ielts/ielts-and-the-cefr'],
     ['IELTS tests for UK Visas and Immigration (ielts.org)', 'https://ielts.org/take-a-test/test-types/ielts-tests-for-uk-visas-and-immigration'],
     ['IELTS One Skill Retake (ielts.org)', 'https://ielts.org/organisations/ielts-for-organisations/verifying-ielts-results/one-skill-retake'],
     ['IELTS validity (IDP)', 'https://ielts.idp.com/singapore/about/ielts-validity'],
+    ['University of Leeds: English language requirements', 'https://leeds.ac.uk/internationalentry'],
+    ['University of Liverpool: IELTS requirements by type of course', 'https://www.liverpool.ac.uk/international/applying/entry-requirements/english-language-requirements/international-english-language-tests/'],
+    ['University of Reading: 6.5 with no element less than 6.0', 'https://www.reading.ac.uk/admissions/Acceptable-english-language-proficiency-tests/score-of-65-with-no-element-less-than-60-in-ielts'],
     ['Secure English language tests (gov.uk)', 'https://www.gov.uk/guidance/prove-your-english-language-abilities-with-a-secure-english-language-test-selt'],
   ],
 };

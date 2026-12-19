@@ -12,7 +12,13 @@
 // arbeitsagentur.de (Triple Win : Tunisie, Bosnie-Herzégovine, Philippines, Indonésie, Kerala ; le Maroc n'est pas cité) et
 // giz.de (article Triple Win : Inde, Indonésie, Philippines, Tunisie). Non retenu faute de source officielle ouverte : accord de
 // placement Maroc pour les soins, liste officielle des certificats acceptés par chaque Land, tarifs telc au Maroc, durée moyenne
-// réelle des procédures, salaires des infirmiers.
+// réelle des procédures.
+// Réécrit le 19 décembre 2026 : PflBG § 40 al. 3a (renonciation à la comparaison), formulaire et notice « Antrag - DS » de la
+// Bezirksregierung Münster (novembre 2026 : deux procédures, pas de changement possible, preuve de projet en NRW, pas de
+// certificat de langue avec ce dossier, 277,50 €), notice du LSJV de Rhénanie-Palatinat sur la renonciation, 7. PflegeArbbV
+// §§ 1 et 2 (salaire minimum, hôpitaux exclus), bundesregierung.de (loi 2026 : médecins, dentistes, pharmaciens, sages-femmes),
+// rapport Link4Skills 19/2026 (secteur de la santé exclu de la coopération publique Maroc-Allemagne), pages de l'ambassade et
+// d'arbeitsagentur.de relues. Le montant mensuel de 3 554 € est notre calcul : 21,03 × 39 h × 52 / 12.
 export default {
   key: 'german-for-nurses',
   site: 'ma',
@@ -20,21 +26,21 @@ export default {
   section: 'abroad',
   course: 'German',
   published: '2026-11-11',
-  updated: '2026-11-11',
-  title: "Infirmier en Allemagne avec un diplôme marocain : reconnaissance, allemand B2 et visa",
-  metaTitle: "Infirmier en Allemagne depuis le Maroc : diplôme et B2 – Alimun",
-  desc: "Reconnaissance du diplôme d'infirmier marocain, allemand B2, examen de connaissances, visa à Rabat et Triple Win : le parcours vérifié et expliqué.",
-  lead: "Un infirmier ou une infirmière formé au Maroc peut exercer en Allemagne, mais seulement après avoir obtenu l'autorisation de porter le titre de Pflegefachfrau ou Pflegefachmann. Cette autorisation repose sur deux piliers : **un diplôme reconnu équivalent** et un allemand suffisant pour soigner, en pratique le niveau B2. Ce guide détaille chaque étape, du dossier de reconnaissance au visa déposé à Rabat.",
+  updated: '2026-12-19',
+  title: "Infirmier marocain en Allemagne : reconnaissance du diplôme, dossier, allemand B2, visa et salaire",
+  metaTitle: "Infirmier marocain en Allemagne : dossier, B2, salaire – Alimun",
+  desc: "Les deux procédures de reconnaissance, les pièces du dossier, l'allemand B2, le visa à Rabat et le salaire minimum d'un infirmier marocain en Allemagne.",
+  lead: "Un infirmier ou une infirmière formé au Maroc peut exercer en Allemagne, mais seulement après avoir obtenu l'autorisation de porter le titre de Pflegefachfrau ou Pflegefachmann. Cette autorisation repose sur deux piliers : **un diplôme reconnu équivalent** et un allemand suffisant pour soigner, en pratique le niveau B2. Ce guide détaille les pièces du dossier, le choix entre les deux procédures de reconnaissance, le visa déposé à Rabat et le salaire minimum prévu par la loi.",
   photo: 'german-for-nurses-ma-consultation',
   sticker: { draw: 'suitcase', say: "Blouse, stéthoscope et certificat B2." },
   facts: [
     { label: 'B2', text: "le niveau d'allemand demandé pour porter le titre d'infirmier, dans l'exemple de la Rhénanie-du-Nord-Westphalie" },
     { n: 4, unit: 'mois', text: "le délai maximal de décision une fois le dossier de reconnaissance complet, sauf prolongation dans certains cas" },
-    { n: 3, unit: 'ans', text: "la durée maximale d'un stage d'adaptation, l'une des deux mesures de compensation prévues par la loi" },
+    { label: '21,03 €', text: "le salaire minimum brut de l'heure d'un infirmier diplômé dans les établissements de soins, depuis le 1er juillet 2026" },
     { label: 'B1', text: "le niveau que l'ambassade à Rabat demande en général pour une mesure de qualification dans la santé" },
   ],
   blocks: [
-    { take: { title: 'En bref', text: "En Allemagne, le titre de Pflegefachfrau ou Pflegefachmann est protégé : il faut une autorisation de l'autorité du Land. Votre diplôme marocain est comparé à la formation allemande ; s'il y a des différences importantes, vous les comblez par **un examen de connaissances ou un stage d'adaptation**, au choix. L'autorisation exige aussi l'allemand nécessaire au métier, soit le B2 dans l'exemple officiel de la Rhénanie-du-Nord-Westphalie. Pour partir avant la reconnaissance complète, l'ambassade à Rabat propose le visa de mesure de reconnaissance et le visa de partenariat de reconnaissance, avec **en général le B1 pour les mesures dans la santé**. Le Maroc ne figure pas aujourd'hui parmi les pays du programme Triple Win pour les infirmiers.", draw: 'owl' } },
+    { take: { title: 'En bref', text: "En Allemagne, le titre de Pflegefachfrau ou Pflegefachmann est protégé : il faut une autorisation de l'autorité du Land. Votre diplôme marocain est comparé à la formation allemande ; s'il y a des différences importantes, vous les comblez par **un examen de connaissances ou un stage d'adaptation**, au choix. Vous pouvez aussi **renoncer à la comparaison des diplômes** et passer directement à cette étape. L'autorisation exige en plus l'allemand nécessaire au métier, soit le B2 dans l'exemple officiel de la Rhénanie-du-Nord-Westphalie. Pour partir avant la reconnaissance complète, l'ambassade à Rabat propose le visa de mesure de reconnaissance et le visa de partenariat de reconnaissance, avec **en général le B1 pour les mesures dans la santé**. Le Maroc ne figure pas aujourd'hui parmi les pays du programme Triple Win pour les infirmiers.", draw: 'owl' } },
 
     { h: 'Un titre protégé, et deux conditions à remplir' },
     { p: "Au Maroc, vous êtes infirmier dès l'obtention de votre diplôme. En Allemagne, la loi sur les professions de soins (Pflegeberufegesetz) dit autre chose : quiconque veut porter le titre de Pflegefachfrau ou de Pflegefachmann **a besoin d'une autorisation**. Sans elle, vous pouvez travailler dans un établissement de soins, mais pas comme infirmier diplômé, avec les responsabilités et le salaire qui vont avec." },
@@ -44,7 +50,25 @@ export default {
     { h: "La reconnaissance du diplôme marocain, étape par étape" },
     { p: "La reconnaissance relève des Länder, pas de l'État fédéral. C'est donc **le Land où vous voulez travailler** qui décide, et chacun a son autorité compétente. Le portail officiel anerkennung-in-deutschland.de propose le Recognition Finder : vous indiquez la profession « infirmier » et la ville visée, et l'outil vous donne l'autorité, la liste des documents, les frais et les délais. Les informations qui suivent viennent de l'exemple publié pour Düsseldorf, en Rhénanie-du-Nord-Westphalie, où l'autorité compétente est le service central de reconnaissance des professions de santé de la Bezirksregierung Münster." },
     { p: "La procédure se déroule en deux temps. L'autorité vérifie d'abord **l'équivalence de votre formation** avec la formation allemande ; une fois l'équivalence établie, vous demandez l'autorisation de porter le titre. Le portail précise que vous pouvez faire la demande sans vivre en Allemagne, en ligne, en personne ou par courrier. Si vous l'envoyez par la poste, n'envoyez pas vos originaux." },
-    { p: "Le dossier comprend notamment une pièce d'identité, un acte de naissance, un curriculum vitae en allemand, les preuves de votre qualification, un certificat de langue et une déclaration indiquant que vous comptez travailler en Allemagne. Les actes et diplômes doivent être accompagnés d'une **traduction en allemand**. Le certificat de bonne conduite et le certificat médical viennent plus tard, et ils ne doivent pas avoir plus de trois mois au moment où vous les remettez." },
+    { h: "Le dossier à envoyer depuis le Maroc, pièce par pièce" },
+    { p: "La notice de la Bezirksregierung Münster, mise à jour en novembre 2026, donne la liste exacte des pièces pour un diplôme obtenu hors de l'Union européenne. Elle prévient aussi que **seul un dossier complet est traité**, et que chaque pièce réclamée après coup allonge la procédure. Voici ce qu'elle demande pour un infirmier." },
+    { table: {
+      head: ['Pièce', 'Ce que demande Münster'],
+      rows: [
+        ['Formulaire', 'Entièrement rempli et signé, avec le choix de la procédure'],
+        ['Curriculum vitae', 'En allemand, sous forme de tableau : scolarité, formation et parcours professionnel'],
+        ['Carte d’identité ou passeport', 'Copie simple, en règle générale sans traduction'],
+        ['Projet en Rhénanie-du-Nord-Westphalie', 'Promesse d’embauche ou contrat ; sinon, au moins trois échanges écrits avec des employeurs du Land, ou l’attestation de la ZSBA'],
+        ['Diplôme', 'Copie et traduction en allemand'],
+        ['Relevé des heures', 'Heures de cours et de stage, par matière, avec traduction. Inutile si vous renoncez à la comparaison'],
+        ['Autorisation d’exercer', 'Si elle est nécessaire pour terminer la formation, ou si vous voulez faire compter votre expérience'],
+        ['Attestations de travail', 'Fonction, durée, heures par semaine, tâches et service. Inutiles si vous renoncez à la comparaison'],
+      ],
+      note: "Source : « Antrag und Merkblatt DS » de la Bezirksregierung Münster, version de novembre 2026, pour les diplômes hors UE. Un acte de mariage ou équivalent n'est demandé que si votre nom a changé depuis le diplôme.",
+    } },
+    { p: "Trois règles de cette notice sont à retenir. N'envoyez **jamais vos originaux** : les pièces restent dans le dossier et ne sont pas rendues. Faites traduire par un traducteur assermenté, en Allemagne ou à l'étranger, car l'autorité peut vous demander la preuve de son habilitation. Et n'envoyez pas encore votre certificat d'allemand, votre extrait de casier judiciaire ni votre certificat médical : la notice précise qu'ils ne servent qu'après la reconnaissance, pour l'autorisation de porter le titre." },
+    { p: "Le relevé des heures est la pièce la plus détaillée. Demandez à votre institut de formation un document qui sépare **la théorie et la pratique, matière par matière**. S'il indique des heures par semaine, il doit aussi donner le nombre de semaines ; s'il indique des crédits, il doit dire combien d'heures vaut un crédit." },
+    { p: "Vous n'avez pas encore d'employeur en Allemagne ? La ZSBA, le service central allemand de reconnaissance professionnelle, conseille les candidats qui vivent à l'étranger, et l'ambassade à Rabat renvoie vers elle. Son attestation de lieu, le Standortvermerk, **remplace la promesse d'embauche** dans le dossier de Münster." },
     { table: {
       head: ['Étape', 'Ce que dit l’exemple officiel (Rhénanie-du-Nord-Westphalie)'],
       rows: [
@@ -52,7 +76,7 @@ export default {
         ['Accusé de réception', 'Au plus tard un mois après réception de la demande'],
         ['Décision', 'Au plus tard quatre mois après le dossier complet, prolongation possible dans certains cas'],
         ['Frais de la procédure', '277,50 € au plus, hors traductions, expertises et mesures de compensation'],
-        ['Allemand', 'B2, prouvé par un certificat ou par l’examen de langue de la chambre des soins, éventuellement plus tard'],
+        ['Allemand', 'B2, prouvé après la reconnaissance, par un certificat ou par l’examen de langue de la chambre des soins'],
       ],
       note: "Source : Recognition Finder d'anerkennung-in-deutschland.de, profession d'infirmier à Düsseldorf. Les autres Länder ont leurs propres autorités, frais et listes de documents : vérifiez la page de votre ville.",
     } },
@@ -61,6 +85,15 @@ export default {
     { h3: "Ce que l'autorité compare" },
     { p: "Pour les formations obtenues hors de l'Union européenne, l'article 40 de la loi sur les professions de soins pose la règle : la formation est équivalente **sauf s'il existe des différences essentielles** avec la formation allemande. Ces différences portent sur les matières ou les domaines de pratique qui s'écartent nettement du programme allemand, ou sur des activités réservées aux infirmiers en Allemagne qui ne font pas partie du métier dans votre pays." },
     { p: "Votre expérience compte. La loi prévoit que les connaissances acquises en exerçant, à temps plein ou à temps partiel, peuvent combler ces différences, à condition qu'elles soient formellement reconnues par l'organisme compétent. Gardez donc **attestations de travail, descriptions de poste et formations continues** : elles peuvent réduire, voire supprimer, ce qu'il vous restera à compléter." },
+
+    { h: "Comparer les diplômes ou y renoncer : un choix définitif" },
+    { p: "La loi vous permet aussi de **renoncer à la comparaison de votre diplôme**. C'est l'alinéa 3a de l'article 40 de la loi sur les professions de soins. Vous acceptez alors d'emblée de prouver vos connaissances par un examen ou par un stage d'adaptation, et l'autorité ne compare plus votre programme d'études avec le programme allemand." },
+    { panels: [
+      ["Comparaison des formations", "L'autorité étudie vos matières, vos heures de stage et votre expérience. Si elle ne trouve pas de différence essentielle, votre diplôme est reconnu sans examen. Sinon, elle liste les différences, et le stage d'adaptation ne porte que sur elles. Il faut le relevé des heures et, pour faire compter votre expérience, les attestations de travail."],
+      ["Renonciation", "L'autorité ne compare rien. La notice de Rhénanie-Palatinat indique que la décision peut arriver plus vite, avec moins de pièces et moins de frais de traduction. En échange, l'examen ou le stage devient obligatoire dans tous les cas, et votre expérience n'entre plus en compte."],
+    ] },
+    { p: "Le formulaire de Münster vous demande de cocher l'une des deux cases, et **il n'est plus possible de changer ensuite**. La renonciation a du sens si votre relevé des heures est introuvable ou si vous visez de toute façon l'examen. Si vous avez plusieurs années de service et des attestations solides, la comparaison garde une chance de réduire ce qu'il vous reste à faire. Faites-vous conseiller avant de signer ; les autorités elles-mêmes le recommandent." },
+    { note: { title: "La loi de 2026 ne concerne pas les infirmiers", text: "L'Allemagne a adopté en 2026 une loi qui accélère la reconnaissance des diplômes de santé étrangers. Selon le gouvernement fédéral, elle vaut pour **les médecins, les dentistes, les pharmaciens et les sages-femmes**. Pour les infirmiers, les règles restent celles de la loi sur les professions de soins.", draw: 'owl' } },
 
     { h: "Examen de connaissances ou stage d'adaptation" },
     { p: "Si l'autorité conclut à des différences essentielles, elle vous remet une décision qui les énumère, souvent appelée avis de déficit. Vous devez alors prouver que vous avez des connaissances équivalentes, par l'une de deux voies que la loi met **à votre libre choix** : l'examen de connaissances (Kenntnisprüfung) ou le stage d'adaptation (Anpassungslehrgang)." },
@@ -113,9 +146,23 @@ export default {
       note: "Estimations sans garantie publiées sur la page « Visa national » de rabat.diplo.de, susceptibles de changer. Ce sont des délais d'attente avant le rendez-vous, pas des délais de décision.",
     } },
 
+    { h: "Le salaire : ce que la loi garantit" },
+    { p: "L'Allemagne a un salaire minimum propre aux établissements de soins. Depuis le 1er juillet 2026, un infirmier diplômé y gagne **au moins 21,03 € bruts de l'heure**, et 21,58 € à partir du 1er juillet 2027. Pour une semaine de 39 heures, cela fait environ 3 554 € bruts par mois selon notre calcul, avant les impôts et les cotisations sociales." },
+    { table: {
+      head: ['Votre situation', 'Minimum brut de l’heure'],
+      rows: [
+        ['Infirmier autorisé à exercer', '21,03 € ; 21,58 € dès le 1er juillet 2027'],
+        ['Aide-soignant avec une formation d’au moins un an et des tâches correspondantes', '17,80 € ; 18,26 € dès le 1er juillet 2027'],
+        ['Autre personnel de soins', '16,52 € ; 16,95 € dès le 1er juillet 2027'],
+      ],
+      note: "Source : septième règlement sur les conditions de travail dans les soins (7. PflegeArbbV), § 2. Il s'applique aux maisons de retraite et aux services de soins à domicile, pas aux hôpitaux.",
+    } },
+    { p: "Deux précisions comptent avant de signer un contrat. Ce règlement **ne s'applique pas aux hôpitaux** : là, demandez quelle convention collective s'applique et dans quel groupe vous serez classé. Et le tarif d'infirmier diplômé suppose le droit d'exercer les tâches réservées à la profession. Pendant la reconnaissance, vous pouvez être employé comme aide-soignant, avec un minimum plus bas. Faites donc écrire dans le contrat **le salaire avant et après la reconnaissance**." },
+
     { h: "Triple Win et programmes officiels : où en est le Maroc" },
-    { p: "Beaucoup d'infirmiers marocains ont entendu parler de Triple Win, le programme de recrutement de soignants mené par l'Agence fédérale pour l'emploi et la GIZ, l'agence allemande de coopération internationale. Sur la page de l'Agence fédérale pour l'emploi consultée en novembre 2026, le programme concerne les infirmiers de Tunisie, de Bosnie-Herzégovine, des Philippines, d'Indonésie et du Kerala, en Inde. **Le Maroc n'y figure pas**, et un récent article de la GIZ sur le programme ne le cite pas non plus." },
-    { p: "La loi prévoit bien, à l'article 16d, alinéa 4, des accords de placement entre l'Agence fédérale pour l'emploi et le service de l'emploi d'un pays d'origine pour les professions de santé et de soins. Nous n'avons pas trouvé sur les sites officiels d'accord de ce type pour les infirmiers marocains. Si une agence vous présente une offre comme faisant partie d'un « programme officiel allemand », **demandez la référence et vérifiez-la** sur arbeitsagentur.de ou giz.de. Pour la grande majorité des candidats marocains, la voie réaliste reste la candidature directe auprès d'un employeur, puis la reconnaissance et l'un des visas décrits ci-dessus." },
+    { p: "Beaucoup d'infirmiers marocains ont entendu parler de Triple Win, le programme de recrutement de soignants mené par l'Agence fédérale pour l'emploi et la GIZ, l'agence allemande de coopération internationale. Sur la page de l'Agence fédérale pour l'emploi consultée en décembre 2026, le programme concerne les infirmiers de Tunisie, de Bosnie-Herzégovine, des Philippines, d'Indonésie et du Kerala, en Inde. **Le Maroc n'y figure pas**, et un récent article de la GIZ sur le programme ne le cite pas non plus." },
+    { p: "Cette absence est un choix. Un rapport de recherche de 2026 sur la migration de travail entre le Maroc et l'Allemagne, publié par le projet européen Link4Skills, explique que le secteur de la santé a jusqu'ici été **exclu de la coopération publique entre les deux pays**, parce que le Maroc manque lui-même de médecins et d'infirmiers. Un responsable de l'ANAPEC y dit que l'agence évite de publier des offres pour les infirmiers. L'accord de placement signé entre l'ANAPEC et l'Agence fédérale pour l'emploi portait au départ sur trois métiers de la construction." },
+    { p: "Vous pouvez donc partir, mais par vos propres moyens : candidature directe auprès d'un employeur, reconnaissance, puis l'un des visas décrits ci-dessus. Si une agence vous présente une offre comme faisant partie d'un « programme officiel allemand », **demandez la référence et vérifiez-la** sur arbeitsagentur.de ou giz.de. Méfiez-vous aussi des intermédiaires qui vendent un rendez-vous plus rapide : l'ambassade écrit qu'elle ne travaille avec aucun intermédiaire, conseiller ou agence, et que la réservation d'un rendez-vous auprès d'elle est gratuite. Seul son prestataire TLScontact facture des frais de service." },
     { quote: "Le diplôme ouvre le dossier ; l'allemand ouvre le service." },
 
     { h: "Combien de temps prévoir, et dans quel ordre" },
@@ -142,6 +189,7 @@ export default {
     { p: "Travaillez l'oral en priorité, car l'examen de langue, le rendez-vous à l'ambassade, l'examen de connaissances et les premières semaines en service se jouent à l'écoute et à la parole. Chez Alimun, un test de niveau vous situe au départ, puis **les cours d'allemand en direct avec un professeur, en petit groupe**, vous font parler à chaque séance, avec des exercices corrigés immédiatement entre les cours. Les règles, les montants et les délais cités ici évoluent : avant chaque étape, vérifiez la page officielle concernée." },
   ],
   quiz: [
+    { q: "Que se passe-t-il si vous renoncez à la comparaison de votre diplôme ?", options: ["Le diplôme est reconnu d'office", "Vous devez passer un examen ou un stage d'adaptation", 'Le B2 n’est plus demandé', 'Vous pouvez changer d’avis plus tard'], a: 1, why: "La renonciation est définitive : vous prouvez alors vos connaissances par l'examen ou par le stage, au choix." },
     { q: "Quel titre un infirmier doit-il obtenir l'autorisation de porter pour exercer en Allemagne ?", options: ['Krankenschwester', 'Pflegefachfrau ou Pflegefachmann', 'Altenpfleger', 'Heilpraktiker'], a: 1, why: "La loi sur les professions de soins soumet les titres de Pflegefachfrau et Pflegefachmann à une autorisation." },
     { q: "Quel niveau d'allemand l'exemple officiel de la Rhénanie-du-Nord-Westphalie demande-t-il pour l'autorisation ?", options: ['A2', 'B1', 'B2', 'C1'], a: 2, why: "Le Recognition Finder indique le B2, prouvé par un certificat ou par l'examen de langue de la chambre des soins." },
     { q: "Qui choisit entre l'examen de connaissances et le stage d'adaptation ?", options: ["L'autorité du Land", "L'employeur", 'Le candidat', "L'ambassade à Rabat"], a: 2, why: "L'article 40 de la loi sur les professions de soins donne au candidat le droit de choisir." },
@@ -152,16 +200,23 @@ export default {
     { q: "Le Maroc fait-il partie des pays du programme Triple Win pour les infirmiers, selon l'Agence fédérale pour l'emploi ?", options: ['Oui, depuis 2024', 'Non, il n’est pas cité', 'Seulement pour Casablanca', 'Seulement pour les jeunes diplômés'], a: 1, why: "La page cite la Tunisie, la Bosnie-Herzégovine, les Philippines, l'Indonésie et le Kerala, pas le Maroc." },
   ],
   faq: [
+    ["Quel est le salaire d'un infirmier marocain en Allemagne ?", "Dans les maisons de retraite et les soins à domicile, un infirmier autorisé à exercer gagne au moins 21,03 € bruts de l'heure depuis le 1er juillet 2026, soit environ 3 554 € bruts par mois pour 39 heures par semaine. Les hôpitaux ne sont pas couverts par ce minimum : demandez quelle convention collective s'applique. Pendant la reconnaissance, le salaire peut être celui d'un aide-soignant."],
+    ["Faut-il envoyer son certificat d'allemand avec le dossier de reconnaissance ?", "Pas à Münster, l'autorité de Rhénanie-du-Nord-Westphalie. Sa notice de novembre 2026 demande de ne pas joindre de certificat de langue, de casier judiciaire ni de certificat médical : ils servent après la reconnaissance, pour l'autorisation de porter le titre. Vérifiez la règle de votre Land."],
     ["Peut-on demander la reconnaissance de son diplôme d'infirmier depuis le Maroc ?", "Oui. Le portail officiel anerkennung-in-deutschland.de indique qu'on peut déposer la demande sans vivre en Allemagne, en ligne, en personne ou par courrier, auprès de l'autorité du Land où l'on veut travailler. Le certificat de langue peut être fourni plus tard."],
     ["Faut-il le B2 avant de partir ?", "Pas forcément. Le B2 est demandé pour l'autorisation de porter le titre d'infirmier, mais un visa de mesure de reconnaissance ou de partenariat de reconnaissance demande en général l'A2, et au moins le B1 pour les mesures dans la santé selon l'ambassade à Rabat. Vous pouvez donc partir avec le B1 et atteindre le B2 en Allemagne."],
     ["Vaut-il mieux choisir l'examen de connaissances ou le stage d'adaptation ?", "La loi vous laisse le choix. L'examen convient aux infirmiers expérimentés et déjà solides en allemand, car il peut aller plus vite ; le stage, de trois ans au plus, est plus progressif. Dans les deux cas, l'évaluation se fait en allemand, sur des situations de soins réelles."],
     ["Existe-t-il un programme officiel de recrutement d'infirmiers marocains ?", "À ce jour, la page de l'Agence fédérale pour l'emploi sur Triple Win cite la Tunisie, la Bosnie-Herzégovine, les Philippines, l'Indonésie et le Kerala, pas le Maroc. Méfiez-vous des offres qui se disent « officielles » sans référence vérifiable sur arbeitsagentur.de ou giz.de."],
   ],
-  related: ['germany-from-morocco', 'germany-study-from-morocco', 'german-prepositions', 'goethe-a1-exam'],
+  related: ['germany-from-morocco', 'german-prepositions', 'germany-study-from-morocco', 'goethe-a1-exam'],
   sources: [
     ['Loi sur les professions de soins (PflBG) § 1 : titres protégés', 'https://www.gesetze-im-internet.de/pflbg/__1.html'],
     ["PflBG § 2 : conditions de l'autorisation, dont l'allemand", 'https://www.gesetze-im-internet.de/pflbg/__2.html'],
     ['PflBG § 40 : équivalence des formations hors UE et mesures de compensation', 'https://www.gesetze-im-internet.de/pflbg/__40.html'],
+    ['Bezirksregierung Münster : formulaire et notice pour les diplômes hors UE (novembre 2026)', 'https://www.bezreg-muenster.de/system/files/media/document/file/241_zag-pug_antrag_und_merkblatt_ds_1.pdf'],
+    ['Rhénanie-Palatinat (LSJV) : notice sur la renonciation à la comparaison des diplômes', 'https://lsjv.rlp.de/fileadmin/lsjv/Themen/Gesundheit/Gesundheitsberufe/NA-Heilberufe/MB_Verzicht_Gleichwertigkeitspruefung.pdf'],
+    ['Gouvernement fédéral : loi de 2026 sur la reconnaissance dans les professions de santé', 'https://www.bundesregierung.de/breg-de/aktuelles/anerkennung-heilberufe-2386668'],
+    ['Salaire minimum dans les soins : 7. PflegeArbbV § 2', 'https://www.gesetze-im-internet.de/pflegearbbv_7/__2.html'],
+    ["Link4Skills : rapport sur le corridor Maroc-Allemagne (2026)", 'https://link4skills.eu/wp-content/uploads/2026/10/L4S_MA-DE_Corridor-Report-fr.pdf'],
     ["Règlement d'examen PflAPrV § 45 : examen de connaissances", 'https://www.gesetze-im-internet.de/pflaprv/__45.html'],
     ['Loi sur le séjour § 2 : définition des niveaux de langue', 'https://www.gesetze-im-internet.de/aufenthg_2004/__2.html'],
     ['Loi sur le séjour § 16d : mesures et partenariat de reconnaissance', 'https://www.gesetze-im-internet.de/aufenthg_2004/__16d.html'],

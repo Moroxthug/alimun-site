@@ -2612,3 +2612,16 @@ Owner: "put a time that is good for me and good for europe, so we can also invit
   - Both articles also got new titles and descriptions, a TOEIC/IELTS/TOEFL FAQ and new quiz questions. The B1 article now links to the new B1 exercises.
 - Checks: site build passes (locked blocks unchanged), `layout.spec.js` 92/92 passed, the new sections screenshotted at 1600 and 375 px. On a phone the French summary table squeezed three columns, so it became two. No sideways page scrolling.
 - Content plan items 9 (IELTS band scores) and 10 (nurses in Germany, ma) still open.
+
+## 19 Dec 2026 — Content plan items 9 and 10: IELTS score requirements (en) and nurses in Germany (ma)
+
+- `/blog/ielts-band-scores-explained` (same address): now answers "6.5 overall with no band less than 6" first. New table of the lowest four scores that pass six common requirements. The totals (23, 25, 27, 29) are our arithmetic from the IELTS rounding rule and were checked by script. Requirement wordings read on the Leeds, Liverpool and Reading pages. New title, description, 2 quiz questions, 3 FAQ. The scale, rounding, marks and CEFR sections stay.
+- `/ma/blog/infirmier-en-allemagne-depuis-le-maroc` (same address), new sections:
+  - The documents the Münster authority asks for (form of November 2026). Correction: language certificates, criminal record and medical certificate are not sent with the recognition file, only afterwards.
+  - Comparing the diploma or waiving the comparison (PflBG § 40 (3a)); the choice is final.
+  - The 2026 law speeding up recognition covers doctors, dentists, pharmacists and midwives, not nurses.
+  - Minimum pay in care homes and home care (7. PflegeArbbV): 21,03 € an hour, 21,58 € from 1 July 2027; hospitals are excluded.
+  - Why Morocco is not in the public programmes (Link4Skills report, 2026).
+- Internal links: the "working in Germany" and "studying in Germany" articles on the ma site now list the nurse article; before, only the Goethe A1 article did.
+- Checks: site build passes, `layout.spec.js` 92/92 passed, new sections screenshotted at 1600 and 375 px, no sideways page scrolling. The IELTS table was reduced to two columns for phones.
+- The 10-item content plan is written. After the push, both pages need a Search Console indexing request, the nurse page above all.

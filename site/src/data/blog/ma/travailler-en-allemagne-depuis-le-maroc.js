@@ -155,7 +155,7 @@ export default {
     ["Où passer le Goethe-Zertifikat au Maroc ?", "Au Goethe-Institut de Rabat ou de Casablanca, selon votre région. L'inscription se fait en ligne, pendant la période d'inscription indiquée pour chaque session. Consultez les dates et tarifs en vigueur sur goethe.de/marokko."],
     ["Mon diplôme d'infirmier marocain est-il reconnu en Allemagne ?", "Cela se décide au cas par cas par l'autorité du Land où vous voulez travailler. Le Recognition Finder d'anerkennung-in-deutschland.de vous indique l'autorité compétente ; si la reconnaissance n'est que partielle, vous pouvez partir avec un visa de mesure de reconnaissance pour compléter votre qualification."],
   ],
-  related: ['moroccan-english-exams'],
+  related: ['german-for-nurses', 'germany-study-from-morocco', 'german-prepositions', 'moroccan-english-exams'],
   sources: [
     ["Ambassade d'Allemagne à Rabat : visa national (visa D), rendez-vous, frais et délais", 'https://rabat.diplo.de/ma-fr/service/visa/visa-national'],
     ['Ambassade à Rabat : visa pour formation professionnelle', 'https://rabat.diplo.de/ma-fr/service/visa/2798426-2798426'],

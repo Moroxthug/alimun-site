@@ -157,7 +157,7 @@ export default {
     ["Peut-on faire le Studienkolleg au Maroc ?", "L'ambassade à Rabat indique que des prestataires proposent un Studienkolleg au Maroc et que la FH Aachen, la TU Berlin et l'Universität Paderborn coopèrent avec des prestataires marocains, sans garantir cette liste ni recommander de prestataire. Vérifiez la coopération directement auprès de l'université allemande avant de vous inscrire."],
     ["Combien de temps prévoir pour le visa étudiant ?", "L'ambassade estime l'attente avant un rendez-vous à environ deux à quatre mois pour les études, puis conseille de prévoir environ trois mois de traitement. Ces délais sont indicatifs et peuvent changer : consultez la page « Visa national » de rabat.diplo.de."],
   ],
-  related: ['germany-from-morocco', 'moroccan-english-exams', 'german-prepositions'],
+  related: ['germany-from-morocco', 'german-for-nurses', 'german-prepositions', 'moroccan-english-exams'],
   sources: [
     ["Ambassade d'Allemagne à Rabat : visa pour études", 'https://rabat.diplo.de/ma-fr/service/visa/2798424-2798424'],
     ["Ambassade d'Allemagne à Rabat : visa national, rendez-vous, frais et délais", 'https://rabat.diplo.de/ma-fr/service/visa/visa-national'],
