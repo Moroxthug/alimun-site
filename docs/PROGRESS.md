@@ -2625,3 +2625,10 @@ Owner: "put a time that is good for me and good for europe, so we can also invit
 - Internal links: the "working in Germany" and "studying in Germany" articles on the ma site now list the nurse article; before, only the Goethe A1 article did.
 - Checks: site build passes, `layout.spec.js` 92/92 passed, new sections screenshotted at 1600 and 375 px, no sideways page scrolling. The IELTS table was reduced to two columns for phones.
 - The 10-item content plan is written. After the push, both pages need a Search Console indexing request, the nurse page above all.
+
+## 19 Dec 2026 — English B2 exercises for the French site
+
+- `/fr/blog/exercices-anglais-b2-avec-corrige` (new): 48 original sentences in seven sets, every answer explained in French. Sets 1 to 4 follow the B2 First Use of English Parts 1 to 4 (8, 8, 8 and 6 questions); sets 5 to 7 cover conditionals and wish, past modals, and errors French speakers make. The exam format and score bands were re-read on cambridgeenglish.org on 19 Dec. The sentences differ from those on the Spanish and Italian B2 pages, which are now linked as language versions.
+- The French B1 exercises, B2 First guide and conditionals articles now list the new page first under related articles.
+- Photos: three CC0 photos from StockSnap not used before.
+- Checks: site build passes (locked blocks unchanged), `layout.spec.js` 92/92 passed, page screenshotted at 1600 and 375 px, no sideways scrolling.

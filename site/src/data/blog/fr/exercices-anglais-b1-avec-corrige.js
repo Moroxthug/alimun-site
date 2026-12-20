@@ -266,7 +266,7 @@ export default {
     ['Combien de bonnes réponses faut-il pour avoir le B1 ?', "Ces exercices n'ont pas de seuil officiel, ils ne peuvent donc pas dire si vous réussiriez l'examen. Servez-vous-en pour savoir quoi travailler ; seul un examen officiel certifie le niveau, et au B1 Preliminary le B1 correspond à 140-159 sur la Cambridge English Scale."],
     ["Y a-t-il d'autres exercices d'anglais B1 gratuits sur Alimun ?", "Oui. Les ressources gratuites proposent le quiz d'anglais B1, avec dix questions, et un exercice de douze phrases sur le present perfect et le past simple. Chaque réponse est expliquée en français."],
   ],
-  related: ['present-perfect', 'english-false-friends', 'in-on-at', 'cefr-english', 'english-conditionals', 'b2-first'],
+  related: ['english-b2-exercises', 'present-perfect', 'english-false-friends', 'in-on-at', 'cefr-english', 'english-conditionals', 'b2-first'],
   sources: [
     ['Cambridge English, format du B1 Preliminary', 'https://www.cambridgeenglish.org/exams-and-tests/qualifications/preliminary/format/'],
     ['Cambridge English, préparation et sample tests gratuits du B1 Preliminary', 'https://www.cambridgeenglish.org/exams-and-tests/preliminary/preparation/'],

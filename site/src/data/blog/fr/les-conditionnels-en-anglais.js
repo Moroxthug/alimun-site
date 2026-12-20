@@ -177,7 +177,7 @@ export default {
     ['Comment dit-on « si j’avais su » en anglais ?', "Avec le third conditional : if I had known, à l'oral if I'd known, et dans la principale would have suivi du participe : if I had known, I would have come. En anglais soutenu, on peut aussi dire had I known."],
     ['Quels conditionnels faut-il pour le B2 First ?', "Tous les types principaux : zero, first, second, third et mixed, plus unless et as long as. Le British Council les enseigne aux niveaux B1 et B2. L'inversion avec should, were et had relève du C1, utile pour le C1 Advanced et l'écrit soutenu."],
   ],
-  related: ['present-perfect', 'ielts-or-cambridge', 'cefr-english'],
+  related: ['english-b2-exercises', 'present-perfect', 'ielts-or-cambridge', 'cefr-english'],
   sources: [
     ['Cambridge Dictionary: Conditionals: if', 'https://dictionary.cambridge.org/grammar/british-grammar/conditionals-if'],
     ['Cambridge Dictionary: Conditionals: other expressions (unless, should, as long as)', 'https://dictionary.cambridge.org/grammar/british-grammar/conditionals-other-expressions-unless-should-as-long-as'],

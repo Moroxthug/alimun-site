@@ -152,7 +152,7 @@ export default {
     ["L'examen sur ordinateur est-il plus facile ?", "Non. Le contenu, la durée, le format et le certificat sont identiques. Les principales différences sont que tu tapes tes réponses et que les résultats arrivent plus vite, en général en 5 à 10 jours ouvrés."],
     ['Peut-on obtenir un certificat C1 avec le B2 First ?', "Oui. Un score global de 180 à 190 donne la mention A et un certificat attestant un niveau C1. Mais si un organisme exige précisément le C1 Advanced, c'est cet examen qu'il faut passer."],
   ],
-  related: ['ielts-or-cambridge', 'cefr-english', 'how-long-english'],
+  related: ['english-b2-exercises', 'ielts-or-cambridge', 'cefr-english', 'how-long-english'],
   sources: [
     ['B2 First, Cambridge English', 'https://www.cambridgeenglish.org/exams-and-tests/qualifications/first/'],
     ['Format du B2 First', 'https://www.cambridgeenglish.org/exams-and-tests/qualifications/first/format/'],

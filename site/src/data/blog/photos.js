@@ -261,4 +261,7 @@ export default {
   'english-b1-exercises-fr-notebook-plant': { src: '/images/blog/english-b1-exercises-fr-notebook-plant.jpg', w: 600, h: 840, source: 'https://stocksnap.io/photo/reader-coffee-C2EBQPIKUA' },
   'english-b1-exercises-fr-pen-sheet': { src: '/images/blog/english-b1-exercises-fr-pen-sheet.jpg', w: 600, h: 450, source: 'https://stocksnap.io/photo/office-work-9DG48KFVZ8' },
   'english-b1-exercises-fr-morning-coffee': { src: '/images/blog/english-b1-exercises-fr-morning-coffee.jpg', w: 600, h: 399, source: 'https://stocksnap.io/photo/coffee-cup-2WTD0XFFSD' },
+  'english-b2-exercises-fr-desk-notebook': { src: '/images/blog/english-b2-exercises-fr-desk-notebook.jpg', w: 600, h: 400, source: 'https://stocksnap.io/photo/flatlay-desk-MSW2HCIHXJ' },
+  'english-b2-exercises-fr-handwriting': { src: '/images/blog/english-b2-exercises-fr-handwriting.jpg', w: 600, h: 401, source: 'https://stocksnap.io/photo/woman-journal-YVBZKNTILS' },
+  'english-b2-exercises-fr-coffee-desk': { src: '/images/blog/english-b2-exercises-fr-coffee-desk.jpg', w: 600, h: 450, source: 'https://stocksnap.io/photo/flatlay-coffee-XEHZ3E3S25' },
 };
