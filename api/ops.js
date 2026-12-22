@@ -378,7 +378,11 @@ async function interviewAction(action, req, res, sb) {
     const { data: tp } = await sb.from('teacher_profiles').select('id, user_id, full_name, ui_lang, status, hiring_stage').eq('id', b.teacher).maybeSingle();
     if (!tp) return res.status(404).json({ error: 'no such teacher' });
     if (tp.status !== 'pending') return res.status(409).json({ error: 'Only a teacher waiting for review can be invited.' });
-    if (!(await hoursOf(sb))) return res.status(409).json({ error: 'Set your interview hours first.' });
+    /* Refuse when the teacher would find nothing to choose: no day has hours, or every time in the next 14 days is taken.
+       (hoursOf returns an object even with no days, so testing it alone let invites go out with no times to book.) */
+    const hours = await hoursOf(sb);
+    if (!IV.hasHours(hours)) return res.status(409).json({ error: 'Set your interview hours first: no day has hours yet, so they would see no times to choose.' });
+    if (!IV.freeSlots({ hours, busy: await ownerBusy(sb) }).length) return res.status(409).json({ error: 'You have no free interview time in the next 14 days. Add hours first.' });
     const lang = tp.ui_lang || 'en';
     await send(await emailOf(sb, tp.user_id), L.say(lang, 'interview.invite_subject'), ivEmail(lang, L.say(lang, 'interview.invite_heading'), 'interview.invite_body', {},
       { label: L.say(lang, 'interview.invite_button'), href: `${mail.SITE}/app/teach#/` }, tp.full_name));

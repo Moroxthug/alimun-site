@@ -650,7 +650,7 @@
       var note = root.querySelector('[data-hire-note]'), notify = root.querySelector('[data-hire-notify]');
       call = window.AlimunData.ops('interview-decide', { teacher: b.getAttribute('data-id'), result: k, note: note ? note.value : '', notify: notify ? notify.checked : true });
     }
-    call.then(function () { if (k !== 'join') { TE = null; window.AlimunAdminTeachers.mount(root, ['' + b.getAttribute('data-id')], A); } }, function (e) { b.disabled = false; msg.textContent = 'That did not work: ' + ((e && e.body && e.body.error) || (e && e.message) || 'try again') + '.'; });
+    call.then(function () { if (k !== 'join') { TE = null; window.AlimunAdminTeachers.mount(root, ['' + b.getAttribute('data-id')], A); } }, function (e) { b.disabled = false; msg.textContent = 'That did not work: ' + String((e && e.body && e.body.error) || (e && e.message) || 'try again').replace(/\.$/, '') + '.'; });
   }
   /* The owner's weekly interview hours */
   var HOURS = null, DAYNAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -665,8 +665,12 @@
       field('Length of a call', '<select class="st-in" data-hm>' + [20, 30, 45, 60].map(function (m) { return opt(m, m + ' minutes', h.minutes); }).join('') + '</select>') + '</div>' +
       '<div class="dt-wrap"><table class="dt hr-t"><thead><tr><th>Day</th><th>Hours</th><th>More hours (optional)</th></tr></thead><tbody>' + [1, 2, 3, 4, 5, 6, 0].map(row).join('') + '</tbody></table></div>' +
       '<div class="btn-row"><button class="btn btn--primary btn--sm" type="button" data-hours-save>Save the hours</button></div><p class="t-small st-msg" data-hours-msg aria-live="polite"></p>' +
-      (HOURS && HOURS.next && HOURS.next.length ? '<p class="t-small">Next free times: ' + esc(HOURS.next.map(function (x) { return whenBoth(x); }).join('; ')) + '.</p>' : '') + '</section></div>';
+      /* With no day set, or no free time left, an invited teacher finds nothing to choose: say so here (21 Dec 2026) */
+      (!Object.keys(h.days || {}).length ? '<p class="t-small">No day has hours yet. A teacher you invite sees no times to choose until one does, so the invite is refused.</p>'
+        : HOURS && HOURS.next && HOURS.next.length ? '<p class="t-small">Next free times: ' + esc(HOURS.next.map(function (x) { return whenBoth(x); }).join('; ')) + '.</p>'
+        : real() ? '<p class="t-small">No free time in the next 14 days: your classes and other interviews take these hours. Add hours before you invite a teacher.</p>' : '') + '</section></div>';
   }
+  function savedText(hours) { return Object.keys((hours && hours.days) || {}).length ? 'Saved.' : 'Saved, but no day has hours yet: fill in both times of a day, the end at least one call after the start.'; }
   function saveHours(b) {
     var msg = root.querySelector('[data-hours-msg]'), days = {};
     for (var d = 0; d < 7; d++) for (var i = 0; i < 2; i++) {
@@ -674,9 +678,9 @@
       if (a && z) (days[d] = days[d] || []).push([a, z]);
     }
     var hours = { tz: root.querySelector('[data-hz]').value, minutes: +root.querySelector('[data-hm]').value, days: days };
-    if (!real()) { HOURS = { hours: hours, next: [] }; msg.textContent = 'Sample: not saved.'; return; }
+    if (!real()) { HOURS = { hours: hours, next: [] }; root.innerHTML = hoursView(); var sm = root.querySelector('[data-hours-msg]'); if (sm) sm.textContent = 'Sample: not saved.'; return; }
     b.disabled = true; msg.textContent = 'Saving…';
-    window.AlimunData.ops('interview-hours', { hours: hours }).then(function (r) { HOURS = r; root.innerHTML = hoursView(); var m = root.querySelector('[data-hours-msg]'); if (m) m.textContent = 'Saved.'; },
+    window.AlimunData.ops('interview-hours', { hours: hours }).then(function (r) { HOURS = r; root.innerHTML = hoursView(); var m = root.querySelector('[data-hours-msg]'); if (m) m.textContent = savedText(r && r.hours); },
       function (e) { b.disabled = false; msg.textContent = 'Not saved: ' + ((e && e.body && e.body.error) || (e && e.message) || 'try again') + '.'; });
   }
   function teacherFileView(t, f) {

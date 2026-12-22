@@ -35,6 +35,9 @@ function cleanHours(h) {
   }
   return { tz: h.tz, minutes, days };
 }
+/** True when at least one weekday has a usable range. cleanHours returns an object even with none, so check this
+    before inviting: with no day set a teacher finds no time to choose (21 Dec 2026, nine invited, none could book). */
+function hasHours(h) { const c = cleanHours(h); return !!c && Object.keys(c.days).length > 0; }
 
 /**
  * Free start times: { hours, now (ms), busy: [[startMs, endMs]] } → ISO strings, from 12 hours ahead to 14 days ahead,
@@ -61,4 +64,4 @@ function freeSlots(o) {
   return Array.from(new Set(out)).sort((a, b) => a - b).map((t) => new Date(t).toISOString());
 }
 
-module.exports = { freeSlots, cleanHours, zonedToUtc, offsetMin, validZone, LEAD_HOURS, AHEAD_DAYS };
+module.exports = { freeSlots, cleanHours, hasHours, zonedToUtc, offsetMin, validZone, LEAD_HOURS, AHEAD_DAYS };

@@ -154,3 +154,15 @@ test('interview times: the owner’s hours in their zone, 12 hours to 14 days ah
   assert.deepStrictEqual(IV.freeSlots({ hours: { tz: 'Not/AZone', days: { 1: [['09:00', '11:00']] } }, now }), []);
   assert.strictEqual(IV.cleanHours({ tz: 'Europe/Paris', minutes: 30, days: { 2: [['10:00', '10:15']] } }).days[2], undefined, 'a range shorter than one interview is dropped');
 });
+
+test('interview hours: an invite needs at least one day with hours', () => {
+  // What was saved on 21 Dec 2026: a zone and a length, no day. cleanHours accepts it, so the invite must ask hasHours.
+  const empty = { tz: 'America/Vancouver', minutes: 30, days: {} };
+  assert.ok(IV.cleanHours(empty), 'the saved value is a valid object');
+  assert.strictEqual(IV.hasHours(empty), false);
+  assert.deepStrictEqual(IV.freeSlots({ hours: empty, now: Date.parse('2026-12-21T16:00:00Z') }), []);
+  assert.strictEqual(IV.hasHours({ tz: 'America/Vancouver', minutes: 30, days: { 2: [['10:00', '10:15']] } }), false, 'a range too short for one call does not count');
+  assert.strictEqual(IV.hasHours({ tz: 'America/Vancouver', minutes: 30, days: { 1: [['09:00', '11:00']] } }), true);
+  assert.strictEqual(IV.hasHours(null), false);
+  assert.strictEqual(IV.hasHours({ tz: 'Not/AZone', days: { 1: [['09:00', '11:00']] } }), false);
+});
