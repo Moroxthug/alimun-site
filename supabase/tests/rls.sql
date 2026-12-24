@@ -414,7 +414,10 @@ from (
                           'admin_signup_sources', 'admin_growth',  -- admin_growth checks is_admin() (17 Dec 2026)
                           -- Reviewed in the Nov 2026 audit (Phase 2): admin_* check is_admin(); the others
                           -- act on auth.uid() only.
-                          'admin_matching', 'admin_test_users', 'touch_online', 'was_in_session', 'was_in_cohort')
+                          'admin_matching', 'admin_test_users', 'touch_online', 'was_in_session', 'was_in_cohort',
+                          -- Certificates (24 Dec 2026): issue and revoke check is_admin() or the caller's students
+                          -- and own certificates; certificate_check returns one certificate for its exact code.
+                          'issue_certificate', 'revoke_certificate', 'certificate_check')
 ) x;
 insert into rls_results (actor, test, expect, got, ok, detail)
 select 'grants', 'anon EXECUTE allow-list', 'no extras', coalesce(string_agg(fn, ', '), 'no extras'), count(*) = 0, string_agg(fn, ', ')
@@ -424,7 +427,8 @@ from (
   where n.nspname = 'public'
     and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
     and has_function_privilege('anon', p.oid, 'execute')
-    and p.proname not in ('is_client_write', 'public_teacher_rows', 'teacher_public')
+    -- certificate_check: the public check page, one certificate for its exact code (24 Dec 2026)
+    and p.proname not in ('is_client_write', 'public_teacher_rows', 'teacher_public', 'certificate_check')
 ) x;
 
 -- ─── Report ───
