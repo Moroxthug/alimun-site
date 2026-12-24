@@ -159,7 +159,7 @@
     {
       "src": "/certificate/([A-Za-z0-9-]+)/?",
       "headers": { "X-Robots-Tag": "noindex, nofollow" },
-      "dest": "/app/certificate.html"
+      "dest": "/app/certificate"
     },
     {
       "src": "/(.*)",
