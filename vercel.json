@@ -157,6 +157,11 @@
       "status": 308
     },
     {
+      "src": "/certificate/([A-Za-z0-9-]+)/?",
+      "headers": { "X-Robots-Tag": "noindex, nofollow" },
+      "dest": "/app/certificate.html"
+    },
+    {
       "src": "/(.*)",
       "dest": "/$1"
     }

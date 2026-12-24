@@ -312,6 +312,13 @@
     }).join('') + '</ul>' : '';
     html += '</section>';
 
+    /* Certificates of completion (js/app/certificates.js): a teacher issues one for a student of their class */
+    if (window.AlimunCerts) {
+      html += window.AlimunCerts.card({ studentId: p.id, certs: d.certs || (d.certs = []), cohortId: co.id || null, level: level, language: p.language || co.language,
+        canIssue: !!co.id, canWithdraw: function (c) { return S.sample || c.issued_by === S.teacher.user_id; }, sample: S.sample, i: 7,
+        t: t, esc: esc, fmt: A.fmt, languageName: A.languageName });
+    }
+
     /* Notes */
     var mine = S.teacher.id;
     html += '<section class="card span-12 ts-notes" style="--i:7" aria-labelledby="h-notes"><h2 class="t-h2" id="h-notes">' + esc(t('app_ts_notes_h')) + '</h2>' +

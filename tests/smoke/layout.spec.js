@@ -52,6 +52,15 @@ for (const size of SIZES) {
         expect(await problems(page, size.name === 'desktop')).toEqual([]);
       });
     }
+    /* The public certificate page (app/certificate.html), with the sample certificate and with an unknown number */
+    for (const id of ['ALM-SAMPLE-0000', 'ALM-0000-0000-0000']) {
+      test(`certificate ${id}`, async ({ page }) => {
+        await page.route('**/rest/v1/rpc/certificate_check', (r) => r.fulfill({ contentType: 'application/json', body: '[]' }));
+        await page.goto(`/app/certificate?id=${id}`);
+        await page.waitForTimeout(1500);
+        expect(await problems(page, size.name === 'desktop')).toEqual([]);
+      });
+    }
     for (const route of ADMIN) {
       test(`admin #/${route}`, async ({ page }) => {
         await page.goto(`/app/admin?sample=1#/${route}`);

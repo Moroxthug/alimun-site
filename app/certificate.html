@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Certificate of completion – Alimun</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link href="/images/favicon.svg?v=2" rel="icon" type="image/svg+xml"><link href="/images/favicon-48.png?v=2" rel="icon" type="image/png" sizes="48x48">
+<link rel="preload" href="/fonts/Satoshi-Variable.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/fonts/coolvetica-condensed-rg.otf" as="font" type="font/otf" crossorigin>
+<style>
+@font-face { font-family: Satoshi; src: url('/fonts/Satoshi-Variable.ttf') format('truetype'); font-weight: 300 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Coolvetica Condensed'; src: url('/fonts/coolvetica-condensed-rg.otf') format('opentype'); font-weight: 400; font-style: normal; font-display: swap; }
+:root { --ink: #080808; --lime: #ceff65; --bone: #f0efe9; --white: #fff; --muted: rgba(8, 8, 8, .62); --line: rgba(8, 8, 8, .1); }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: Satoshi, system-ui, sans-serif; font-size: 17px; line-height: 1.5; color: var(--ink); background: var(--bone); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1480px; margin: 0 auto; padding: 24px 20px 56px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.head img { display: block; height: 34px; width: auto; }
+.head a.home { font-weight: 700; color: var(--ink); text-underline-offset: 3px; }
+.cols { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1100px) { .cols { grid-template-columns: minmax(0, 1fr) 400px; } }
+.paper { background: var(--white); border-radius: 24px; padding: 14px; }
+.paper canvas { display: block; width: 100%; height: auto; aspect-ratio: 2000 / 1414; border-radius: 12px; }
+.side { background: var(--white); border-radius: 24px; padding: 28px; display: grid; gap: 16px; }
+h1 { font-family: 'Coolvetica Condensed', Satoshi, sans-serif; font-weight: 400; font-size: 44px; line-height: 1; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.state { background: var(--lime); border-radius: 16px; padding: 16px 18px; font-weight: 700; }
+.state.is-bad { background: var(--bone); }
+.small { font-size: 15px; color: var(--muted); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 22px; border-radius: 999px; border: 0; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; background: var(--lime); color: var(--ink); }
+.btn--line { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); }
+.btn:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+@media (max-width: 520px) { .side { padding: 22px; } h1 { font-size: 36px; } .paper { padding: 8px; border-radius: 16px; } .paper canvas { border-radius: 8px; } }
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  body { background: #fff; }
+  .head, .side { display: none; }
+  .wrap { padding: 0; max-width: none; }
+  .paper { padding: 0; border-radius: 0; }
+  .paper canvas { border-radius: 0; width: 100vw; }
+}
+</style>
+</head>
+<body>
+<!--
+  A certificate of completion and its check page (owner, 23 Dec 2026). Address: /certificate/<code> (vercel.json sends it
+  here; /app/certificate?id=<code> works too). The page asks the database for that one code (certificate_check in
+  supabase/migrations/202612240900_certificates.sql, open to everyone) and draws the certificate with Alimun's fonts and
+  colours. Anyone with the code can see the learner's name, the course, the level and the date, and nothing else.
+  The code ALM-SAMPLE-0000 shows a sample that is marked as one. The document is in English.
+-->
+<div class="wrap">
+  <header class="head">
+    <a href="/" aria-label="Alimun, home"><img src="/images/Alimun-Source-File-fixes.svg" alt="Alimun" width="130" height="34"></a>
+    <a class="home" href="/">alimun.com</a>
+  </header>
+  <main class="cols">
+    <div class="paper" id="paper" hidden><canvas id="cert" width="2000" height="1414" role="img" aria-label="Certificate of completion"></canvas></div>
+    <section class="side" aria-live="polite">
+      <h1 id="title">Checking the certificate</h1>
+      <p class="state" id="state" hidden></p>
+      <p id="detail"></p>
+      <div class="btn-row" id="actions" hidden>
+        <button class="btn" type="button" id="pdf">Download as PDF</button>
+        <button class="btn btn--line" type="button" id="png">Download as image</button>
+        <button class="btn btn--line" type="button" id="print">Print</button>
+      </div>
+      <p class="small" id="note"></p>
+    </section>
+  </main>
+</div>
+<noscript><p style="padding:24px">This page needs JavaScript to check the certificate.</p></noscript>
+<script>
+(function () {
+  'use strict';
+  var URL_ = 'https://dgaiasmefcbrtzqwdyri.supabase.co', KEY = 'sb_publishable_6epxmytr0e38p6OI77U_NQ_8pFzrzlh';
+  var W = 2000, H = 1414, INK = '#080808', LIME = '#ceff65', MUTED = 'rgba(8,8,8,.62)', LINE = 'rgba(8,8,8,.16)';
+  var DISPLAY = '"Coolvetica Condensed", Satoshi, sans-serif', BODY = 'Satoshi, system-ui, sans-serif';
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $('cert'), ctx = canvas.getContext('2d'), logo = null, cert = null;
+
+  var code = ((location.pathname.match(/\/certificate\/([A-Za-z0-9-]+)\/?$/) || [])[1] || new URLSearchParams(location.search).get('id') || '').trim().toUpperCase();
+  var SAMPLE = { code: 'ALM-SAMPLE-0000', learner_name: 'Sara Rossi', language: 'German', level: 'A2', classes_attended: 24, teacher_name: 'Jonas Keller', issued_at: new Date(Date.now() - 120 * 86400000).toISOString(), revoked: false, sample: true };
+
+  function longDate(at) { return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(at)); }
+  function rounded(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function text(s, x, y, font, color, align) { ctx.font = font; ctx.fillStyle = color || INK; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y); }
+  function fit(s, family, size, maxW, min) { do { ctx.font = size + 'px ' + family; if (ctx.measureText(s).width <= maxW) break; size -= 4; } while (size > min); return size; }
+  function wrap(s, font, maxW) {
+    ctx.font = font;
+    var words = String(s).split(/\s+/).filter(Boolean), lines = [], cur = '';
+    words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function draw(c) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    /* Frame */
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; rounded(60, 60, W - 120, H - 120, 56); ctx.stroke();
+    var L = 150, R = W - 150;
+    /* Logo and number */
+    if (logo) ctx.drawImage(logo, L, 132, 290, 76);
+    text('Certificate number', R, 158, '500 26px ' + BODY, MUTED, 'right');
+    text(c.code, R, 198, '700 30px ' + BODY, INK, 'right');
+
+    /* Level card, right */
+    var cw = 520, cx = R - cw, cy = 300, ch = 700;
+    ctx.fillStyle = LIME; rounded(cx, cy, cw, ch, 56); ctx.fill();
+    text(c.language, cx + 56, cy + 104, fit(c.language, DISPLAY, 92, cw - 112, 48) + 'px ' + DISPLAY, INK);
+    text(c.level, cx + 50, cy + 470, '400px ' + DISPLAY, INK);
+    var la = wrap('Level of the Common European Framework of Reference for Languages, assessed by Alimun', '500 27px ' + BODY, cw - 112);
+    la.forEach(function (l, i) { text(l, cx + 56, cy + ch - 56 - (la.length - 1 - i) * 38, '500 27px ' + BODY, INK); });
+
+    /* Heading, left */
+    var tw = cx - L - 90;
+    text('Certificate', L, 440, '190px ' + DISPLAY, INK);
+    ctx.font = '190px ' + DISPLAY;
+    var ofW = ctx.measureText('of ').width, coW = ctx.measureText('completion').width;
+    ctx.fillStyle = LIME; rounded(L + ofW - 16, 478, coW + 32, 150, 24); ctx.fill();
+    text('of completion', L, 606, '190px ' + DISPLAY, INK);
+
+    text('This certifies that', L, 728, '500 34px ' + BODY, MUTED);
+    var ns = fit(c.learner_name, DISPLAY, 132, tw, 60);
+    text(c.learner_name, L, 728 + 34 + ns * 0.86, ns + 'px ' + DISPLAY, INK);
+    var y = 728 + 34 + ns * 0.86 + 74;
+    var sentence = 'has completed the Alimun ' + c.language + ' course at level ' + c.level + ', with live online classes' + (c.teacher_name ? ' taught by ' + c.teacher_name : '') + '.';
+    wrap(sentence, '500 36px ' + BODY, tw).slice(0, 3).forEach(function (l, i) { text(l, L, y + i * 52, '500 36px ' + BODY, INK); });
+
+    /* Facts */
+    var fy = 1100;
+    ctx.strokeStyle = LINE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L, fy); ctx.lineTo(R, fy); ctx.stroke();
+    var facts = [['Issued', longDate(c.issued_at)]];
+    if (c.classes_attended > 0) facts.push(['Live classes attended', String(c.classes_attended)]);
+    facts.push(['Check this certificate', 'alimun.com/certificate/' + c.code]);
+    var col = (R - L) / facts.length;
+    facts.forEach(function (f, i) {
+      var x = i === facts.length - 1 && facts.length > 1 ? R : L + i * col, al = i === facts.length - 1 && facts.length > 1 ? 'right' : 'left';
+      text(f[0], x, fy + 62, '500 26px ' + BODY, MUTED, al);
+      text(f[1], x, fy + 110, '700 34px ' + BODY, INK, al);
+    });
+    text('A certificate of completion from Alimun. It is not an official language exam certificate.', L, 1290, '500 24px ' + BODY, MUTED);
+
+    if (c.sample || c.revoked) {
+      ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-0.32);
+      text(c.revoked ? 'WITHDRAWN' : 'SAMPLE', 0, 120, '420px ' + DISPLAY, 'rgba(8,8,8,.09)', 'center');
+      ctx.restore();
+    }
+  }
+
+  /* The logo has no size of its own, which some browsers need before they draw it on a canvas */
+  function loadLogo() {
+    return fetch('/images/Alimun-Source-File-fixes.svg').then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (svg) {
+      svg = svg.replace(/<svg /, '<svg width="1530" height="400" ');
+      return new Promise(function (res) {
+        var img = new Image(), u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        img.onload = function () { logo = img; res(); };
+        img.onerror = function () { res(); };
+        img.src = u;
+      });
+    }).catch(function () {});
+  }
+  function fonts() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all([document.fonts.load('100px "Coolvetica Condensed"'), document.fonts.load('500 30px Satoshi'), document.fonts.load('700 30px Satoshi')]).catch(function () {});
+  }
+
+  function say(title, state, bad, detail, note) {
+    $('title').textContent = title;
+    $('state').hidden = !state; $('state').textContent = state || ''; $('state').classList.toggle('is-bad', !!bad);
+    $('detail').textContent = detail || ''; $('note').textContent = note || '';
+  }
+  function show(c) {
+    cert = c;
+    var what = c.learner_name + ', ' + c.language + ' ' + c.level + ', issued on ' + longDate(c.issued_at) + '.';
+    if (c.sample) say('Sample certificate', 'This is a sample. It was not issued to anyone.', true, 'A real certificate shows the learner\'s name, the course, the level and its own number.', '');
+    else if (c.revoked) say('This certificate was withdrawn', 'Alimun withdrew this certificate. It is no longer valid.', true, what, 'Questions about a certificate: info@alimun.com.');
+    else say('This certificate is real', 'Alimun issued certificate ' + c.code + '.', false, what,
+      'A certificate of completion states the course and level finished with Alimun, with the level assessed by Alimun. It is not an official language exam certificate. Questions: info@alimun.com.');
+    document.title = (c.sample ? 'Sample certificate' : c.learner_name + ', ' + c.language + ' ' + c.level) + ' – Alimun';
+    $('paper').hidden = false;
+    $('actions').hidden = !!c.revoked;
+    draw(c);
+    Promise.all([fonts(), loadLogo()]).then(function () { draw(c); });
+  }
+
+  function check() {
+    if (code === SAMPLE.code) return show(SAMPLE);
+    if (!/^[A-Z0-9-]{10,24}$/.test(code)) return say('No certificate with this number', 'This number is not an Alimun certificate.', true, 'Check the number on the certificate and try again. It looks like ALM-1A2B-3C4D-5E6F.', 'Questions about a certificate: info@alimun.com.');
+    fetch(URL_ + '/rest/v1/rpc/certificate_check', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: code }) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (rows) {
+        var c = rows && rows[0];
+        if (!c) return say('No certificate with this number', 'Alimun has no certificate with the number ' + code + '.', true, 'Check the number on the certificate and try again.', 'Questions about a certificate: info@alimun.com.');
+        show(c);
+      })
+      .catch(function () { say('The certificate could not be checked', 'The check did not work just now.', true, 'Please load the page again in a moment.', ''); });
+  }
+
+  /* Saving */
+  function fileName(ext) { return 'alimun-certificate-' + String(cert.learner_name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.' + ext; }
+  function save(blob, name) {
+    var a = document.createElement('a'), u = URL.createObjectURL(blob);
+    a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+  }
+  function blobOf(type, q) { return new Promise(function (res) { canvas.toBlob(res, type, q); }); }
+  /* One A4 landscape page holding the drawing as a JPEG */
+  function pdfBlob() {
+    return blobOf('image/jpeg', 0.95).then(function (b) { return b.arrayBuffer(); }).then(function (buf) {
+      var jpg = new Uint8Array(buf), enc = new TextEncoder(), parts = [], offsets = [], pos = 0;
+      var push = function (d) { var x = typeof d === 'string' ? enc.encode(d) : d; parts.push(x); pos += x.length; };
+      var obj = function (n, body) { offsets[n] = pos; push(n + ' 0 obj\n'); body(); push('\nendobj\n'); };
+      var content = 'q 841.89 0 0 595.28 0 0 cm /Im0 Do Q';
+      push('%PDF-1.4\n');
+      obj(1, function () { push('<< /Type /Catalog /Pages 2 0 R >>'); });
+      obj(2, function () { push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'); });
+      obj(3, function () { push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'); });
+      obj(4, function () { push('<< /Type /XObject /Subtype /Image /Width ' + W + ' /Height ' + H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n'); push(jpg); push('\nendstream'); });
+      obj(5, function () { push('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream'); });
+      var xref = pos;
+      push('xref\n0 6\n0000000000 65535 f \n');
+      for (var n = 1; n <= 5; n++) push(('0000000000' + offsets[n]).slice(-10) + ' 00000 n \n');
+      push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+      return new Blob(parts, { type: 'application/pdf' });
+    });
+  }
+  $('pdf').addEventListener('click', function () { if (cert) pdfBlob().then(function (b) { save(b, fileName('pdf')); }); });
+  $('png').addEventListener('click', function () { if (cert) blobOf('image/png').then(function (b) { save(b, fileName('png')); }); });
+  $('print').addEventListener('click', function () { window.print(); });
+
+  check();
+})();
+</script>
+</body>
+</html>

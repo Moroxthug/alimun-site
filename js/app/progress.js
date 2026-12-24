@@ -138,7 +138,8 @@
     return { sample: true, memory: mem, rows: rows, attendance: [{ joined_at: ago(4) }, { joined_at: ago(6) }, { joined_at: ago(11) }],
       submissions: [{ status: 'graded', score: 86, graded_at: ago(7), assignments: { title: 'Eine E-Mail an den Vermieter', type: 'Writing' } }],
       tutor: [{ id: 'x1', started_at: ago(2), seconds_used: 540, title: 'Weil and dass', summary: 'You practised word order after weil and dass and wrote three sentences about your job.' }],
-      cards: [{ box: 4 }, { box: 3 }, { box: 3 }, { box: 1 }, { box: 0 }, { box: 5 }, { box: 2 }, { box: 3 }], stamps: stamps, libKinds: {}, libTitles: {} };
+      cards: [{ box: 4 }, { box: 3 }, { box: 3 }, { box: 1 }, { box: 0 }, { box: 5 }, { box: 2 }, { box: 3 }], stamps: stamps, libKinds: {}, libTitles: {},
+      certs: [{ id: 'ce1', code: 'ALM-SAMPLE-0000', language: book ? book.language : 'German', level: 'A2', issued_at: ago(120), revoked_at: null }] };
   }
   function load() {
     var id = A.myBookId();
@@ -146,8 +147,9 @@
     if (!signedIn()) return bookP.then(function (b) { var s = sample(b && b.book); s.book = b && b.book; return s; });
     var me = signedIn();
     return Promise.all([bookP, window.AlimunData.progress(me), window.AlimunPractice ? window.AlimunPractice.use(A).then(function () { return window.AlimunPractice.memory(); }) : {},
-      window.AlimunData.tutorSessions(me).catch(function () { return []; })]).then(function (r) {
+      window.AlimunData.tutorSessions(me).catch(function () { return []; }), window.AlimunData.certificates(me)]).then(function (r) {
       var d = r[1];
+      d.certs = (r[4] || []).filter(function (c) { return !c.revoked_at; });
       d.book = r[0] && r[0].book; d.memory = r[2] || {}; d.tutor = r[3] || [];
       d.stamps = d.rows.map(function (x) { return x.updated_at; }).concat(d.attendance.map(function (x) { return x.joined_at; }), d.submissions.map(function (x) { return x.submitted_at; }), d.cards.map(function (x) { return x.last_reviewed_at; }));
       /* Library pieces: their kind (listening or reading) and title, from their shelves */
@@ -249,6 +251,11 @@
           '<a class="btn btn--ghost btn--sm" href="#/tutor/past/' + esc(x.id) + '">' + esc(t('app_pg_open')) + '</a></li>';
       }).join('') + '</ul>' : '<p class="t-body" style="margin-top:8px">' + esc(t('app_pg_tutor_none')) + '</p>') +
       '<div class="btn-row" style="margin-top:12px"><a class="btn btn--primary btn--sm" href="#/tutor">' + esc(t('app_home_tu_go')) + '</a></div></section>';
+    /* Certificates of completion a teacher or Alimun gave (js/app/certificates.js): shown once there is one */
+    if (window.AlimunCerts && d.certs && d.certs.length) {
+      html += window.AlimunCerts.card({ studentId: p.id || 'me', certs: d.certs, i: 7, t: t, esc: esc, languageName: A.languageName,
+        fmt: function (at, o) { return new Intl.DateTimeFormat(A.locale, o).format(new Date(at)); } });
+    }
     if (d.sample) html += '<p class="t-tiny span-12">' + esc(t('app_pg_sample')) + '</p>';
     return html + '</div>';
   }

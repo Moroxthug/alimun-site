@@ -199,6 +199,12 @@
     }).join('') + '</div>' : '<p class="t-body" style="margin-top:8px">No notes yet.</p>') + '</section>';
     html += tutorCard(p.id, f);
     if (window.AlimunAdminActivity && p.user_id) html += window.AlimunAdminActivity.timelineCard(A, p.user_id, 6);
+    /* Certificates of completion (js/app/certificates.js): an admin issues one for any learner and withdraws any */
+    if (window.AlimunCerts) {
+      var act = (f.enrollments || []).filter(function (e) { return (e.status === 'active' || e.status === 'completed') && e.cohorts && e.cohorts.id; })[0];
+      html += window.AlimunCerts.card({ studentId: p.id, certs: f.certs || (f.certs = []), cohortId: act && real() ? act.cohorts.id : null, level: p.level, language: p.language,
+        canIssue: true, canWithdraw: function () { return true; }, sample: !real(), i: 6, esc: esc });
+    }
     html += emailsCard(f);
     html += studentMailForm(p, 7);
     return html + sampleLine() + '</div>';
