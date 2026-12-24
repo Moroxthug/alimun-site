@@ -314,7 +314,7 @@
 
     /* Certificates of completion (js/app/certificates.js): a teacher issues one for a student of their class */
     if (window.AlimunCerts) {
-      html += window.AlimunCerts.card({ studentId: p.id, certs: d.certs || (d.certs = []), cohortId: co.id || null, level: level, language: p.language || co.language,
+      html += window.AlimunCerts.card({ studentId: p.id, name: p.full_name || '', teacher: S.teacher.full_name || '', certs: d.certs || (d.certs = []), cohortId: co.id || null, level: level, language: p.language || co.language,
         canIssue: !!co.id, canWithdraw: function (c) { return S.sample || c.issued_by === S.teacher.user_id; }, sample: S.sample, i: 7,
         t: t, esc: esc, fmt: A.fmt, languageName: A.languageName });
     }

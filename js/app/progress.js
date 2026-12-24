@@ -253,7 +253,7 @@
       '<div class="btn-row" style="margin-top:12px"><a class="btn btn--primary btn--sm" href="#/tutor">' + esc(t('app_home_tu_go')) + '</a></div></section>';
     /* Certificates of completion a teacher or Alimun gave (js/app/certificates.js): shown once there is one */
     if (window.AlimunCerts && d.certs && d.certs.length) {
-      html += window.AlimunCerts.card({ studentId: p.id || 'me', certs: d.certs, i: 7, t: t, esc: esc, languageName: A.languageName,
+      html += window.AlimunCerts.card({ studentId: p.id || 'me', name: p.name || p.full_name || '', certs: d.certs, i: 7, t: t, esc: esc, languageName: A.languageName,
         fmt: function (at, o) { return new Intl.DateTimeFormat(A.locale, o).format(new Date(at)); } });
     }
     if (d.sample) html += '<p class="t-tiny span-12">' + esc(t('app_pg_sample')) + '</p>';
@@ -273,6 +273,10 @@
     document.body.classList.remove('is-reading');
     root.innerHTML = '<div class="rd-loading"><div class="loader" style="--w:72px" role="img" aria-label="' + esc(t('app_book_loading')) + '">' + A.loaderInner() + '</div></div>';
     return load().then(function (d) {
+      /* The certificates card is a separate file (js/app/certificates.js), fetched when there is a certificate */
+      var certs = d.certs && d.certs.length && !window.AlimunCerts && window.AlimunLazy ? window.AlimunLazy.need('certs').catch(function () {}) : null;
+      return Promise.resolve(certs).then(function () { return d; });
+    }).then(function (d) {
       if (my !== mountNo) return { stale: true };
       return { html: view(d), title: t('app_nav_progress') };
     }).catch(function (e) {

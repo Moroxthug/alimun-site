@@ -2649,3 +2649,12 @@ Owner: "add the certificate to the alimun site". Owner's choices: Alimun's own l
 - Page (`app/certificate.html`, address `/certificate/<number>`, not indexed): draws the certificate in Coolvetica Condensed and Satoshi with ink, lime and white, the Alimun logo, the level in a lime card, the date, the classes attended and the check address. It says whether the number is real, withdrawn or unknown, and offers PDF, image and print. Wording follows `docs/LAUNCH_PRICING_SPEC.md`: a certificate of completion, level assessed by Alimun, not an official exam certificate. `/certificate/ALM-SAMPLE-0000` shows a sample marked as one.
 - Checks: build passes (app.js 174 kB of the 175 kB budget), `layout.spec.js` 96/96 passed with two new certificate page tests, the page and the three cards looked at in screenshots at 1600 and 375 px, issuing and withdrawing tried with sample data.
 - Not done, for the owner to decide: the document and the check page are in English only; nothing emails the learner when a certificate is issued; the phone app (`native/`) does not show certificates yet; no real certificate has been issued, so the signed-in path (a teacher issuing, a learner opening) is tested only through the database trial.
+
+## 24 Dec 2026 — Certificates redesigned
+
+Owner on the first version: "the design sucks. visually it sucks, the form sucks, the dashboards look sucks". Redone the same day.
+
+- Certificate (`js/certificate-draw.js`, shared by the public page and the dashboards): a forest panel with the course language, the level in large lime type, the Alimun mark behind it, the logo and the certificate number; on bone, the heading with a lime marker, the learner's name in forest, the date, classes attended and teacher, a gold seal with the mark, and a QR code that opens the check page. Uses the logo's forest and gold with lime, bone and ink. The QR library (`js/qrcode-generator.js`, MIT, 21 kB) is loaded only with a certificate.
+- Dashboard cards (`js/app/certificates.js`, styles `.ce-*` in `css/app.css`): each certificate is shown as a drawing of itself beside its course, date and number. The issuing form shows a live preview of the certificate with the learner's name and has six level buttons in place of a dropdown; the preview changes with the level.
+- The card left the learner app's main script and loads only when the learner has a certificate: app.js is back to 172 kB of 175 kB.
+- Checks: build passes, `layout.spec.js` 96/96, screenshots at 1600 and 375 px of the page and the three cards.

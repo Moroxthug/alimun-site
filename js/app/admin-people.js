@@ -202,7 +202,7 @@
     /* Certificates of completion (js/app/certificates.js): an admin issues one for any learner and withdraws any */
     if (window.AlimunCerts) {
       var act = (f.enrollments || []).filter(function (e) { return (e.status === 'active' || e.status === 'completed') && e.cohorts && e.cohorts.id; })[0];
-      html += window.AlimunCerts.card({ studentId: p.id, certs: f.certs || (f.certs = []), cohortId: act && real() ? act.cohorts.id : null, level: p.level, language: p.language,
+      html += window.AlimunCerts.card({ studentId: p.id, name: p.full_name || '', teacher: act && act.cohorts.teacher_profiles ? act.cohorts.teacher_profiles.full_name || '' : '', certs: f.certs || (f.certs = []), cohortId: act && real() ? act.cohorts.id : null, level: p.level, language: p.language,
         canIssue: true, canWithdraw: function () { return true; }, sample: !real(), i: 6, esc: esc });
     }
     html += emailsCard(f);

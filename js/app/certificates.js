@@ -7,7 +7,9 @@
    number of live classes attended (issue_certificate). The person who issued a certificate, or an admin, can withdraw
    it: the row stays and the public page says it was withdrawn.
    AlimunCerts.card(options) returns the card's HTML; the card handles its own clicks and draws itself again.
-   options: { studentId, certs, cohortId, level, canIssue, canWithdraw(cert), sample, span, i, t, esc, fmt }.
+   Each certificate is shown as a small drawing of itself (js/certificate-draw.js) beside its course, date and number;
+   the form shows a live preview of the certificate about to be issued, and the level is picked from six buttons.
+   options: { studentId, name, teacher, language, certs, cohortId, level, canIssue, canWithdraw(cert), sample, span, i, t, esc, fmt }.
    Text: app_ce_* keys; the admin dashboard is English only and passes no t. */
 (function () {
   'use strict';
@@ -42,28 +44,79 @@
   function courseName(o, c) { return ((o.languageName ? o.languageName(c.language) : c.language) + ' ' + c.level).trim(); }
   function validCode(code) { return /^[A-Z0-9-]{10,24}$/.test(String(code || '')); }
 
+  /* The drawing (js/certificate-draw.js) is loaded the first time a card has a certificate to show; canvases are
+     painted when they reach the page, whoever puts the card's HTML there */
+  var drawLib = null, watching = false, queued = false;
+  function needDraw() {
+    if (window.AlimunCertDraw) return Promise.resolve();
+    if (!drawLib) drawLib = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = '/js/certificate-draw.js'; s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+    return drawLib;
+  }
+  function previewOf(o, level) {
+    return { code: 'ALM-0000-0000-0000', learner_name: o.name || '', language: o.language || '', level: level, classes_attended: 0, teacher_name: o.teacher || '', issued_at: new Date().toISOString() };
+  }
+  function paintAll() {
+    queued = false;
+    var list = document.querySelectorAll('canvas[data-ce]:not([data-ce-done])');
+    if (!list.length) return;
+    needDraw().then(function () {
+      Array.prototype.forEach.call(list, function (cv) {
+        var el = cv.closest('[data-certs]'), o = el && STATE[el.getAttribute('data-certs')];
+        if (!o || cv.getAttribute('data-ce-done')) return;
+        cv.setAttribute('data-ce-done', '1');
+        var id = cv.getAttribute('data-ce');
+        if (id === 'preview') {
+          var r = el.querySelector('[data-cert-issue] input[name="level"]:checked');
+          window.AlimunCertDraw.draw(cv, previewOf(o, r ? r.value : ''), { scale: 0.6, mark: 'preview' });
+        } else {
+          var c = (o.certs || []).filter(function (x) { return String(x.id) === id; })[0];
+          if (c) window.AlimunCertDraw.draw(cv, Object.assign({ learner_name: o.name || '', revoked: !!c.revoked_at }, c), { scale: 0.5 });
+        }
+      });
+    }, function () {});
+  }
+  function watch() {
+    if (!watching && window.MutationObserver) {
+      watching = true;
+      new MutationObserver(function () { if (!queued) { queued = true; setTimeout(paintAll, 30); } }).observe(document.body, { childList: true, subtree: true });
+    }
+    if (!queued) { queued = true; setTimeout(paintAll, 30); }
+  }
+
+  function item(o, c) {
+    var esc = o.esc || escHtml, gone = !!c.revoked_at, ok = !gone && validCode(c.code);
+    var line = text(o, gone ? 'app_ce_withdrawn' : 'app_ce_line', { date: day(o, c.issued_at), code: c.code });
+    var open = ok ? ' href="/certificate/' + esc(c.code) + '" target="_blank" rel="noopener"' : '';
+    return '<article class="ce-item' + (gone ? ' is-gone' : '') + '">' +
+      (ok ? '<a class="ce-thumb"' + open + ' aria-label="' + esc(text(o, 'app_ce_open')) + '">' : '<div class="ce-thumb">') + '<canvas data-ce="' + esc(c.id) + '" width="1000" height="707" aria-hidden="true"></canvas>' + (ok ? '</a>' : '</div>') +
+      '<div class="ce-meta"><h3 class="t-h1">' + esc(courseName(o, c)) + '</h3><p class="t-body">' + esc(line) + '</p>' +
+      '<div class="btn-row">' + (ok ? '<a class="btn btn--primary"' + open + '>' + esc(text(o, 'app_ce_open')) + '</a>' : '') +
+      (!gone && o.canWithdraw && o.canWithdraw(c) ? '<button class="linkish" type="button" data-cert-withdraw="' + esc(c.id) + '">' + esc(text(o, 'app_ce_withdraw')) + '</button>' : '') + '</div></div></article>';
+  }
+
   function card(o) {
     var esc = o.esc || escHtml, certs = o.certs || [];
     STATE[o.studentId] = o;
     var html = '<section class="card span-' + (o.span || 12) + ' ce-card" style="--i:' + (o.i || 0) + '" data-certs="' + esc(o.studentId) + '" aria-labelledby="h-certs">' +
       '<h2 class="t-h2" id="h-certs">' + esc(text(o, 'app_ce_h')) + '</h2>' +
-      '<p class="t-body" style="margin-top:6px">' + esc(text(o, o.canIssue ? 'app_ce_lead_staff' : 'app_ce_lead_me')) + '</p>';
-    if (certs.length) {
-      html += '<ul class="qunits__list">' + certs.map(function (c) {
-        var gone = !!c.revoked_at, line = text(o, gone ? 'app_ce_withdrawn' : 'app_ce_line', { date: day(o, c.issued_at), code: c.code });
-        return '<li><div><b>' + esc(courseName(o, c)) + '</b><span>' + esc(line) + '</span>' +
-          (!gone && o.canWithdraw && o.canWithdraw(c) ? '<button class="linkish" type="button" style="align-self:flex-start" data-cert-withdraw="' + esc(c.id) + '">' + esc(text(o, 'app_ce_withdraw')) + '</button>' : '') + '</div>' +
-          (!gone && validCode(c.code) ? '<a class="btn btn--ghost btn--sm" href="/certificate/' + esc(c.code) + '" target="_blank" rel="noopener">' + esc(text(o, 'app_ce_open')) + '</a>' : '') + '</li>';
-      }).join('') + '</ul>';
-    } else if (o.canIssue) html += '<p class="t-small" style="margin-top:10px">' + esc(text(o, 'app_ce_none')) + '</p>';
+      '<p class="t-body ce-lead">' + esc(text(o, o.canIssue ? 'app_ce_lead_staff' : 'app_ce_lead_me')) + '</p>';
     if (o.canIssue) {
-      var cur = String(o.level || '').slice(0, 2);
-      html += '<form class="st-form" data-cert-issue="' + esc(o.studentId) + '" style="max-width:none">' +
-        '<div class="btn-row" style="align-items:flex-end"><label class="st-field" style="width:200px;margin:0"><span class="st-lbl">' + esc(text(o, 'app_ce_level')) + '</span><select class="st-in" name="level">' +
-        LEVELS.map(function (l) { return '<option value="' + l + '"' + (l === cur ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select></label>' +
-        '<button class="btn btn--primary" type="submit">' + esc(text(o, 'app_ce_issue')) + '</button></div>' +
-        '<p class="t-small st-msg" data-msg aria-live="polite">' + esc(o.note || '') + '</p></form>';
+      var cur = String(o.pick || o.level || '').slice(0, 2);
+      if (LEVELS.indexOf(cur) === -1) cur = 'A1';
+      html += '<form class="ce-issue" data-cert-issue="' + esc(o.studentId) + '">' +
+        '<div class="ce-thumb ce-thumb--preview"><canvas data-ce="preview" width="1200" height="848" aria-hidden="true"></canvas></div>' +
+        '<div class="ce-form"><fieldset class="ce-pick"><legend class="st-lbl">' + esc(text(o, 'app_ce_level')) + '</legend><div class="ce-levels">' +
+        LEVELS.map(function (l) { return '<label><input type="radio" name="level" value="' + l + '"' + (l === cur ? ' checked' : '') + '><span>' + l + '</span></label>'; }).join('') + '</div></fieldset>' +
+        '<div class="btn-row"><button class="btn btn--primary" type="submit">' + esc(text(o, 'app_ce_issue')) + '</button></div>' +
+        '<p class="t-small st-msg" data-msg aria-live="polite">' + esc(o.note || '') + '</p></div></form>';
     }
+    if (certs.length) html += '<div class="ce-list">' + certs.map(function (c) { return item(o, c); }).join('') + '</div>';
+    else if (o.canIssue) html += '<p class="t-small ce-none">' + esc(text(o, 'app_ce_none')) + '</p>';
+    watch();
     return html + '</section>';
   }
 
@@ -113,6 +166,14 @@
     });
   }
 
+  document.addEventListener('change', function (e) {
+    var r = e.target.closest && e.target.closest('[data-cert-issue] input[name="level"]');
+    if (!r) return;
+    var el = r.closest('[data-certs]'), o = el && STATE[el.getAttribute('data-certs')], cv = el && el.querySelector('canvas[data-ce="preview"]');
+    if (!o || !cv) return;
+    o.pick = r.value;
+    needDraw().then(function () { window.AlimunCertDraw.draw(cv, previewOf(o, r.value), { scale: 0.6, mark: 'preview' }); }, function () {});
+  });
   document.addEventListener('submit', function (e) { var f = e.target.closest && e.target.closest('[data-cert-issue]'); if (f) { e.preventDefault(); issue(f); } });
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-cert-withdraw]'); if (b && !b.disabled) withdraw(b); });
 
